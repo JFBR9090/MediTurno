@@ -221,7 +221,7 @@ export function LoginPage() {
           <div className="bg-[#0284C7] dark:bg-[#1E293B] px-6 sm:px-8 py-7 text-[#FFFFFF] transition-colors border-b dark:border-[#334155]">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <span className="badge-lime font-mono text-[10px] uppercase">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFFFFF]/20 border border-[#FFFFFF]/30 px-3 py-0.5 text-[10px] font-mono font-medium uppercase text-[#FFFFFF] dark:bg-[#2DD4BF]/15 dark:border-transparent dark:text-[#2DD4BF]">
                   Seed Clinical Gatekeeper
                 </span>
                 <h1 className="mt-3 text-2xl sm:text-3xl font-heading font-extrabold tracking-[-0.025em] text-[#FFFFFF]">
