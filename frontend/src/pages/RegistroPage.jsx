@@ -199,7 +199,7 @@ export function RegistroPage() {
             <span className="badge-lime font-mono text-[10px] uppercase">
               Registro Institucional de Pacientes
             </span>
-            <h1 className="mt-2 text-3xl font-light tracking-[-0.4px] text-[#0F172A] dark:text-[#F1F5F9]">
+            <h1 className="mt-2 text-3xl font-heading font-extrabold tracking-[-0.025em] text-[#0F172A] dark:text-[#F1F5F9]">
               Crea tu cuenta en MediTurno
             </h1>
             <p className="mt-1 text-xs sm:text-sm text-[#475569] dark:text-[#94A3B8]">

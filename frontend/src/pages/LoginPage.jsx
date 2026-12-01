@@ -224,7 +224,7 @@ export function LoginPage() {
                 <span className="badge-lime font-mono text-[10px] uppercase">
                   Seed Clinical Gatekeeper
                 </span>
-                <h1 className="mt-3 text-2xl sm:text-3xl font-light tracking-[-0.4px] text-[#FFFFFF]">
+                <h1 className="mt-3 text-2xl sm:text-3xl font-heading font-extrabold tracking-[-0.025em] text-[#FFFFFF]">
                   Iniciar Sesión en MediTurno
                 </h1>
                 <p className="mt-1.5 text-xs sm:text-sm text-[#FFFFFF]/80 font-normal">

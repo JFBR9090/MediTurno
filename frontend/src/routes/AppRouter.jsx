@@ -39,7 +39,7 @@ function ForbiddenView({ userRole }) {
           <span className="badge-lime font-mono text-[10px]">
             ERROR 403 · ACCESO DENEGADO POR PERFIL
           </span>
-          <h1 className="text-xl font-light tracking-[-0.4px] text-[#0F172A] dark:text-[#F1F5F9]">
+          <h1 className="text-xl font-heading font-extrabold tracking-[-0.025em] text-[#0F172A] dark:text-[#F1F5F9]">
             Módulo Fuera de Alcance
           </h1>
           <p className="text-xs text-[#475569] dark:text-[#94A3B8] leading-relaxed">

@@ -124,7 +124,7 @@ export function LandingPage() {
                 DISPONIBILIDAD MÉDICA EN TIEMPO REAL · SEED ENGINE
               </div>
 
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-light tracking-[-0.72px] text-[#0F172A] leading-[1.08]">
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-heading font-extrabold tracking-[-0.025em] text-[#0F172A] leading-[1.08]">
                 Tu salud en minutos:{' '}
                 <span className="font-normal text-[#0F172A] underline decoration-[#38BDF8] decoration-4 underline-offset-8">
                   agenda citas médicas
@@ -274,7 +274,7 @@ export function LandingPage() {
             <span className="text-xs font-semibold uppercase tracking-wider text-sky-600">
               Catálogo Clínico
             </span>
-            <h2 className="mt-1 font-display text-2xl font-bold text-slate-900 sm:text-3xl">
+            <h2 className="mt-1 font-heading text-2xl font-bold text-[#0F172A] dark:text-[#F1F5F9] sm:text-3xl">
               Especialidades Médicas
             </h2>
             <p className="mt-1 text-sm text-slate-500">
@@ -346,7 +346,7 @@ export function LandingPage() {
             <span className="text-xs font-semibold uppercase tracking-wider text-sky-600">
               Equipo Profesional
             </span>
-            <h2 className="mt-1 font-display text-2xl font-bold text-slate-900 sm:text-3xl">
+            <h2 className="mt-1 font-heading text-2xl font-bold text-[#0F172A] dark:text-[#F1F5F9] sm:text-3xl">
               Médicos Destacados
             </h2>
             <p className="mt-1 text-sm text-slate-500">

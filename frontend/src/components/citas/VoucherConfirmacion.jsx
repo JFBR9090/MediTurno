@@ -44,7 +44,7 @@ export function VoucherConfirmacion({ cita, onNuevaCita }) {
         <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-[#0284C7] dark:bg-[#1E293B] border border-[#38BDF8]/40">
           <CheckCircle2 className="h-10 w-10 text-[#38BDF8]" />
         </div>
-        <h2 className="text-2xl sm:text-3xl font-light tracking-[-0.4px] text-[#FFFFFF]">
+        <h2 className="text-2xl sm:text-3xl font-heading font-bold tracking-[-0.025em] text-[#FFFFFF]">
           ¡Cita Reservada con Éxito!
         </h2>
         <p className="mt-1.5 text-xs sm:text-sm text-[#FFFFFF]/80 font-normal">

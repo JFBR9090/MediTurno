@@ -4,6 +4,8 @@
 
 @layer base {
   :root {
+    --font-heading: 'Plus Jakarta Sans', sans-serif;
+    --font-body: 'Inter', sans-serif;
     --color-bg-main: #F8FAFC;
     --color-surface: #FFFFFF;
     --color-text-main: #0F172A;
@@ -13,7 +15,7 @@
   }
 
   html {
-    font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    font-family: var(--font-body);
     scroll-behavior: smooth;
     background-color: #F8FAFC;
     color: #0F172A;
@@ -32,6 +34,9 @@
   }
 
   body {
+    font-family: var(--font-body);
+    font-weight: 400;
+    line-height: 1.6;
     background-color: #F8FAFC;
     color: #0F172A;
     -webkit-font-smoothing: antialiased;
@@ -44,10 +49,34 @@
     color: #F1F5F9;
   }
 
-  /* Headings con peso whisper-light característico de Seed (300-350) */
-  h1, h2, h3 {
-    font-weight: 300;
-    letter-spacing: -0.02em;
+  /* Jerarquía tipográfica: Plus Jakarta Sans para títulos */
+  h1, h2, h3, h4 {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+  }
+
+  h1 {
+    font-weight: 800;
+  }
+
+  /* Cuerpo, párrafos, inputs y tablas con Inter */
+  p, span, li, input, td {
+    font-family: var(--font-body);
+    line-height: 1.6;
+  }
+
+  label {
+    font-family: var(--font-body);
+    font-weight: 500;
+  }
+
+  /* Botones y enlaces de navegación con Plus Jakarta Sans */
+  button, .btn, nav a {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    letter-spacing: 0.01em;
   }
 }
 
@@ -67,23 +96,23 @@
 
   /* Botones en forma de píldora (1000px radius), completamente planos */
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-[#0284C7] px-6 py-2.5 text-sm font-normal text-[#FFFFFF] transition-all hover:bg-[#0369A1] active:bg-[#075985] focus:outline-none focus:ring-2 focus:ring-[#0284C7] focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-none border-0 dark:bg-[#38BDF8] dark:text-[#0B1120] dark:hover:bg-[#0EA5E9] dark:focus:ring-[#38BDF8] dark:focus:ring-offset-[#0B1120];
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-[#0284C7] px-6 py-2.5 text-sm font-heading font-semibold tracking-[0.01em] text-[#FFFFFF] transition-all hover:bg-[#0369A1] active:bg-[#075985] focus:outline-none focus:ring-2 focus:ring-[#0284C7] focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-none border-0 dark:bg-[#38BDF8] dark:text-[#0B1120] dark:hover:bg-[#0EA5E9] dark:focus:ring-[#38BDF8] dark:focus:ring-offset-[#0B1120];
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full border border-[#0284C7] bg-[#FFFFFF] px-6 py-2.5 text-sm font-normal text-[#0284C7] transition-all hover:bg-[#F8FAFC] focus:outline-none focus:ring-2 focus:ring-[#0284C7] focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-none dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#F1F5F9] dark:hover:bg-[#334155] dark:focus:ring-[#38BDF8] dark:focus:ring-offset-[#0B1120];
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-[#0284C7] bg-[#FFFFFF] px-6 py-2.5 text-sm font-heading font-semibold tracking-[0.01em] text-[#0284C7] transition-all hover:bg-[#F8FAFC] focus:outline-none focus:ring-2 focus:ring-[#0284C7] focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-none dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#F1F5F9] dark:hover:bg-[#334155] dark:focus:ring-[#38BDF8] dark:focus:ring-offset-[#0B1120];
   }
 
   .btn-ghost-dark {
-    @apply inline-flex items-center justify-center gap-2 rounded-full border border-[#F1F5F9] bg-transparent px-6 py-2.5 text-sm font-normal text-[#F1F5F9] transition-all hover:bg-[#F1F5F9]/10 focus:outline-none focus:ring-2 focus:ring-[#F1F5F9] focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-none dark:border-[#38BDF8]/60 dark:text-[#38BDF8] dark:hover:bg-[#38BDF8]/10;
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-[#F1F5F9] bg-transparent px-6 py-2.5 text-sm font-heading font-semibold tracking-[0.01em] text-[#F1F5F9] transition-all hover:bg-[#F1F5F9]/10 focus:outline-none focus:ring-2 focus:ring-[#F1F5F9] focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-none dark:border-[#38BDF8]/60 dark:text-[#38BDF8] dark:hover:bg-[#38BDF8]/10;
   }
 
   .btn-lime {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-[#0D9488] px-6 py-2.5 text-sm font-medium text-[#FFFFFF] transition-all hover:bg-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0D9488] focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-none border-0 dark:bg-[#2DD4BF] dark:text-[#0B1120] dark:hover:bg-[#14B8A6];
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-[#0D9488] px-6 py-2.5 text-sm font-heading font-semibold tracking-[0.01em] text-[#FFFFFF] transition-all hover:bg-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0D9488] focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-none border-0 dark:bg-[#2DD4BF] dark:text-[#0B1120] dark:hover:bg-[#14B8A6];
   }
 
   .btn-whatsapp {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-[#0D9488] border border-[#2DD4BF] px-6 py-2.5 text-sm font-medium text-[#FFFFFF] transition-all hover:bg-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 shadow-none dark:bg-[#1E293B] dark:border-[#2DD4BF] dark:text-[#2DD4BF] dark:hover:bg-[#334155];
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-[#0D9488] border border-[#2DD4BF] px-6 py-2.5 text-sm font-heading font-semibold tracking-[0.01em] text-[#FFFFFF] transition-all hover:bg-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 shadow-none dark:bg-[#1E293B] dark:border-[#2DD4BF] dark:text-[#2DD4BF] dark:hover:bg-[#334155];
   }
 
   /* Badges y Pastillas (Pills 1000px) */

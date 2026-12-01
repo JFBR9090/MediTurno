@@ -65,7 +65,7 @@ export function DashboardLayout({ title, subtitle, actions, children }) {
         {(title || subtitle) && (
           <div className="mb-8">
             {title && (
-              <h1 className="text-3xl sm:text-4xl font-light tracking-[-0.4px] text-[#0F172A] dark:text-[#F1F5F9]">
+              <h1 className="text-3xl sm:text-4xl font-heading font-extrabold tracking-[-0.025em] text-[#0F172A] dark:text-[#F1F5F9]">
                 {title}
               </h1>
             )}
