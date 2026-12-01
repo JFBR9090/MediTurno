@@ -3,7 +3,7 @@ import { Logo } from '../common/Logo';
 
 export function Footer() {
   return (
-    <footer className="border-t border-[#E5E7E2] dark:border-[#2B3731] bg-[#3B6E52] dark:bg-[#081006] text-[#FFFFFF] mt-auto transition-colors duration-200">
+    <footer className="border-t border-[#E2E8F0] dark:border-[#334155] bg-[#0284C7] dark:bg-[#081006] text-[#FFFFFF] mt-auto transition-colors duration-200">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-3">
           <div className="space-y-3.5">
@@ -15,11 +15,11 @@ export function Footer() {
           </div>
 
           <div className="space-y-3">
-            <h4 className="text-xs font-mono uppercase tracking-wider text-[#6EE7B7]">
+            <h4 className="text-xs font-mono uppercase tracking-wider text-[#38BDF8]">
               Privacidad y Seguridad
             </h4>
             <div className="flex items-start gap-2.5 text-xs text-[#FFFFFF]/80 leading-relaxed">
-              <ShieldCheck className="h-4 w-4 text-[#6EE7B7] shrink-0 mt-0.5" />
+              <ShieldCheck className="h-4 w-4 text-[#38BDF8] shrink-0 mt-0.5" />
               <p>
                 Cumplimiento estricto de la{' '}
                 <strong className="text-[#FFFFFF]">Ley 1581 de 2012 de Colombia</strong>{' '}
@@ -27,10 +27,10 @@ export function Footer() {
               </p>
             </div>
             <div className="flex items-start gap-2.5 text-xs text-[#FFFFFF]/80 leading-relaxed">
-              <Lock className="h-4 w-4 text-[#6EE7B7] shrink-0 mt-0.5" />
+              <Lock className="h-4 w-4 text-[#38BDF8] shrink-0 mt-0.5" />
               <p>
                 Sesiones protegidas mediante cookies{' '}
-                <code className="rounded-full bg-[#FAF9F6]/15 px-2 py-0.5 text-[10px] font-mono text-[#6EE7B7]">
+                <code className="rounded-full bg-[#F8FAFC]/15 px-2 py-0.5 text-[10px] font-mono text-[#38BDF8]">
                   HttpOnly
                 </code>{' '}
                 y control de acceso basado en roles (RBAC).
@@ -39,7 +39,7 @@ export function Footer() {
           </div>
 
           <div className="space-y-3">
-            <h4 className="text-xs font-mono uppercase tracking-wider text-[#6EE7B7]">
+            <h4 className="text-xs font-mono uppercase tracking-wider text-[#38BDF8]">
               Atención Institucional
             </h4>
             <p className="text-xs text-[#FFFFFF]/80">
@@ -54,7 +54,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-10 border-t border-[#FAF9F6]/15 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono text-[#c4c7c4]/80">
+        <div className="mt-10 border-t border-[#F8FAFC]/15 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-mono text-[#c4c7c4]/80">
           <p>© {new Date().getFullYear()} MediTurno. Todos los derechos reservados.</p>
           <p>Tratamiento de datos personales — Estándar Clínico Seed</p>
         </div>

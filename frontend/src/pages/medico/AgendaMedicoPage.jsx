@@ -15,10 +15,10 @@ import { useAuth } from '../../context/AuthContext';
 import { useMediTurno } from '../../context/MediTurnoContext';
 
 const ESTADO_BADGE = {
-  programada: { label: 'Programada', classes: 'bg-[#FFFFFF] text-[#1A241E] border-[#E5E7E2] dark:bg-[#1C2420] dark:text-[#6EE7B7] dark:border-[#2B3731]' },
-  confirmada: { label: 'Confirmada', classes: 'bg-[#6EE7B7] text-[#1A241E] border-[#6EE7B7] dark:bg-[#6EE7B7] dark:text-[#121714]' },
-  completada: { label: 'Completada', classes: 'bg-[#3B6E52] text-[#FFFFFF] border-[#3B6E52] dark:bg-[#2B3731] dark:text-[#ECF2EE] dark:border-[#3a5e30]' },
-  no_asistio: { label: 'No Asistió', classes: 'bg-[#FFFFFF] text-[#526358] border-[#E5E7E2] dark:bg-[#1C2420] dark:text-[#9EB0A4] dark:border-[#2B3731]' },
+  programada: { label: 'Programada', classes: 'bg-[#FFFFFF] text-[#0F172A] border-[#E2E8F0] dark:bg-[#1E293B] dark:text-[#38BDF8] dark:border-[#334155]' },
+  confirmada: { label: 'Confirmada', classes: 'bg-[#38BDF8] text-[#0F172A] border-[#38BDF8] dark:bg-[#38BDF8] dark:text-[#0B1120]' },
+  completada: { label: 'Completada', classes: 'bg-[#0284C7] text-[#FFFFFF] border-[#0284C7] dark:bg-[#334155] dark:text-[#F1F5F9] dark:border-[#3a5e30]' },
+  no_asistio: { label: 'No Asistió', classes: 'bg-[#FFFFFF] text-[#475569] border-[#E2E8F0] dark:bg-[#1E293B] dark:text-[#94A3B8] dark:border-[#334155]' },
   cancelada: { label: 'Cancelada', classes: 'bg-red-50 text-red-800 border-red-200 dark:bg-red-950/40 dark:text-red-300 dark:border-red-800' },
 };
 
@@ -110,8 +110,8 @@ export function AgendaMedicoPage() {
             }}
             className={`rounded-full px-4 py-1.5 text-xs font-mono transition-all ${
               modoFiltro === 'fecha' && fechaFiltro === toLocalISODate(new Date())
-                ? 'bg-[#3B6E52] text-[#FFFFFF] dark:bg-[#6EE7B7] dark:text-[#121714]'
-                : 'bg-[#FAF9F6] dark:bg-[#1C2420] border border-[#E5E7E2] dark:border-[#2B3731] text-[#1A241E] dark:text-[#ECF2EE] hover:bg-[#FFFFFF] dark:hover:bg-[#25302A]'
+                ? 'bg-[#0284C7] text-[#FFFFFF] dark:bg-[#38BDF8] dark:text-[#0B1120]'
+                : 'bg-[#F8FAFC] dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#334155] text-[#0F172A] dark:text-[#F1F5F9] hover:bg-[#FFFFFF] dark:hover:bg-[#334155]'
             }`}
           >
             Hoy
@@ -121,14 +121,14 @@ export function AgendaMedicoPage() {
             onClick={() => setModoFiltro('todas')}
             className={`rounded-full px-4 py-1.5 text-xs font-mono transition-all ${
               modoFiltro === 'todas'
-                ? 'bg-[#3B6E52] text-[#FFFFFF] dark:bg-[#6EE7B7] dark:text-[#121714]'
-                : 'bg-[#FAF9F6] dark:bg-[#1C2420] border border-[#E5E7E2] dark:border-[#2B3731] text-[#1A241E] dark:text-[#ECF2EE] hover:bg-[#FFFFFF] dark:hover:bg-[#25302A]'
+                ? 'bg-[#0284C7] text-[#FFFFFF] dark:bg-[#38BDF8] dark:text-[#0B1120]'
+                : 'bg-[#F8FAFC] dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#334155] text-[#0F172A] dark:text-[#F1F5F9] hover:bg-[#FFFFFF] dark:hover:bg-[#334155]'
             }`}
           >
             Historial Completo
           </button>
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7E2] dark:border-[#2B3731] bg-[#FAF9F6] dark:bg-[#1C2420] px-3 py-1 text-xs font-mono">
-            <CalendarDays className="h-3.5 w-3.5 text-[#1A241E] dark:text-[#6EE7B7]" />
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E8F0] dark:border-[#334155] bg-[#F8FAFC] dark:bg-[#1E293B] px-3 py-1 text-xs font-mono">
+            <CalendarDays className="h-3.5 w-3.5 text-[#0F172A] dark:text-[#38BDF8]" />
             <input
               type="date"
               value={fechaFiltro}
@@ -136,7 +136,7 @@ export function AgendaMedicoPage() {
                 setFechaFiltro(e.target.value);
                 setModoFiltro('fecha');
               }}
-              className="bg-transparent text-xs font-mono text-[#1A241E] dark:text-[#ECF2EE] focus:outline-none"
+              className="bg-transparent text-xs font-mono text-[#0F172A] dark:text-[#F1F5F9] focus:outline-none"
               aria-label="Filtrar agenda por fecha"
             />
           </div>
@@ -146,21 +146,21 @@ export function AgendaMedicoPage() {
       {/* Resumen rápido */}
       <div className="mb-6 grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="card-surface p-4">
-          <p className="text-xs font-mono uppercase text-[#526358] dark:text-[#9EB0A4]">
+          <p className="text-xs font-mono uppercase text-[#475569] dark:text-[#94A3B8]">
             {modoFiltro === 'todas' ? 'Total en Historial' : 'Turnos de la Fecha'}
           </p>
-          <p className="mt-1 text-2xl font-mono text-[#1A241E] dark:text-[#ECF2EE]">{resumen.total}</p>
+          <p className="mt-1 text-2xl font-mono text-[#0F172A] dark:text-[#F1F5F9]">{resumen.total}</p>
         </div>
         <div className="card-surface p-4">
-          <p className="text-xs font-mono uppercase text-[#526358] dark:text-[#9EB0A4]">Por Atender</p>
-          <p className="mt-1 text-2xl font-mono text-[#1A241E] dark:text-[#6EE7B7]">{resumen.pendientes}</p>
+          <p className="text-xs font-mono uppercase text-[#475569] dark:text-[#94A3B8]">Por Atender</p>
+          <p className="mt-1 text-2xl font-mono text-[#0F172A] dark:text-[#38BDF8]">{resumen.pendientes}</p>
         </div>
         <div className="card-surface p-4">
-          <p className="text-xs font-mono uppercase text-[#526358] dark:text-[#9EB0A4]">Atendidas</p>
-          <p className="mt-1 text-2xl font-mono text-[#526358] dark:text-[#6EE7B7]">{resumen.atendidas}</p>
+          <p className="text-xs font-mono uppercase text-[#475569] dark:text-[#94A3B8]">Atendidas</p>
+          <p className="mt-1 text-2xl font-mono text-[#475569] dark:text-[#38BDF8]">{resumen.atendidas}</p>
         </div>
         <div className="card-surface p-4">
-          <p className="text-xs font-mono uppercase text-[#526358] dark:text-[#9EB0A4]">Inasistencias</p>
+          <p className="text-xs font-mono uppercase text-[#475569] dark:text-[#94A3B8]">Inasistencias</p>
           <p className="mt-1 text-2xl font-mono text-amber-600 dark:text-amber-400">{resumen.inasistencias}</p>
         </div>
       </div>
@@ -209,12 +209,12 @@ export function AgendaMedicoPage() {
               >
                 <div className="flex flex-col sm:flex-row sm:items-center gap-4 flex-1">
                   {/* Bloque horario */}
-                  <div className="rounded-2xl border border-[#E5E7E2] dark:border-[#2B3731] bg-[#FAF9F6] dark:bg-[#1C2420] px-4 py-3 text-center shrink-0 min-w-[155px]">
-                    <div className="flex items-center justify-center gap-1.5 text-xs font-mono text-[#1A241E] dark:text-[#6EE7B7]">
+                  <div className="rounded-2xl border border-[#E2E8F0] dark:border-[#334155] bg-[#F8FAFC] dark:bg-[#1E293B] px-4 py-3 text-center shrink-0 min-w-[155px]">
+                    <div className="flex items-center justify-center gap-1.5 text-xs font-mono text-[#0F172A] dark:text-[#38BDF8]">
                       <Clock className="h-3.5 w-3.5" />
                       {fechaLabel}
                     </div>
-                    <p className="mt-1 text-xs font-mono font-medium text-[#1A241E] dark:text-[#ECF2EE]">{horaStr}</p>
+                    <p className="mt-1 text-xs font-mono font-medium text-[#0F172A] dark:text-[#F1F5F9]">{horaStr}</p>
                   </div>
 
                   {/* Información del paciente */}
@@ -225,24 +225,24 @@ export function AgendaMedicoPage() {
                       >
                         {badge.label}
                       </span>
-                      <span className="rounded-full bg-[#FFFFFF] dark:bg-[#1C2420] border border-[#E5E7E2]/80 dark:border-[#2B3731] px-2.5 py-0.5 font-mono text-xs text-[#1A241E] dark:text-[#6EE7B7]">
+                      <span className="rounded-full bg-[#FFFFFF] dark:bg-[#1E293B] border border-[#E2E8F0]/80 dark:border-[#334155] px-2.5 py-0.5 font-mono text-xs text-[#0F172A] dark:text-[#38BDF8]">
                         {cita.codigo_reserva}
                       </span>
-                      <span className="text-xs font-mono text-[#526358] dark:text-[#9EB0A4]">
+                      <span className="text-xs font-mono text-[#475569] dark:text-[#94A3B8]">
                         {cita.paciente_documento}
                       </span>
                     </div>
 
-                    <h3 className="text-base font-medium text-[#1A241E] dark:text-[#ECF2EE]">
+                    <h3 className="text-base font-medium text-[#0F172A] dark:text-[#F1F5F9]">
                       {cita.paciente_nombre}
                     </h3>
 
-                    <p className="text-xs text-[#526358] dark:text-[#9EB0A4]">
+                    <p className="text-xs text-[#475569] dark:text-[#94A3B8]">
                       <strong>Motivo:</strong> {cita.motivo_consulta || 'Control general'}
                     </p>
 
-                    <p className="inline-flex items-center gap-1.5 text-xs font-mono text-[#526358] dark:text-[#9EB0A4]">
-                      <Phone className="h-3.5 w-3.5 text-[#1A241E] dark:text-[#6EE7B7]" />
+                    <p className="inline-flex items-center gap-1.5 text-xs font-mono text-[#475569] dark:text-[#94A3B8]">
+                      <Phone className="h-3.5 w-3.5 text-[#0F172A] dark:text-[#38BDF8]" />
                       Contacto: {cita.paciente_telefono}
                     </p>
                   </div>
@@ -251,8 +251,8 @@ export function AgendaMedicoPage() {
                 {/* Acciones de transición de estado */}
                 <div className="flex flex-wrap items-center gap-2.5 shrink-0">
                   {esInmutable ? (
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E5E7E2] dark:border-[#2B3731] bg-[#FAF9F6] dark:bg-[#1C2420] px-4 py-2 text-xs font-mono text-[#526358] dark:text-[#9EB0A4]">
-                      <Lock className="h-3.5 w-3.5 text-[#526358]" />
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#E2E8F0] dark:border-[#334155] bg-[#F8FAFC] dark:bg-[#1E293B] px-4 py-2 text-xs font-mono text-[#475569] dark:text-[#94A3B8]">
+                      <Lock className="h-3.5 w-3.5 text-[#475569]" />
                       Registro cerrado (inmutable)
                     </span>
                   ) : (
@@ -285,11 +285,11 @@ export function AgendaMedicoPage() {
         </div>
       )}
 
-      <div className="mt-6 flex items-center gap-2 rounded-2xl border border-[#E5E7E2] dark:border-[#2B3731] bg-[#FFFFFF] dark:bg-[#1C2420] px-4 py-3 text-xs text-[#526358] dark:text-[#9EB0A4]">
-        <CheckCircle2 className="h-4 w-4 text-[#1A241E] dark:text-[#6EE7B7] shrink-0" />
+      <div className="mt-6 flex items-center gap-2 rounded-2xl border border-[#E2E8F0] dark:border-[#334155] bg-[#FFFFFF] dark:bg-[#1E293B] px-4 py-3 text-xs text-[#475569] dark:text-[#94A3B8]">
+        <CheckCircle2 className="h-4 w-4 text-[#0F172A] dark:text-[#38BDF8] shrink-0" />
         <span>
-          Toda cita marcada como <code className="font-mono text-[#1A241E] dark:text-[#6EE7B7]">completada</code> o <code className="font-mono text-[#1A241E] dark:text-[#6EE7B7]">no_asistio</code> bloquea
-          nuevas modificaciones y registra auditoría permanente en <code className="font-mono text-[#1A241E] dark:text-[#6EE7B7]">historial_citas</code>.
+          Toda cita marcada como <code className="font-mono text-[#0F172A] dark:text-[#38BDF8]">completada</code> o <code className="font-mono text-[#0F172A] dark:text-[#38BDF8]">no_asistio</code> bloquea
+          nuevas modificaciones y registra auditoría permanente en <code className="font-mono text-[#0F172A] dark:text-[#38BDF8]">historial_citas</code>.
         </span>
       </div>
     </DashboardLayout>

@@ -4,44 +4,44 @@
 
 @layer base {
   :root {
-    --color-bg-main: #FAF9F6;
+    --color-bg-main: #F8FAFC;
     --color-surface: #FFFFFF;
-    --color-text-main: #1A241E;
-    --color-text-secondary: #526358;
-    --color-primary: #3B6E52;
-    --color-accent: #C88A55;
+    --color-text-main: #0F172A;
+    --color-text-secondary: #475569;
+    --color-primary: #0284C7;
+    --color-accent: #0D9488;
   }
 
   html {
     font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
     scroll-behavior: smooth;
-    background-color: #FAF9F6;
-    color: #1A241E;
+    background-color: #F8FAFC;
+    color: #0F172A;
     transition: background-color 0.2s ease, color 0.2s ease;
   }
 
   html.dark {
-    --color-bg-main: #121714;
-    --color-surface: #1C2420;
-    --color-text-main: #ECF2EE;
-    --color-text-secondary: #9EB0A4;
-    --color-primary: #6EE7B7;
-    --color-accent: #FBBF24;
-    background-color: #121714;
-    color: #ECF2EE;
+    --color-bg-main: #0B1120;
+    --color-surface: #1E293B;
+    --color-text-main: #F1F5F9;
+    --color-text-secondary: #94A3B8;
+    --color-primary: #38BDF8;
+    --color-accent: #2DD4BF;
+    background-color: #0B1120;
+    color: #F1F5F9;
   }
 
   body {
-    background-color: #FAF9F6;
-    color: #1A241E;
+    background-color: #F8FAFC;
+    color: #0F172A;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     min-height: 100vh;
   }
 
   html.dark body {
-    background-color: #121714;
-    color: #ECF2EE;
+    background-color: #0B1120;
+    color: #F1F5F9;
   }
 
   /* Headings con peso whisper-light característico de Seed (300-350) */
@@ -54,49 +54,49 @@
 @layer components {
   /* Contenedores y Tarjetas Seed: radio 16px, sin sombras (Shadowless) */
   .card-surface {
-    @apply bg-[#FFFFFF] border border-[#E5E7E2] rounded-2xl text-[#1A241E] dark:bg-[#1C2420] dark:border-[#2B3731] dark:text-[#ECF2EE];
+    @apply bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl text-[#0F172A] dark:bg-[#1E293B] dark:border-[#334155] dark:text-[#F1F5F9];
   }
 
   .card-surface-white {
-    @apply bg-[#FFFFFF] border border-[#E5E7E2] rounded-2xl text-[#1A241E] dark:bg-[#1C2420] dark:border-[#2B3731] dark:text-[#ECF2EE];
+    @apply bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl text-[#0F172A] dark:bg-[#1E293B] dark:border-[#334155] dark:text-[#F1F5F9];
   }
 
   .card-surface-dark {
-    @apply bg-[#1A241E] text-[#ECF2EE] rounded-2xl dark:bg-[#1C2420] dark:border dark:border-[#2B3731];
+    @apply bg-[#0F172A] text-[#F1F5F9] rounded-2xl dark:bg-[#1E293B] dark:border dark:border-[#334155];
   }
 
-  /* Botones Seed en forma de píldora (1000px radius), completamente planos */
+  /* Botones en forma de píldora (1000px radius), completamente planos */
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-[#3B6E52] px-6 py-2.5 text-sm font-normal text-[#FFFFFF] transition-all hover:bg-[#315D45] active:bg-[#274B37] focus:outline-none focus:ring-2 focus:ring-[#3B6E52] focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-none border-0 dark:bg-[#6EE7B7] dark:text-[#121714] dark:hover:bg-[#5AD6A6] dark:focus:ring-[#6EE7B7] dark:focus:ring-offset-[#121714];
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-[#0284C7] px-6 py-2.5 text-sm font-normal text-[#FFFFFF] transition-all hover:bg-[#0369A1] active:bg-[#075985] focus:outline-none focus:ring-2 focus:ring-[#0284C7] focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-none border-0 dark:bg-[#38BDF8] dark:text-[#0B1120] dark:hover:bg-[#0EA5E9] dark:focus:ring-[#38BDF8] dark:focus:ring-offset-[#0B1120];
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full border border-[#3B6E52] bg-[#FFFFFF] px-6 py-2.5 text-sm font-normal text-[#3B6E52] transition-all hover:bg-[#FAF9F6] focus:outline-none focus:ring-2 focus:ring-[#3B6E52] focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-none dark:border-[#2B3731] dark:bg-[#1C2420] dark:text-[#ECF2EE] dark:hover:bg-[#25302A] dark:focus:ring-[#6EE7B7] dark:focus:ring-offset-[#121714];
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-[#0284C7] bg-[#FFFFFF] px-6 py-2.5 text-sm font-normal text-[#0284C7] transition-all hover:bg-[#F8FAFC] focus:outline-none focus:ring-2 focus:ring-[#0284C7] focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-none dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#F1F5F9] dark:hover:bg-[#334155] dark:focus:ring-[#38BDF8] dark:focus:ring-offset-[#0B1120];
   }
 
   .btn-ghost-dark {
-    @apply inline-flex items-center justify-center gap-2 rounded-full border border-[#ECF2EE] bg-transparent px-6 py-2.5 text-sm font-normal text-[#ECF2EE] transition-all hover:bg-[#ECF2EE]/10 focus:outline-none focus:ring-2 focus:ring-[#ECF2EE] focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-none dark:border-[#6EE7B7]/60 dark:text-[#6EE7B7] dark:hover:bg-[#6EE7B7]/10;
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-[#F1F5F9] bg-transparent px-6 py-2.5 text-sm font-normal text-[#F1F5F9] transition-all hover:bg-[#F1F5F9]/10 focus:outline-none focus:ring-2 focus:ring-[#F1F5F9] focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-none dark:border-[#38BDF8]/60 dark:text-[#38BDF8] dark:hover:bg-[#38BDF8]/10;
   }
 
   .btn-lime {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-[#C88A55] px-6 py-2.5 text-sm font-medium text-[#FFFFFF] transition-all hover:bg-[#B57A47] focus:outline-none focus:ring-2 focus:ring-[#C88A55] focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-none border-0 dark:bg-[#FBBF24] dark:text-[#121714] dark:hover:bg-[#F59E0B];
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-[#0D9488] px-6 py-2.5 text-sm font-medium text-[#FFFFFF] transition-all hover:bg-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0D9488] focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-none border-0 dark:bg-[#2DD4BF] dark:text-[#0B1120] dark:hover:bg-[#14B8A6];
   }
 
   .btn-whatsapp {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-[#3B6E52] border border-[#6EE7B7] px-6 py-2.5 text-sm font-medium text-[#FFFFFF] transition-all hover:bg-[#315D45] focus:outline-none focus:ring-2 focus:ring-[#6EE7B7] focus:ring-offset-2 shadow-none dark:bg-[#1C2420] dark:border-[#6EE7B7] dark:text-[#6EE7B7] dark:hover:bg-[#25302A];
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-[#0D9488] border border-[#2DD4BF] px-6 py-2.5 text-sm font-medium text-[#FFFFFF] transition-all hover:bg-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 shadow-none dark:bg-[#1E293B] dark:border-[#2DD4BF] dark:text-[#2DD4BF] dark:hover:bg-[#334155];
   }
 
   /* Badges y Pastillas (Pills 1000px) */
   .badge-lime {
-    @apply inline-flex items-center gap-1.5 rounded-full bg-[#C88A55]/15 px-3 py-0.5 text-xs font-mono font-medium text-[#C88A55] dark:bg-[#FBBF24]/15 dark:text-[#FBBF24];
+    @apply inline-flex items-center gap-1.5 rounded-full bg-[#0D9488]/15 px-3 py-0.5 text-xs font-mono font-medium text-[#0D9488] dark:bg-[#2DD4BF]/15 dark:text-[#2DD4BF];
   }
 
   .badge-dark {
-    @apply inline-flex items-center gap-1.5 rounded-full bg-[#3B6E52] px-3 py-0.5 text-xs font-mono font-medium text-[#FFFFFF] dark:bg-[#6EE7B7] dark:text-[#121714];
+    @apply inline-flex items-center gap-1.5 rounded-full bg-[#0284C7] px-3 py-0.5 text-xs font-mono font-medium text-[#FFFFFF] dark:bg-[#38BDF8] dark:text-[#0B1120];
   }
 
   .badge-stone {
-    @apply inline-flex items-center gap-1.5 rounded-full bg-[#FAF9F6] border border-[#E5E7E2] px-3 py-0.5 text-xs font-mono text-[#526358] dark:bg-[#1C2420] dark:border-[#2B3731] dark:text-[#9EB0A4];
+    @apply inline-flex items-center gap-1.5 rounded-full bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-0.5 text-xs font-mono text-[#475569] dark:bg-[#1E293B] dark:border-[#334155] dark:text-[#94A3B8];
   }
 
   /* Campos de entrada con radio de 8px */

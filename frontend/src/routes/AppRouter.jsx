@@ -19,9 +19,9 @@ const ROLE_HOME = {
 
 function FullScreenLoading() {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-[#FAF9F6] dark:bg-[#121714] gap-3 text-[#1A241E] dark:text-[#ECF2EE] transition-colors">
-      <Loader2 className="h-8 w-8 animate-spin text-[#1A241E] dark:text-[#6EE7B7]" />
-      <p className="text-xs font-mono tracking-wider text-[#526358] dark:text-[#9EB0A4]">VERIFICANDO SESIÓN SEGURA · SEED...</p>
+    <div className="min-h-screen flex flex-col items-center justify-center bg-[#F8FAFC] dark:bg-[#0B1120] gap-3 text-[#0F172A] dark:text-[#F1F5F9] transition-colors">
+      <Loader2 className="h-8 w-8 animate-spin text-[#0F172A] dark:text-[#38BDF8]" />
+      <p className="text-xs font-mono tracking-wider text-[#475569] dark:text-[#94A3B8]">VERIFICANDO SESIÓN SEGURA · SEED...</p>
     </div>
   );
 }
@@ -29,20 +29,20 @@ function FullScreenLoading() {
 function ForbiddenView({ userRole }) {
   const destino = ROLE_HOME[userRole] || '/login';
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF9F6] dark:bg-[#121714] text-[#1A241E] dark:text-[#ECF2EE] transition-colors">
+    <div className="min-h-screen flex flex-col bg-[#F8FAFC] dark:bg-[#0B1120] text-[#0F172A] dark:text-[#F1F5F9] transition-colors">
       <Navbar />
       <main className="flex-1 flex items-center justify-center px-4 py-12">
-        <div className="max-w-md w-full bg-[#FFFFFF] dark:bg-[#1C2420] border border-[#E5E7E2] dark:border-[#2B3731] rounded-2xl p-8 text-center space-y-4">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#3B6E52] text-[#6EE7B7]">
+        <div className="max-w-md w-full bg-[#FFFFFF] dark:bg-[#1E293B] border border-[#E2E8F0] dark:border-[#334155] rounded-2xl p-8 text-center space-y-4">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#0284C7] text-[#38BDF8]">
             <ShieldAlert className="h-7 w-7" />
           </div>
           <span className="badge-lime font-mono text-[10px]">
             ERROR 403 · ACCESO DENEGADO POR PERFIL
           </span>
-          <h1 className="text-xl font-light tracking-[-0.4px] text-[#1A241E] dark:text-[#ECF2EE]">
+          <h1 className="text-xl font-light tracking-[-0.4px] text-[#0F172A] dark:text-[#F1F5F9]">
             Módulo Fuera de Alcance
           </h1>
-          <p className="text-xs text-[#526358] dark:text-[#9EB0A4] leading-relaxed">
+          <p className="text-xs text-[#475569] dark:text-[#94A3B8] leading-relaxed">
             Tu perfil institucional actual ({userRole}) no está autorizado para visualizar o
             modificar este módulo. Regresa a tu panel correspondiente para continuar.
           </p>

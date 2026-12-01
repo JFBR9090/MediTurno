@@ -32,10 +32,10 @@ const ROLE_LABELS = {
 };
 
 const ROLE_BADGE_COLORS = {
-  paciente: 'bg-[#FFFFFF] text-[#1A241E] border-[#E5E7E2]/80 dark:bg-[#1C2420] dark:text-[#6EE7B7] dark:border-[#2B3731]',
-  profesional: 'bg-[#6EE7B7] text-[#1A241E] border-[#6EE7B7] dark:bg-[#6EE7B7] dark:text-[#121714]',
-  medico: 'bg-[#6EE7B7] text-[#1A241E] border-[#6EE7B7] dark:bg-[#6EE7B7] dark:text-[#121714]',
-  administrador: 'bg-[#3B6E52] text-[#FFFFFF] border-[#3B6E52] dark:bg-[#2B3731] dark:text-[#ECF2EE] dark:border-[#3a5e30]',
+  paciente: 'bg-[#FFFFFF] text-[#0F172A] border-[#E2E8F0]/80 dark:bg-[#1E293B] dark:text-[#38BDF8] dark:border-[#334155]',
+  profesional: 'bg-[#38BDF8] text-[#0F172A] border-[#38BDF8] dark:bg-[#38BDF8] dark:text-[#0B1120]',
+  medico: 'bg-[#38BDF8] text-[#0F172A] border-[#38BDF8] dark:bg-[#38BDF8] dark:text-[#0B1120]',
+  administrador: 'bg-[#0284C7] text-[#FFFFFF] border-[#0284C7] dark:bg-[#334155] dark:text-[#F1F5F9] dark:border-[#3a5e30]',
 };
 
 export function Navbar() {
@@ -92,7 +92,7 @@ export function Navbar() {
   const badgeColor = ROLE_BADGE_COLORS[userRol] || 'bg-slate-100 text-slate-700 border-slate-200';
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#E5E7E2] dark:border-[#2B3731] bg-[#FAF9F6]/95 dark:bg-[#121714]/95 backdrop-blur-md transition-colors">
+    <header className="sticky top-0 z-40 border-b border-[#E2E8F0] dark:border-[#334155] bg-[#F8FAFC]/95 dark:bg-[#0B1120]/95 backdrop-blur-md transition-colors">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
         {/* Marca */}
         <Link
@@ -104,8 +104,8 @@ export function Navbar() {
 
         {/* Auditoría Rápida entre los 3 Perfiles (Visible solo si autenticado) */}
         {isAuthenticated && (
-          <div className="hidden lg:flex items-center gap-1 rounded-full border border-[#E5E7E2] dark:border-[#2B3731] bg-[#FFFFFF] dark:bg-[#1C2420] p-1">
-            <span className="px-2.5 text-[10px] font-mono uppercase tracking-wider text-[#526358] dark:text-[#9EB0A4]">
+          <div className="hidden lg:flex items-center gap-1 rounded-full border border-[#E2E8F0] dark:border-[#334155] bg-[#FFFFFF] dark:bg-[#1E293B] p-1">
+            <span className="px-2.5 text-[10px] font-mono uppercase tracking-wider text-[#475569] dark:text-[#94A3B8]">
               Perfiles:
             </span>
             <button
@@ -113,8 +113,8 @@ export function Navbar() {
               onClick={() => handleDemoSelect('paciente')}
               className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-mono transition-all ${
                 userRol === 'paciente'
-                  ? 'bg-[#3B6E52] text-[#FFFFFF] dark:bg-[#6EE7B7] dark:text-[#121714]'
-                  : 'text-[#1A241E] hover:bg-[#FAF9F6] dark:text-[#ECF2EE] dark:hover:bg-[#25302A]'
+                  ? 'bg-[#0284C7] text-[#FFFFFF] dark:bg-[#38BDF8] dark:text-[#0B1120]'
+                  : 'text-[#0F172A] hover:bg-[#F8FAFC] dark:text-[#F1F5F9] dark:hover:bg-[#334155]'
               }`}
             >
               <User className="h-3 w-3" />
@@ -125,8 +125,8 @@ export function Navbar() {
               onClick={() => handleDemoSelect('profesional')}
               className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-mono transition-all ${
                 userRol === 'profesional' || userRol === 'medico'
-                  ? 'bg-[#3B6E52] text-[#FFFFFF] dark:bg-[#6EE7B7] dark:text-[#121714]'
-                  : 'text-[#1A241E] hover:bg-[#FAF9F6] dark:text-[#ECF2EE] dark:hover:bg-[#25302A]'
+                  ? 'bg-[#0284C7] text-[#FFFFFF] dark:bg-[#38BDF8] dark:text-[#0B1120]'
+                  : 'text-[#0F172A] hover:bg-[#F8FAFC] dark:text-[#F1F5F9] dark:hover:bg-[#334155]'
               }`}
             >
               <Stethoscope className="h-3 w-3" />
@@ -137,8 +137,8 @@ export function Navbar() {
               onClick={() => handleDemoSelect('admin')}
               className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-mono transition-all ${
                 userRol === 'administrador'
-                  ? 'bg-[#3B6E52] text-[#FFFFFF] dark:bg-[#6EE7B7] dark:text-[#121714]'
-                  : 'text-[#1A241E] hover:bg-[#FAF9F6] dark:text-[#ECF2EE] dark:hover:bg-[#25302A]'
+                  ? 'bg-[#0284C7] text-[#FFFFFF] dark:bg-[#38BDF8] dark:text-[#0B1120]'
+                  : 'text-[#0F172A] hover:bg-[#F8FAFC] dark:text-[#F1F5F9] dark:hover:bg-[#334155]'
               }`}
             >
               <Shield className="h-3 w-3" />
@@ -159,15 +159,15 @@ export function Navbar() {
                 <div className="flex items-center gap-2">
                   <Link
                     to="/paciente/citas"
-                    className="text-xs font-normal text-[#1A241E] dark:text-[#ECF2EE] hover:text-[#284f1c] dark:hover:text-[#6EE7B7] px-3 py-1.5 rounded-full hover:bg-[#FFFFFF] dark:hover:bg-[#1C2420] transition-colors"
+                    className="text-xs font-normal text-[#0F172A] dark:text-[#F1F5F9] hover:text-[#284f1c] dark:hover:text-[#38BDF8] px-3 py-1.5 rounded-full hover:bg-[#FFFFFF] dark:hover:bg-[#1E293B] transition-colors"
                   >
                     Mis Citas
                   </Link>
                   <Link
                     to="/paciente/reservar"
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[#3B6E52] dark:bg-[#6EE7B7] px-4 py-1.5 text-xs font-normal text-[#FFFFFF] dark:text-[#121714] hover:bg-[#315D45] dark:hover:bg-[#5AD6A6] transition-colors"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#0284C7] dark:bg-[#38BDF8] px-4 py-1.5 text-xs font-normal text-[#FFFFFF] dark:text-[#0B1120] hover:bg-[#0369A1] dark:hover:bg-[#0EA5E9] transition-colors"
                   >
-                    <CalendarCheck className="h-3.5 w-3.5 text-[#6EE7B7] dark:text-[#121714]" />
+                    <CalendarCheck className="h-3.5 w-3.5 text-[#38BDF8] dark:text-[#0B1120]" />
                     Reservar Cita
                   </Link>
                 </div>
@@ -176,9 +176,9 @@ export function Navbar() {
               {(userRol === 'profesional' || userRol === 'medico') && (
                 <Link
                   to="/medico/agenda"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#3B6E52] dark:bg-[#6EE7B7] px-4 py-1.5 text-xs font-normal text-[#FFFFFF] dark:text-[#121714] hover:bg-[#315D45] dark:hover:bg-[#5AD6A6] transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#0284C7] dark:bg-[#38BDF8] px-4 py-1.5 text-xs font-normal text-[#FFFFFF] dark:text-[#0B1120] hover:bg-[#0369A1] dark:hover:bg-[#0EA5E9] transition-colors"
                 >
-                  <Stethoscope className="h-3.5 w-3.5 text-[#6EE7B7] dark:text-[#121714]" />
+                  <Stethoscope className="h-3.5 w-3.5 text-[#38BDF8] dark:text-[#0B1120]" />
                   Mi Agenda Clínica
                 </Link>
               )}
@@ -186,9 +186,9 @@ export function Navbar() {
               {userRol === 'administrador' && (
                 <Link
                   to="/admin/dashboard"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#3B6E52] dark:bg-[#6EE7B7] px-4 py-1.5 text-xs font-normal text-[#FFFFFF] dark:text-[#121714] hover:bg-[#315D45] dark:hover:bg-[#5AD6A6] transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#0284C7] dark:bg-[#38BDF8] px-4 py-1.5 text-xs font-normal text-[#FFFFFF] dark:text-[#0B1120] hover:bg-[#0369A1] dark:hover:bg-[#0EA5E9] transition-colors"
                 >
-                  <Shield className="h-3.5 w-3.5 text-[#6EE7B7] dark:text-[#121714]" />
+                  <Shield className="h-3.5 w-3.5 text-[#38BDF8] dark:text-[#0B1120]" />
                   Dashboard Admin
                 </Link>
               )}
@@ -198,27 +198,27 @@ export function Navbar() {
                 <button
                   type="button"
                   onClick={handleToggleNotif}
-                  className="relative rounded-full border border-[#E5E7E2] dark:border-[#2B3731] p-2 text-[#1A241E] dark:text-[#ECF2EE] hover:bg-[#FFFFFF] dark:hover:bg-[#1C2420] transition-colors"
+                  className="relative rounded-full border border-[#E2E8F0] dark:border-[#334155] p-2 text-[#0F172A] dark:text-[#F1F5F9] hover:bg-[#FFFFFF] dark:hover:bg-[#1E293B] transition-colors"
                   aria-label="Notificaciones"
                 >
                   <Bell className="h-4 w-4" />
                   {unreadCount > 0 && (
-                    <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#6EE7B7] px-1 text-[10px] font-mono font-bold text-[#1A241E]">
+                    <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#38BDF8] px-1 text-[10px] font-mono font-bold text-[#0F172A]">
                       {unreadCount}
                     </span>
                   )}
                 </button>
 
                 {notifOpen && (
-                  <div className="absolute right-0 mt-2 w-80 rounded-2xl border border-[#E5E7E2] dark:border-[#2B3731] bg-[#FAF9F6] dark:bg-[#1C2420] p-3 shadow-xl z-50">
-                    <div className="flex items-center justify-between border-b border-[#E5E7E2] dark:border-[#2B3731] pb-2 mb-2">
-                      <span className="text-xs font-mono uppercase tracking-wider text-[#526358] dark:text-[#9EB0A4]">
+                  <div className="absolute right-0 mt-2 w-80 rounded-2xl border border-[#E2E8F0] dark:border-[#334155] bg-[#F8FAFC] dark:bg-[#1E293B] p-3 shadow-xl z-50">
+                    <div className="flex items-center justify-between border-b border-[#E2E8F0] dark:border-[#334155] pb-2 mb-2">
+                      <span className="text-xs font-mono uppercase tracking-wider text-[#475569] dark:text-[#94A3B8]">
                         Notificaciones
                       </span>
                       <button
                         type="button"
                         onClick={() => setNotifOpen(false)}
-                        className="text-xs font-mono text-[#1A241E] dark:text-[#6EE7B7] hover:underline"
+                        className="text-xs font-mono text-[#0F172A] dark:text-[#38BDF8] hover:underline"
                       >
                         Cerrar
                       </button>
@@ -227,13 +227,13 @@ export function Navbar() {
                       {notificaciones.slice(0, 5).map((n) => (
                         <div
                           key={n.id}
-                          className="rounded-xl bg-[#FFFFFF] dark:bg-[#1C2420] p-2.5 text-left"
+                          className="rounded-xl bg-[#FFFFFF] dark:bg-[#1E293B] p-2.5 text-left"
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <p className="text-xs font-medium text-[#1A241E] dark:text-[#ECF2EE]">{n.titulo}</p>
-                            <span className="text-[10px] font-mono text-[#526358] dark:text-[#9EB0A4]">{n.fecha}</span>
+                            <p className="text-xs font-medium text-[#0F172A] dark:text-[#F1F5F9]">{n.titulo}</p>
+                            <span className="text-[10px] font-mono text-[#475569] dark:text-[#94A3B8]">{n.fecha}</span>
                           </div>
-                          <p className="mt-0.5 text-xs text-[#526358] dark:text-[#9EB0A4]">{n.mensaje}</p>
+                          <p className="mt-0.5 text-xs text-[#475569] dark:text-[#94A3B8]">{n.mensaje}</p>
                         </div>
                       ))}
                     </div>
@@ -242,13 +242,13 @@ export function Navbar() {
               </div>
 
               {/* Badge de Usuario y Perfil */}
-              <div className="flex items-center gap-2 rounded-full border border-[#E5E7E2] dark:border-[#2B3731] bg-[#FFFFFF] dark:bg-[#1C2420] px-3 py-1">
-                <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#3B6E52] dark:bg-[#6EE7B7] text-xs font-medium text-[#FFFFFF] dark:text-[#121714]">
+              <div className="flex items-center gap-2 rounded-full border border-[#E2E8F0] dark:border-[#334155] bg-[#FFFFFF] dark:bg-[#1E293B] px-3 py-1">
+                <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#0284C7] dark:bg-[#38BDF8] text-xs font-medium text-[#FFFFFF] dark:text-[#0B1120]">
                   {user.nombre?.[0]}
                   {user.apellido?.[0]}
                 </div>
                 <div className="text-left leading-tight pr-1">
-                  <p className="text-xs font-normal text-[#1A241E] dark:text-[#ECF2EE]">
+                  <p className="text-xs font-normal text-[#0F172A] dark:text-[#F1F5F9]">
                     {user.nombre} {user.apellido}
                   </p>
                   <span className={`inline-block rounded-full border px-2 py-0.2 text-[9px] font-mono ${badgeColor}`}>
@@ -261,7 +261,7 @@ export function Navbar() {
               <button
                 type="button"
                 onClick={handleLogout}
-                className="rounded-full border border-[#E5E7E2] dark:border-[#2B3731] p-2 text-[#526358] dark:text-[#9EB0A4] hover:bg-[#FFFFFF] dark:hover:bg-[#1C2420] hover:text-[#1A241E] dark:hover:text-[#FFFFFF] transition-colors"
+                className="rounded-full border border-[#E2E8F0] dark:border-[#334155] p-2 text-[#475569] dark:text-[#94A3B8] hover:bg-[#FFFFFF] dark:hover:bg-[#1E293B] hover:text-[#0F172A] dark:hover:text-[#FFFFFF] transition-colors"
                 title="Cerrar sesión segura"
                 aria-label="Cerrar sesión"
               >
@@ -270,8 +270,8 @@ export function Navbar() {
             </>
           ) : (
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1 text-xs font-mono text-[#526358] dark:text-[#9EB0A4]">
-                <ShieldCheck className="h-3.5 w-3.5 text-[#1A241E] dark:text-[#6EE7B7]" />
+              <span className="inline-flex items-center gap-1 text-xs font-mono text-[#475569] dark:text-[#94A3B8]">
+                <ShieldCheck className="h-3.5 w-3.5 text-[#0F172A] dark:text-[#38BDF8]" />
                 Acceso Restringido
               </span>
               <Link to="/login" className="btn-primary text-xs py-1.5 px-4">
@@ -287,7 +287,7 @@ export function Navbar() {
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="rounded-full border border-[#E5E7E2] dark:border-[#2B3731] p-2 text-[#1A241E] dark:text-[#ECF2EE] hover:bg-[#FFFFFF] dark:hover:bg-[#1C2420]"
+            className="rounded-full border border-[#E2E8F0] dark:border-[#334155] p-2 text-[#0F172A] dark:text-[#F1F5F9] hover:bg-[#FFFFFF] dark:hover:bg-[#1E293B]"
             aria-label="Abrir menú"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -297,17 +297,17 @@ export function Navbar() {
 
       {/* Drawer móvil */}
       {mobileOpen && (
-        <div className="border-t border-[#E5E7E2] dark:border-[#2B3731] bg-[#FAF9F6] dark:bg-[#1C2420] px-4 py-4 md:hidden space-y-4">
+        <div className="border-t border-[#E2E8F0] dark:border-[#334155] bg-[#F8FAFC] dark:bg-[#1E293B] px-4 py-4 md:hidden space-y-4">
           {isAuthenticated ? (
             <div className="space-y-3">
-              <div className="flex items-center justify-between pb-2 border-b border-[#E5E7E2] dark:border-[#2B3731]">
+              <div className="flex items-center justify-between pb-2 border-b border-[#E2E8F0] dark:border-[#334155]">
                 <div className="flex items-center gap-2">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#3B6E52] dark:bg-[#6EE7B7] text-xs font-bold text-[#FFFFFF] dark:text-[#121714]">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0284C7] dark:bg-[#38BDF8] text-xs font-bold text-[#FFFFFF] dark:text-[#0B1120]">
                     {user.nombre?.[0]}
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-[#1A241E] dark:text-[#ECF2EE]">{user.nombre} {user.apellido}</p>
-                    <p className="text-[11px] text-[#526358] dark:text-[#6EE7B7]">{roleLabel}</p>
+                    <p className="text-xs font-bold text-[#0F172A] dark:text-[#F1F5F9]">{user.nombre} {user.apellido}</p>
+                    <p className="text-[11px] text-[#475569] dark:text-[#38BDF8]">{roleLabel}</p>
                   </div>
                 </div>
                 <ThemeToggle showLabel />
@@ -319,14 +319,14 @@ export function Navbar() {
                     <Link
                       to="/paciente/citas"
                       onClick={() => setMobileOpen(false)}
-                      className="block px-3 py-2 text-xs font-medium text-[#1A241E] dark:text-[#ECF2EE] hover:bg-[#FFFFFF] dark:hover:bg-[#1C2420] rounded-lg"
+                      className="block px-3 py-2 text-xs font-medium text-[#0F172A] dark:text-[#F1F5F9] hover:bg-[#FFFFFF] dark:hover:bg-[#1E293B] rounded-lg"
                     >
                       Mis Citas
                     </Link>
                     <Link
                       to="/paciente/reservar"
                       onClick={() => setMobileOpen(false)}
-                      className="block px-3 py-2 text-xs font-medium text-[#1A241E] dark:text-[#6EE7B7] hover:bg-[#FFFFFF] dark:hover:bg-[#1C2420] rounded-lg"
+                      className="block px-3 py-2 text-xs font-medium text-[#0F172A] dark:text-[#38BDF8] hover:bg-[#FFFFFF] dark:hover:bg-[#1E293B] rounded-lg"
                     >
                       Reservar Cita
                     </Link>
@@ -336,7 +336,7 @@ export function Navbar() {
                   <Link
                     to="/medico/agenda"
                     onClick={() => setMobileOpen(false)}
-                    className="block px-3 py-2 text-xs font-medium text-[#1A241E] dark:text-[#6EE7B7] hover:bg-[#FFFFFF] dark:hover:bg-[#1C2420] rounded-lg"
+                    className="block px-3 py-2 text-xs font-medium text-[#0F172A] dark:text-[#38BDF8] hover:bg-[#FFFFFF] dark:hover:bg-[#1E293B] rounded-lg"
                   >
                     Mi Agenda Clínica
                   </Link>
@@ -345,14 +345,14 @@ export function Navbar() {
                   <Link
                     to="/admin/dashboard"
                     onClick={() => setMobileOpen(false)}
-                    className="block px-3 py-2 text-xs font-medium text-[#1A241E] dark:text-[#6EE7B7] hover:bg-[#FFFFFF] dark:hover:bg-[#1C2420] rounded-lg"
+                    className="block px-3 py-2 text-xs font-medium text-[#0F172A] dark:text-[#38BDF8] hover:bg-[#FFFFFF] dark:hover:bg-[#1E293B] rounded-lg"
                   >
                     Dashboard Admin
                   </Link>
                 )}
               </div>
 
-              <div className="pt-2 border-t border-[#E5E7E2] dark:border-[#2B3731]">
+              <div className="pt-2 border-t border-[#E2E8F0] dark:border-[#334155]">
                 <button
                   type="button"
                   onClick={handleLogout}

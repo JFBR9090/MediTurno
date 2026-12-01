@@ -111,36 +111,36 @@ export function LandingPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF9F6] text-[#1A241E] font-sans antialiased">
+    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A] font-sans antialiased">
       <Navbar />
 
       {/* HERO SECTION - Seed Clinical Aesthetic */}
-      <section className="relative overflow-hidden border-b border-[#E5E7E2] bg-[#FAF9F6]">
+      <section className="relative overflow-hidden border-b border-[#E2E8F0] bg-[#F8FAFC]">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-2 rounded-full bg-[#6EE7B7] px-3.5 py-1 text-xs font-mono font-medium text-[#1A241E]">
-                <span className="h-2 w-2 rounded-full bg-[#3B6E52]" />
+              <div className="inline-flex items-center gap-2 rounded-full bg-[#38BDF8] px-3.5 py-1 text-xs font-mono font-medium text-[#0F172A]">
+                <span className="h-2 w-2 rounded-full bg-[#0284C7]" />
                 DISPONIBILIDAD MÉDICA EN TIEMPO REAL · SEED ENGINE
               </div>
 
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-light tracking-[-0.72px] text-[#1A241E] leading-[1.08]">
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-light tracking-[-0.72px] text-[#0F172A] leading-[1.08]">
                 Tu salud en minutos:{' '}
-                <span className="font-normal text-[#1A241E] underline decoration-[#6EE7B7] decoration-4 underline-offset-8">
+                <span className="font-normal text-[#0F172A] underline decoration-[#38BDF8] decoration-4 underline-offset-8">
                   agenda citas médicas
                 </span>{' '}
                 sin fricción
               </h1>
 
-              <p className="max-w-2xl text-base sm:text-lg text-[#526358] leading-relaxed font-normal">
+              <p className="max-w-2xl text-base sm:text-lg text-[#475569] leading-relaxed font-normal">
                 Consulta especialistas disponibles al instante, elige el horario clínico que mejor
                 se adapte a tu jornada y recibe confirmación inmediata con código único de reserva.
               </p>
 
               {/* Buscador Predictivo de Especialidades */}
               <div className="relative max-w-xl">
-                <div className="flex items-center rounded-full border border-[#E5E7E2] bg-[#FAF9F6] p-2 focus-within:border-[#3B6E52]">
-                  <Search className="ml-3 h-5 w-5 text-[#526358] shrink-0" />
+                <div className="flex items-center rounded-full border border-[#E2E8F0] bg-[#F8FAFC] p-2 focus-within:border-[#0284C7]">
+                  <Search className="ml-3 h-5 w-5 text-[#475569] shrink-0" />
                   <input
                     type="text"
                     value={query}
@@ -152,7 +152,7 @@ export function LandingPage() {
                       if (!e.target.value.trim()) setSelectedEspId('all');
                     }}
                     placeholder="Busca especialidad o médico (ej. Cardiología, Pediatría...)"
-                    className="w-full bg-transparent px-3 py-2 text-sm text-[#1A241E] placeholder:text-[#526358] focus:outline-none font-normal"
+                    className="w-full bg-transparent px-3 py-2 text-sm text-[#0F172A] placeholder:text-[#475569] focus:outline-none font-normal"
                     aria-label="Buscador predictivo de especialidades y médicos"
                   />
                   <button

@@ -83,11 +83,11 @@ export function SelectorSlots({
       <div>
         <div className="mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <label className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#1A241E] dark:text-[#ECF2EE]">
-              <CalendarDays className="h-4 w-4 text-[#1A241E] dark:text-[#6EE7B7]" />
+            <label className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#0F172A] dark:text-[#F1F5F9]">
+              <CalendarDays className="h-4 w-4 text-[#0F172A] dark:text-[#38BDF8]" />
               3. Selecciona una fecha hábil
             </label>
-            <p className="text-[11px] font-mono text-[#526358] dark:text-[#9EB0A4]">
+            <p className="text-[11px] font-mono text-[#475569] dark:text-[#94A3B8]">
               Agenda médica sincronizada con MySQL
             </p>
           </div>
@@ -117,15 +117,15 @@ export function SelectorSlots({
                   }}
                   className={`flex flex-col items-center justify-center rounded-2xl border px-3 py-2.5 text-center transition-all ${
                     isSelected
-                      ? 'border-[#3B6E52] bg-[#3B6E52] text-[#FFFFFF] dark:border-[#6EE7B7] dark:bg-[#6EE7B7] dark:text-[#121714] shadow-sm'
-                      : 'border-[#E5E7E2] bg-[#FFFFFF] text-[#1A241E] hover:border-[#E5E7E2] dark:border-[#2B3731] dark:bg-[#1C2420] dark:text-[#ECF2EE] dark:hover:border-[#3B6E52]'
+                      ? 'border-[#0284C7] bg-[#0284C7] text-[#FFFFFF] dark:border-[#38BDF8] dark:bg-[#38BDF8] dark:text-[#0B1120] shadow-sm'
+                      : 'border-[#E2E8F0] bg-[#FFFFFF] text-[#0F172A] hover:border-[#E2E8F0] dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#F1F5F9] dark:hover:border-[#38BDF8]'
                   }`}
                 >
                   <span
                     className={`text-[10px] font-mono uppercase ${
                       isSelected
-                        ? 'text-[#6EE7B7] dark:text-[#121714] font-semibold'
-                        : 'text-[#526358] dark:text-[#9EB0A4]'
+                        ? 'text-[#38BDF8] dark:text-[#0B1120] font-semibold'
+                        : 'text-[#475569] dark:text-[#94A3B8]'
                     }`}
                   >
                     {d.isToday ? 'Hoy' : d.dayName}
@@ -136,8 +136,8 @@ export function SelectorSlots({
                   <span
                     className={`mt-0.5 text-[10px] font-mono capitalize ${
                       isSelected
-                        ? 'text-[#FFFFFF]/80 dark:text-[#121714]/80'
-                        : 'text-[#526358] dark:text-[#9EB0A4]'
+                        ? 'text-[#FFFFFF]/80 dark:text-[#0B1120]/80'
+                        : 'text-[#475569] dark:text-[#94A3B8]'
                     }`}
                   >
                     {d.monthShort}
@@ -152,17 +152,17 @@ export function SelectorSlots({
       {/* Cuadrícula de Slots Horarios */}
       <div>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <label className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#1A241E] dark:text-[#ECF2EE]">
-            <Clock className="h-4 w-4 text-[#1A241E] dark:text-[#6EE7B7]" />
+          <label className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#0F172A] dark:text-[#F1F5F9]">
+            <Clock className="h-4 w-4 text-[#0F172A] dark:text-[#38BDF8]" />
             4. Elige una franja horaria ({medico?.duracion_cita_defecto_min || 30} min)
           </label>
           <div className="flex items-center gap-3 text-xs font-mono">
-            <span className="inline-flex items-center gap-1.5 text-[#1A241E] dark:text-[#6EE7B7]">
-              <span className="h-2.5 w-2.5 rounded-full bg-[#6EE7B7] border border-[#3B6E52] dark:border-[#6EE7B7]" />
+            <span className="inline-flex items-center gap-1.5 text-[#0F172A] dark:text-[#38BDF8]">
+              <span className="h-2.5 w-2.5 rounded-full bg-[#38BDF8] border border-[#0284C7] dark:border-[#38BDF8]" />
               Disponible
             </span>
-            <span className="inline-flex items-center gap-1.5 text-[#526358] dark:text-[#9EB0A4]">
-              <span className="h-2.5 w-2.5 rounded-full bg-[#FFFFFF] border border-[#E5E7E2] dark:bg-[#2B3731] dark:border-[#3a5e30]" />
+            <span className="inline-flex items-center gap-1.5 text-[#475569] dark:text-[#94A3B8]">
+              <span className="h-2.5 w-2.5 rounded-full bg-[#FFFFFF] border border-[#E2E8F0] dark:bg-[#334155] dark:border-[#3a5e30]" />
               Ocupada
             </span>
           </div>
@@ -171,11 +171,11 @@ export function SelectorSlots({
         {loadingSlots ? (
           <SkeletonLoader variant="slots" />
         ) : freeSlotsCount === 0 ? (
-          <div className="rounded-2xl border border-dashed border-[#E5E7E2] dark:border-[#2B3731] bg-[#FFFFFF]/60 dark:bg-[#1C2420]/50 p-6 text-center">
-            <p className="text-sm font-medium text-[#1A241E] dark:text-[#ECF2EE]">
+          <div className="rounded-2xl border border-dashed border-[#E2E8F0] dark:border-[#334155] bg-[#FFFFFF]/60 dark:bg-[#1E293B]/50 p-6 text-center">
+            <p className="text-sm font-medium text-[#0F172A] dark:text-[#F1F5F9]">
               No hay horarios disponibles para esta fecha
             </p>
-            <p className="mt-1 text-xs text-[#526358] dark:text-[#9EB0A4]">
+            <p className="mt-1 text-xs text-[#475569] dark:text-[#94A3B8]">
               Todos los turnos del día ya pasaron, están bloqueados o fueron reservados.
             </p>
             {nextAvailableDate && (
@@ -185,9 +185,9 @@ export function SelectorSlots({
                   onSelectDate(nextAvailableDate.iso);
                   onSelectSlot(null);
                 }}
-                className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-[#3B6E52] dark:border-[#6EE7B7] bg-[#FAF9F6] dark:bg-[#3B6E52] px-4 py-2 text-xs font-mono text-[#1A241E] dark:text-[#6EE7B7] hover:bg-[#FFFFFF] dark:hover:bg-[#2B3731] transition-colors"
+                className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-[#0284C7] dark:border-[#38BDF8] bg-[#F8FAFC] dark:bg-[#0284C7] px-4 py-2 text-xs font-mono text-[#0F172A] dark:text-[#38BDF8] hover:bg-[#FFFFFF] dark:hover:bg-[#334155] transition-colors"
               >
-                <Sparkles className="h-3.5 w-3.5 text-[#6EE7B7]" />
+                <Sparkles className="h-3.5 w-3.5 text-[#38BDF8]" />
                 Saltar al próximo turno disponible: {nextAvailableDate.dayName}{' '}
                 {nextAvailableDate.dayNum} {nextAvailableDate.monthShort}
               </button>
@@ -205,10 +205,10 @@ export function SelectorSlots({
                     type="button"
                     disabled
                     title={`Franja no disponible (${slot.motivo})`}
-                    className="flex flex-col items-center justify-center rounded-full border border-[#E5E7E2] bg-[#FFFFFF] dark:border-[#2B3731] dark:bg-[#1C2420] px-3 py-2 text-xs font-mono text-[#526358]/60 dark:text-[#9EB0A4]/50 cursor-not-allowed"
+                    className="flex flex-col items-center justify-center rounded-full border border-[#E2E8F0] bg-[#FFFFFF] dark:border-[#334155] dark:bg-[#1E293B] px-3 py-2 text-xs font-mono text-[#475569]/60 dark:text-[#94A3B8]/50 cursor-not-allowed"
                   >
                     <span className="line-through">{slot.label}</span>
-                    <span className="text-[9px] text-[#526358] dark:text-[#9EB0A4]">{slot.motivo}</span>
+                    <span className="text-[9px] text-[#475569] dark:text-[#94A3B8]">{slot.motivo}</span>
                   </button>
                 );
               }
@@ -220,14 +220,14 @@ export function SelectorSlots({
                   onClick={() => onSelectSlot(slot)}
                   className={`flex flex-col items-center justify-center rounded-full border px-3 py-2 text-xs font-mono transition-all ${
                     isSelected
-                      ? 'border-[#3B6E52] bg-[#3B6E52] text-[#FFFFFF] dark:border-[#6EE7B7] dark:bg-[#6EE7B7] dark:text-[#121714] shadow-sm'
-                      : 'border-[#3B6E52]/30 bg-[#FAF9F6] text-[#1A241E] hover:bg-[#6EE7B7]/30 dark:border-[#2B3731] dark:bg-[#1C2420] dark:text-[#ECF2EE] dark:hover:border-[#6EE7B7]/60'
+                      ? 'border-[#0284C7] bg-[#0284C7] text-[#FFFFFF] dark:border-[#38BDF8] dark:bg-[#38BDF8] dark:text-[#0B1120] shadow-sm'
+                      : 'border-[#0284C7]/30 bg-[#F8FAFC] text-[#0F172A] hover:bg-[#38BDF8]/30 dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#F1F5F9] dark:hover:border-[#38BDF8]/60'
                   }`}
                 >
                   <span className="font-medium">{slot.label}</span>
                   <span
                     className={`text-[9px] ${
-                      isSelected ? 'text-[#6EE7B7] dark:text-[#121714]' : 'text-[#526358] dark:text-[#9EB0A4]'
+                      isSelected ? 'text-[#38BDF8] dark:text-[#0B1120]' : 'text-[#475569] dark:text-[#94A3B8]'
                     }`}
                   >
                     {isSelected ? 'Seleccionado' : 'Libre'}

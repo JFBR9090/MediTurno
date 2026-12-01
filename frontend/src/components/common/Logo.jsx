@@ -15,14 +15,14 @@ export function Logo({
   const isDark = variant === 'dark';
 
   // Seed palette tokens:
-  // Forest Depths: #3B6E52
-  // Lime Pulse: #6EE7B7
-  // Snow White: #FAF9F6
-  // Sage Moss: #526358
-  const strokeColor = isDark ? '#FAF9F6' : '#3B6E52';
-  const accentStroke = isDark ? '#6EE7B7' : '#3B6E52';
-  const focalCircleFill = isDark ? '#6EE7B7' : '#6EE7B7';
-  const focalCircleStroke = isDark ? '#3B6E52' : '#3B6E52';
+  // Forest Depths: #0284C7
+  // Lime Pulse: #38BDF8
+  // Snow White: #F8FAFC
+  // Sage Moss: #475569
+  const strokeColor = isDark ? '#F8FAFC' : '#0284C7';
+  const accentStroke = isDark ? '#38BDF8' : '#0284C7';
+  const focalCircleFill = isDark ? '#38BDF8' : '#38BDF8';
+  const focalCircleStroke = isDark ? '#0284C7' : '#0284C7';
 
   return (
     <div
@@ -88,22 +88,22 @@ export function Logo({
         <div className="flex items-baseline tracking-[-0.48px] leading-none">
           <span
             className={`font-medium ${current.text} ${
-              isDark ? 'text-[#FFFFFF]' : 'text-[#1A241E]'
+              isDark ? 'text-[#FFFFFF]' : 'text-[#0F172A]'
             }`}
           >
             Medi
           </span>
           <span
             className={`font-light ${current.text} ${
-              isDark ? 'text-[#FFFFFF]' : 'text-[#1A241E]'
+              isDark ? 'text-[#FFFFFF]' : 'text-[#0F172A]'
             }`}
           >
             Turno
           </span>
           {/* Indicador de pulso botánico Seed */}
           <span
-            className={`inline-block ${current.dot} rounded-full bg-[#6EE7B7] ml-1.5 ring-1 ${
-              isDark ? 'ring-[#3B6E52]' : 'ring-[#3B6E52]/20'
+            className={`inline-block ${current.dot} rounded-full bg-[#38BDF8] ml-1.5 ring-1 ${
+              isDark ? 'ring-[#0284C7]' : 'ring-[#0284C7]/20'
             }`}
             title="Seed Clinical Engine"
           />
