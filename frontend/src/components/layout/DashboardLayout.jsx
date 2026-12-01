@@ -30,8 +30,8 @@ export function DashboardLayout({ title, subtitle, actions, children }) {
     <div className="min-h-screen flex flex-col bg-[#F8FAFC] dark:bg-[#0B1120] text-[#0F172A] dark:text-[#F1F5F9] font-sans antialiased transition-colors duration-200">
       <Navbar />
 
-      {/* Sub-barra de navegación de módulo estilo Seed */}
-      <div className="border-b border-[#E2E8F0] dark:border-[#334155] bg-[#F8FAFC] dark:bg-[#101f0c] transition-colors">
+      {/* Sub-barra de navegación de módulo */}
+      <div className="border-b border-[#E2E8F0] dark:border-[#334155] bg-[#F8FAFC] dark:bg-[#1E293B] transition-colors">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-center justify-between gap-4 py-3">
             <nav className="flex items-center gap-2" aria-label="Navegación de panel">

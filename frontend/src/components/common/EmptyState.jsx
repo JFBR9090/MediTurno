@@ -13,7 +13,7 @@ export function EmptyState({
   return (
     <div className="card-surface px-6 py-12 text-center flex flex-col items-center justify-center">
       {/* Ilustración SVG calendario médico vacío */}
-      <div className="mb-4 rounded-2xl bg-sky-50 p-4 text-sky-600">
+      <div className="mb-4 rounded-2xl bg-[#0284C7]/10 dark:bg-[#38BDF8]/10 p-4 text-[#0284C7] dark:text-[#38BDF8]">
         <svg
           className="h-12 w-12"
           viewBox="0 0 48 48"
@@ -42,8 +42,8 @@ export function EmptyState({
         </svg>
       </div>
 
-      <h3 className="text-base font-semibold text-slate-900">{title}</h3>
-      <p className="mt-1.5 max-w-md text-sm text-slate-500">{description}</p>
+      <h3 className="text-base font-semibold text-[#0F172A] dark:text-[#F1F5F9]">{title}</h3>
+      <p className="mt-1.5 max-w-md text-sm text-[#475569] dark:text-[#94A3B8]">{description}</p>
 
       {(actionLabel || secondaryActionLabel) && (
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">

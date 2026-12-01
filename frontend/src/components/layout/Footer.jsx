@@ -3,7 +3,7 @@ import { Logo } from '../common/Logo';
 
 export function Footer() {
   return (
-    <footer className="border-t border-[#E2E8F0] dark:border-[#334155] bg-[#0284C7] dark:bg-[#081006] text-[#FFFFFF] mt-auto transition-colors duration-200">
+    <footer className="border-t border-[#E2E8F0] dark:border-[#334155] bg-[#0284C7] dark:bg-[#0B1120] text-[#FFFFFF] mt-auto transition-colors duration-200">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-3">
           <div className="space-y-3.5">
