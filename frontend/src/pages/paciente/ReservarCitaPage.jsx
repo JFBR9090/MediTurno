@@ -15,7 +15,7 @@ import { VoucherConfirmacion } from '../../components/citas/VoucherConfirmacion'
 import { SkeletonLoader } from '../../components/common/SkeletonLoader';
 import { useAuth } from '../../context/AuthContext';
 import { useMediTurno } from '../../context/MediTurnoContext';
-import { getNextBusinessDateISO } from '../../data/mockData';
+import { getNextBusinessDateISO } from '../../utils/dateUtils';
 
 export function ReservarCitaPage() {
   const [searchParams] = useSearchParams();

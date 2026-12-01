@@ -7,11 +7,12 @@
 const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
 
 export class ApiError extends Error {
-  constructor(message, status, details = null) {
+  constructor(message, status, details = null, retryAfter = null) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.details = details;
+    this.retryAfter = retryAfter;
   }
 }
 
@@ -42,10 +43,13 @@ export async function apiRequest(endpoint, options = {}) {
   }
 
   if (!response.ok) {
+    const retryAfterHeader = response.headers.get('Retry-After');
+    const retryAfter = retryAfterHeader ? parseInt(retryAfterHeader, 10) : null;
     throw new ApiError(
       payload?.error || `Error HTTP ${response.status}`,
       response.status,
-      payload?.detalles || null
+      payload?.detalles || null,
+      Number.isFinite(retryAfter) ? retryAfter : null
     );
   }
 

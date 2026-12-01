@@ -165,9 +165,9 @@ export function LoginPage() {
       }
     } catch (err) {
       // Manejo de Rate Limiting (HTTP 429)
-      if (err.message && err.message.includes('bloqueado temporalmente')) {
-        const match = err.message.match(/(\d+)\s*segundos/);
-        const secs = match ? parseInt(match[1], 10) : 60;
+      if (err.status === 429 || (err.message && err.message.includes('bloqueado temporalmente'))) {
+        const match = err.message?.match(/(\d+)\s*segundos/);
+        const secs = err.retryAfter || (match ? parseInt(match[1], 10) : 60);
         setLockoutSeconds(secs);
       }
       setErrors({ general: err.message || 'No fue posible iniciar sesión.' });
