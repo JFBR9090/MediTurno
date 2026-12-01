@@ -172,12 +172,12 @@ export function ReservarCitaPage() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <label
                 htmlFor="select-especialidad"
-                className="inline-flex items-center gap-2 text-sm font-medium text-[#1c3a13] dark:text-[#fcfcf7]"
+                className="inline-flex items-center gap-2 text-sm font-medium text-[#1A241E] dark:text-[#ECF2EE]"
               >
-                <Stethoscope className="h-4 w-4 text-[#1c3a13] dark:text-[#d3fa99]" />
+                <Stethoscope className="h-4 w-4 text-[#1A241E] dark:text-[#6EE7B7]" />
                 1. Especialidad Médica
               </label>
-              <span className="text-xs font-mono text-[#666666] dark:text-[#8ca388]">
+              <span className="text-xs font-mono text-[#526358] dark:text-[#9EB0A4]">
                 {especialidades.length} áreas disponibles
               </span>
             </div>
@@ -205,8 +205,8 @@ export function ReservarCitaPage() {
                     onClick={() => setEspecialidadId(String(esp.id))}
                     className={`rounded-full px-3 py-1 text-xs font-mono transition-colors ${
                       active
-                        ? 'bg-[#1c3a13] text-[#fcfcf7] dark:bg-[#d3fa99] dark:text-[#1c3a13]'
-                        : 'bg-[#eeeee9] dark:bg-[#162812] text-[#1c3a13] dark:text-[#fcfcf7] hover:bg-[#e4e4dd] dark:hover:bg-[#20361a]'
+                        ? 'bg-[#3B6E52] text-[#FFFFFF] dark:bg-[#6EE7B7] dark:text-[#121714]'
+                        : 'bg-[#FFFFFF] dark:bg-[#1C2420] text-[#1A241E] dark:text-[#ECF2EE] hover:bg-[#F3F2EE] dark:hover:bg-[#25302A]'
                     }`}
                   >
                     {esp.nombre}
@@ -219,10 +219,10 @@ export function ReservarCitaPage() {
           {/* Paso 2: Selección de Médico */}
           <section className="card-surface p-5 sm:p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-medium text-[#1c3a13] dark:text-[#fcfcf7]">
+              <h2 className="text-sm font-medium text-[#1A241E] dark:text-[#ECF2EE]">
                 2. Selecciona el Profesional
               </h2>
-              <span className="text-xs font-mono text-[#666666] dark:text-[#8ca388]">
+              <span className="text-xs font-mono text-[#526358] dark:text-[#9EB0A4]">
                 {medicosPorEspecialidad.length} médico(s) activo(s)
               </span>
             </div>
@@ -230,7 +230,7 @@ export function ReservarCitaPage() {
             {loadingMedicos ? (
               <SkeletonLoader variant="cards" count={2} />
             ) : medicosPorEspecialidad.length === 0 ? (
-              <p className="rounded-xl bg-[#eeeee9] dark:bg-[#12210e] p-4 text-sm text-[#666666] dark:text-[#8ca388]">
+              <p className="rounded-xl bg-[#FFFFFF] dark:bg-[#1C2420] p-4 text-sm text-[#526358] dark:text-[#9EB0A4]">
                 No hay médicos activos en esta especialidad actualmente.
               </p>
             ) : (
@@ -247,8 +247,8 @@ export function ReservarCitaPage() {
                       }}
                       className={`relative flex items-start gap-3.5 rounded-2xl border p-4 text-left transition-all ${
                         isSelected
-                          ? 'border-[#1c3a13] bg-[#eeeee9] dark:border-[#d3fa99] dark:bg-[#162812] ring-2 ring-[#d3fa99]/50'
-                          : 'border-[#eeeee9] bg-[#fcfcf7] hover:border-[#c4c7c4] dark:border-[#284520] dark:bg-[#12210e] dark:hover:border-[#3a5e30]'
+                          ? 'border-[#3B6E52] bg-[#FFFFFF] dark:border-[#6EE7B7] dark:bg-[#1C2420] ring-2 ring-[#6EE7B7]/50'
+                          : 'border-[#E5E7E2] bg-[#FAF9F6] hover:border-[#E5E7E2] dark:border-[#2B3731] dark:bg-[#1C2420] dark:hover:border-[#3B6E52]'
                       }`}
                     >
                       <div
@@ -257,23 +257,23 @@ export function ReservarCitaPage() {
                         {med.iniciales}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-medium text-[#1c3a13] dark:text-[#fcfcf7] truncate">
+                        <p className="text-sm font-medium text-[#1A241E] dark:text-[#ECF2EE] truncate">
                           {med.nombre}
                         </p>
-                        <p className="text-xs font-mono text-[#757c5d] dark:text-[#d3fa99]">
+                        <p className="text-xs font-mono text-[#526358] dark:text-[#6EE7B7]">
                           {med.especialidad}
                         </p>
-                        <p className="mt-1.5 flex items-center gap-1 text-[11px] font-mono text-[#666666] dark:text-[#8ca388]">
-                          <Award className="h-3 w-3 text-[#757c5d] shrink-0" />
+                        <p className="mt-1.5 flex items-center gap-1 text-[11px] font-mono text-[#526358] dark:text-[#9EB0A4]">
+                          <Award className="h-3 w-3 text-[#526358] shrink-0" />
                           {med.tarjeta_profesional}
                         </p>
-                        <p className="mt-0.5 flex items-center gap-1 text-[11px] font-mono text-[#666666] dark:text-[#8ca388] truncate">
-                          <MapPin className="h-3 w-3 text-[#757c5d] shrink-0" />
+                        <p className="mt-0.5 flex items-center gap-1 text-[11px] font-mono text-[#526358] dark:text-[#9EB0A4] truncate">
+                          <MapPin className="h-3 w-3 text-[#526358] shrink-0" />
                           {med.consultorio}
                         </p>
                       </div>
                       {isSelected && (
-                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#1c3a13] dark:bg-[#d3fa99] text-[#d3fa99] dark:text-[#1c3a13] shrink-0">
+                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#3B6E52] dark:bg-[#6EE7B7] text-[#6EE7B7] dark:text-[#121714] shrink-0">
                           <Check className="h-3 w-3" />
                         </span>
                       )}
@@ -303,40 +303,40 @@ export function ReservarCitaPage() {
         {/* Columna Derecha: Resumen y Confirmación */}
         <aside className="lg:col-span-4 card-surface p-5 sm:p-6 lg:sticky lg:top-24 space-y-5">
           <div>
-            <span className="text-xs font-mono uppercase tracking-wider text-[#757c5d] dark:text-[#d3fa99]">
+            <span className="text-xs font-mono uppercase tracking-wider text-[#526358] dark:text-[#6EE7B7]">
               Paso Final
             </span>
-            <h2 className="mt-0.5 text-lg font-medium text-[#1c3a13] dark:text-[#fcfcf7]">
+            <h2 className="mt-0.5 text-lg font-medium text-[#1A241E] dark:text-[#ECF2EE]">
               Resumen de tu Cita
             </h2>
           </div>
 
-          <div className="space-y-3 rounded-2xl border border-[#eeeee9] dark:border-[#284520] bg-[#eeeee9]/60 dark:bg-[#12210e] p-4 text-sm">
+          <div className="space-y-3 rounded-2xl border border-[#E5E7E2] dark:border-[#2B3731] bg-[#FFFFFF]/60 dark:bg-[#1C2420] p-4 text-sm">
             <div>
-              <p className="text-xs font-mono text-[#666666] dark:text-[#8ca388]">Paciente</p>
-              <p className="font-medium text-[#1c3a13] dark:text-[#fcfcf7]">
+              <p className="text-xs font-mono text-[#526358] dark:text-[#9EB0A4]">Paciente</p>
+              <p className="font-medium text-[#1A241E] dark:text-[#ECF2EE]">
                 {user?.nombre} {user?.apellido}
               </p>
             </div>
 
-            <div className="border-t border-[#eeeee9] dark:border-[#284520] pt-2.5">
-              <p className="text-xs font-mono text-[#666666] dark:text-[#8ca388]">Especialidad y Profesional</p>
-              <p className="font-medium text-[#1c3a13] dark:text-[#fcfcf7]">
+            <div className="border-t border-[#E5E7E2] dark:border-[#2B3731] pt-2.5">
+              <p className="text-xs font-mono text-[#526358] dark:text-[#9EB0A4]">Especialidad y Profesional</p>
+              <p className="font-medium text-[#1A241E] dark:text-[#ECF2EE]">
                 {medicoSeleccionado?.nombre || 'Por seleccionar'}
               </p>
-              <p className="text-xs font-mono text-[#757c5d] dark:text-[#d3fa99]">
+              <p className="text-xs font-mono text-[#526358] dark:text-[#6EE7B7]">
                 {medicoSeleccionado?.especialidad}
               </p>
             </div>
 
-            <div className="border-t border-[#eeeee9] dark:border-[#284520] pt-2.5">
-              <p className="text-xs font-mono text-[#666666] dark:text-[#8ca388]">Fecha y Horario</p>
+            <div className="border-t border-[#E5E7E2] dark:border-[#2B3731] pt-2.5">
+              <p className="text-xs font-mono text-[#526358] dark:text-[#9EB0A4]">Fecha y Horario</p>
               {selectedSlot ? (
-                <p className="font-mono font-medium text-[#1c3a13] dark:text-[#d3fa99]">
+                <p className="font-mono font-medium text-[#1A241E] dark:text-[#6EE7B7]">
                   {selectedDate} · {selectedSlot.label}
                 </p>
               ) : (
-                <p className="text-xs italic text-[#666666] dark:text-[#8ca388]">
+                <p className="text-xs italic text-[#526358] dark:text-[#9EB0A4]">
                   Selecciona una franja disponible
                 </p>
               )}

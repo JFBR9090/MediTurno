@@ -190,19 +190,19 @@ export function RegistroPage() {
   const esMenorDeEdad = edadCalculada !== null && edadCalculada < 18;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#fcfcf7] dark:bg-[#0d170a] text-[#1c3a13] dark:text-[#fcfcf7] transition-colors duration-200">
+    <div className="min-h-screen flex flex-col bg-[#FAF9F6] dark:bg-[#121714] text-[#1A241E] dark:text-[#ECF2EE] transition-colors duration-200">
       <Navbar />
 
       <main className="flex-1 flex items-center justify-center px-4 py-12 sm:px-6">
-        <div className="w-full max-w-2xl bg-[#fcfcf7] dark:bg-[#12210e] border border-[#eeeee9] dark:border-[#284520] rounded-[32px] p-6 sm:p-10 space-y-6">
+        <div className="w-full max-w-2xl bg-[#FAF9F6] dark:bg-[#1C2420] border border-[#E5E7E2] dark:border-[#2B3731] rounded-[32px] p-6 sm:p-10 space-y-6">
           <div>
             <span className="badge-lime font-mono text-[10px] uppercase">
               Registro Institucional de Pacientes
             </span>
-            <h1 className="mt-2 text-3xl font-light tracking-[-0.4px] text-[#1c3a13] dark:text-[#fcfcf7]">
+            <h1 className="mt-2 text-3xl font-light tracking-[-0.4px] text-[#1A241E] dark:text-[#ECF2EE]">
               Crea tu cuenta en MediTurno
             </h1>
-            <p className="mt-1 text-xs sm:text-sm text-[#666666] dark:text-[#8ca388]">
+            <p className="mt-1 text-xs sm:text-sm text-[#526358] dark:text-[#9EB0A4]">
               Agenda tus citas médicas en menos de 3 minutos y gestiona tus turnos bajo la arquitectura Seed.
             </p>
           </div>
@@ -210,7 +210,7 @@ export function RegistroPage() {
           <form onSubmit={handleSubmit} noValidate className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-mono uppercase tracking-wider text-[#1c3a13] mb-1.5">
+                <label className="block text-xs font-mono uppercase tracking-wider text-[#1A241E] mb-1.5">
                   Nombre
                 </label>
                 <input
@@ -401,18 +401,18 @@ export function RegistroPage() {
               </div>
             </div>
 
-            <div className="rounded-2xl border border-[#eeeee9] dark:border-[#284520] bg-[#eeeee9] dark:bg-[#162812] p-4">
-              <label className="flex items-start gap-2.5 cursor-pointer text-xs text-[#1c3a13] dark:text-[#fcfcf7]">
+            <div className="rounded-2xl border border-[#E5E7E2] dark:border-[#2B3731] bg-[#FFFFFF] dark:bg-[#1C2420] p-4">
+              <label className="flex items-start gap-2.5 cursor-pointer text-xs text-[#1A241E] dark:text-[#ECF2EE]">
                 <input
                   name="aceptaPolitica"
                   type="checkbox"
                   checked={form.aceptaPolitica}
                   onChange={handleChange}
-                  className="mt-0.5 h-4 w-4 rounded border-[#c4c7c4] dark:border-[#284520] text-[#1c3a13] dark:text-[#d3fa99] focus:ring-[#1c3a13] dark:focus:ring-[#d3fa99]"
+                  className="mt-0.5 h-4 w-4 rounded border-[#E5E7E2] dark:border-[#2B3731] text-[#1A241E] dark:text-[#6EE7B7] focus:ring-[#3B6E52] dark:focus:ring-[#6EE7B7]"
                 />
                 <span className="leading-relaxed">
                   Autorizo el tratamiento de mis datos personales conforme a la{' '}
-                  <strong className="text-[#1c3a13] dark:text-[#d3fa99]">Ley 1581 de 2012 de Colombia</strong>{' '}
+                  <strong className="text-[#1A241E] dark:text-[#6EE7B7]">Ley 1581 de 2012 de Colombia</strong>{' '}
                   exclusivamente para la gestión de citas médicas en MediTurno.
                 </span>
               </label>
@@ -430,7 +430,7 @@ export function RegistroPage() {
             <button type="submit" disabled={submitting} className="btn-primary w-full py-3.5">
               {submitting ? (
                 <>
-                  <Loader2 className="h-4 w-4 animate-spin text-[#d3fa99] dark:text-[#1c3a13]" />
+                  <Loader2 className="h-4 w-4 animate-spin text-[#6EE7B7] dark:text-[#121714]" />
                   Registrando paciente...
                 </>
               ) : (
@@ -442,9 +442,9 @@ export function RegistroPage() {
             </button>
           </form>
 
-          <p className="text-center text-xs text-[#666666] dark:text-[#8ca388]">
+          <p className="text-center text-xs text-[#526358] dark:text-[#9EB0A4]">
             ¿Ya tienes una cuenta?{' '}
-            <Link to="/login" className="font-medium text-[#1c3a13] dark:text-[#d3fa99] underline hover:text-[#284f1c]">
+            <Link to="/login" className="font-medium text-[#1A241E] dark:text-[#6EE7B7] underline hover:text-[#284f1c]">
               Inicia sesión aquí
             </Link>
           </p>

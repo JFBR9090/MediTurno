@@ -27,11 +27,11 @@ export function DashboardLayout({ title, subtitle, actions, children }) {
   const navItems = ROLE_NAV_ITEMS[user?.rol] || [];
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#fcfcf7] dark:bg-[#0d170a] text-[#1c3a13] dark:text-[#fcfcf7] font-sans antialiased transition-colors duration-200">
+    <div className="min-h-screen flex flex-col bg-[#FAF9F6] dark:bg-[#121714] text-[#1A241E] dark:text-[#ECF2EE] font-sans antialiased transition-colors duration-200">
       <Navbar />
 
       {/* Sub-barra de navegación de módulo estilo Seed */}
-      <div className="border-b border-[#eeeee9] dark:border-[#284520] bg-[#fcfcf7] dark:bg-[#101f0c] transition-colors">
+      <div className="border-b border-[#E5E7E2] dark:border-[#2B3731] bg-[#FAF9F6] dark:bg-[#101f0c] transition-colors">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-center justify-between gap-4 py-3">
             <nav className="flex items-center gap-2" aria-label="Navegación de panel">
@@ -44,12 +44,12 @@ export function DashboardLayout({ title, subtitle, actions, children }) {
                     className={({ isActive }) =>
                       `inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-mono transition-all ${
                         isActive
-                          ? 'bg-[#1c3a13] text-[#fcfcf7] dark:bg-[#d3fa99] dark:text-[#1c3a13]'
-                          : 'text-[#1c3a13] hover:bg-[#eeeee9] dark:text-[#fcfcf7] dark:hover:bg-[#162812]'
+                          ? 'bg-[#3B6E52] text-[#FFFFFF] dark:bg-[#6EE7B7] dark:text-[#121714]'
+                          : 'text-[#1A241E] hover:bg-[#FFFFFF] dark:text-[#ECF2EE] dark:hover:bg-[#1C2420]'
                       }`
                     }
                   >
-                    <Icon className="h-3.5 w-3.5 text-[#d3fa99] dark:text-current" />
+                    <Icon className="h-3.5 w-3.5 text-[#6EE7B7] dark:text-current" />
                     {item.label}
                   </NavLink>
                 );
@@ -65,12 +65,12 @@ export function DashboardLayout({ title, subtitle, actions, children }) {
         {(title || subtitle) && (
           <div className="mb-8">
             {title && (
-              <h1 className="text-3xl sm:text-4xl font-light tracking-[-0.4px] text-[#1c3a13] dark:text-[#fcfcf7]">
+              <h1 className="text-3xl sm:text-4xl font-light tracking-[-0.4px] text-[#1A241E] dark:text-[#ECF2EE]">
                 {title}
               </h1>
             )}
             {subtitle && (
-              <p className="mt-1.5 text-xs sm:text-sm text-[#666666] dark:text-[#8ca388] leading-relaxed">
+              <p className="mt-1.5 text-xs sm:text-sm text-[#526358] dark:text-[#9EB0A4] leading-relaxed">
                 {subtitle}
               </p>
             )}

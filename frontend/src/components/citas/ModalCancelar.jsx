@@ -42,7 +42,7 @@ export function ModalCancelar({ cita, isOpen, onClose, onConfirm }) {
       aria-modal="true"
       aria-labelledby="modal-cancelar-titulo"
     >
-      <div className="w-full max-w-md rounded-2xl border border-[#eeeee9] dark:border-[#284520] bg-[#fcfcf7] dark:bg-[#12210e] text-[#1c3a13] dark:text-[#fcfcf7] p-6 shadow-2xl animate-fade-in-up">
+      <div className="w-full max-w-md rounded-2xl border border-[#E5E7E2] dark:border-[#2B3731] bg-[#FAF9F6] dark:bg-[#1C2420] text-[#1A241E] dark:text-[#ECF2EE] p-6 shadow-2xl animate-fade-in-up">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 shrink-0">
@@ -51,11 +51,11 @@ export function ModalCancelar({ cita, isOpen, onClose, onConfirm }) {
             <div>
               <h3
                 id="modal-cancelar-titulo"
-                className="text-base font-medium text-[#1c3a13] dark:text-[#fcfcf7]"
+                className="text-base font-medium text-[#1A241E] dark:text-[#ECF2EE]"
               >
                 Cancelar Cita Médica
               </h3>
-              <p className="text-xs font-mono text-[#666666] dark:text-[#8ca388]">
+              <p className="text-xs font-mono text-[#526358] dark:text-[#9EB0A4]">
                 Código {cita.codigo_reserva}
               </p>
             </div>
@@ -64,15 +64,15 @@ export function ModalCancelar({ cita, isOpen, onClose, onConfirm }) {
             type="button"
             onClick={onClose}
             disabled={submitting}
-            className="rounded-full p-1 text-[#666666] hover:bg-[#eeeee9] dark:hover:bg-[#162812] dark:text-[#8ca388] transition-colors"
+            className="rounded-full p-1 text-[#526358] hover:bg-[#FFFFFF] dark:hover:bg-[#1C2420] dark:text-[#9EB0A4] transition-colors"
             aria-label="Cerrar modal"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="mt-4 rounded-xl border border-[#eeeee9] dark:border-[#284520] bg-[#eeeee9] dark:bg-[#162812] p-3.5 text-sm space-y-1">
-          <p className="font-medium text-[#1c3a13] dark:text-[#fcfcf7]">{cita.medico_nombre}</p>
+        <div className="mt-4 rounded-xl border border-[#E5E7E2] dark:border-[#2B3731] bg-[#FFFFFF] dark:bg-[#1C2420] p-3.5 text-sm space-y-1">
+          <p className="font-medium text-[#1A241E] dark:text-[#ECF2EE]">{cita.medico_nombre}</p>
           <p className="text-xs text-sky-700 font-medium">{cita.especialidad}</p>
           <p className="text-xs text-slate-600 capitalize">
             {fechaStr} — {horaStr}

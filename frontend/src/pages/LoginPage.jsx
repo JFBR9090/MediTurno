@@ -27,8 +27,8 @@ const PROFILES = [
     icon: User,
     badge: 'Portal Personal',
     description: 'Consulta, reserva y autogestión de citas médicas de pacientes.',
-    activeClass: 'border-[#1c3a13] bg-[#1c3a13] text-[#fcfcf7]',
-    iconActive: 'bg-[#d3fa99] text-[#1c3a13]',
+    activeClass: 'border-[#3B6E52] bg-[#3B6E52] text-[#FFFFFF]',
+    iconActive: 'bg-[#6EE7B7] text-[#1A241E]',
     demoEmail: 'carlos.mendoza@email.com',
     demoPass: 'paciente123',
     demoLabel: 'Carlos Mendoza',
@@ -40,8 +40,8 @@ const PROFILES = [
     icon: Stethoscope,
     badge: 'Agenda Clínica',
     description: 'Agenda médica diaria, pacientes citados y registro de atención.',
-    activeClass: 'border-[#1c3a13] bg-[#1c3a13] text-[#fcfcf7]',
-    iconActive: 'bg-[#d3fa99] text-[#1c3a13]',
+    activeClass: 'border-[#3B6E52] bg-[#3B6E52] text-[#FFFFFF]',
+    iconActive: 'bg-[#6EE7B7] text-[#1A241E]',
     demoEmail: 'dr.ramirez@mediturno.com',
     demoPass: 'medico123',
     demoLabel: 'Dr. Roberto Ramírez',
@@ -53,8 +53,8 @@ const PROFILES = [
     icon: Shield,
     badge: 'Gestión Integral',
     description: 'Supervisión global de profesionales, especialidades, pacientes y reportes.',
-    activeClass: 'border-[#1c3a13] bg-[#1c3a13] text-[#fcfcf7]',
-    iconActive: 'bg-[#d3fa99] text-[#1c3a13]',
+    activeClass: 'border-[#3B6E52] bg-[#3B6E52] text-[#FFFFFF]',
+    iconActive: 'bg-[#6EE7B7] text-[#1A241E]',
     demoEmail: 'admin@mediturno.com',
     demoPass: 'admin123',
     demoLabel: 'Administrador MediTurno',
@@ -197,9 +197,9 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#fcfcf7] dark:bg-[#0d170a] text-[#1c3a13] dark:text-[#fcfcf7] font-sans antialiased transition-colors duration-200">
+    <div className="min-h-screen flex flex-col bg-[#FAF9F6] dark:bg-[#121714] text-[#1A241E] dark:text-[#ECF2EE] font-sans antialiased transition-colors duration-200">
       {/* Barra superior de navegación y auditoría Gatekeeper */}
-      <header className="border-b border-[#eeeee9] dark:border-[#284520] bg-[#fcfcf7]/95 dark:bg-[#0d170a]/95 px-4 py-3.5 backdrop-blur-md sticky top-0 z-30 transition-colors">
+      <header className="border-b border-[#E5E7E2] dark:border-[#2B3731] bg-[#FAF9F6]/95 dark:bg-[#121714]/95 px-4 py-3.5 backdrop-blur-md sticky top-0 z-30 transition-colors">
         <div className="mx-auto flex max-w-6xl items-center justify-between">
           <div className="flex items-center gap-3">
             <Logo size="md" variant={isDark ? 'dark' : 'light'} />
@@ -216,23 +216,23 @@ export function LoginPage() {
 
       {/* Contenedor Principal del Gatekeeper con estética Seed */}
       <main className="flex-1 flex items-center justify-center px-4 py-10 sm:px-6">
-        <div className="w-full max-w-xl bg-[#fcfcf7] dark:bg-[#12210e] rounded-[32px] border border-[#eeeee9] dark:border-[#284520] overflow-hidden transition-colors shadow-none">
-          {/* Encabezado del Formulario (Dark Section con Forest Depths #1c3a13) */}
-          <div className="bg-[#1c3a13] dark:bg-[#162812] px-6 sm:px-8 py-7 text-[#fcfcf7] transition-colors border-b dark:border-[#284520]">
+        <div className="w-full max-w-xl bg-[#FAF9F6] dark:bg-[#1C2420] rounded-[32px] border border-[#E5E7E2] dark:border-[#2B3731] overflow-hidden transition-colors shadow-none">
+          {/* Encabezado del Formulario (Dark Section con Forest Depths #3B6E52) */}
+          <div className="bg-[#3B6E52] dark:bg-[#1C2420] px-6 sm:px-8 py-7 text-[#FFFFFF] transition-colors border-b dark:border-[#2B3731]">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <span className="badge-lime font-mono text-[10px] uppercase">
                   Seed Clinical Gatekeeper
                 </span>
-                <h1 className="mt-3 text-2xl sm:text-3xl font-light tracking-[-0.4px] text-[#fcfcf7]">
+                <h1 className="mt-3 text-2xl sm:text-3xl font-light tracking-[-0.4px] text-[#FFFFFF]">
                   Iniciar Sesión en MediTurno
                 </h1>
-                <p className="mt-1.5 text-xs sm:text-sm text-[#eeeee9]/80 font-normal">
+                <p className="mt-1.5 text-xs sm:text-sm text-[#FFFFFF]/80 font-normal">
                   Selecciona tu perfil de usuario para ingresar a tu panel autorizado.
                 </p>
               </div>
-              <div className="hidden sm:flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[#fcfcf7]/20 bg-[#fcfcf7]/10">
-                <Shield className="h-6 w-6 text-[#d3fa99]" />
+              <div className="hidden sm:flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[#FAF9F6]/20 bg-[#FAF9F6]/10">
+                <Shield className="h-6 w-6 text-[#6EE7B7]" />
               </div>
             </div>
           </div>
@@ -240,7 +240,7 @@ export function LoginPage() {
           <div className="p-6 sm:p-8 space-y-6">
             {/* SELECTOR DE LOS 3 PERFILES DE USUARIO */}
             <div>
-              <label className="block text-xs font-mono uppercase tracking-wider text-[#666666] dark:text-[#8ca388] mb-3">
+              <label className="block text-xs font-mono uppercase tracking-wider text-[#526358] dark:text-[#9EB0A4] mb-3">
                 1. Selecciona tu perfil institucional:
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -255,15 +255,15 @@ export function LoginPage() {
                       onClick={() => handleProfileChange(p.id)}
                       className={`relative flex flex-col items-center justify-center p-4 rounded-2xl border transition-all text-center ${
                         isSelected
-                          ? 'border-[#1c3a13] bg-[#1c3a13] text-[#fcfcf7] dark:border-[#d3fa99] dark:bg-[#d3fa99] dark:text-[#1c3a13]'
-                          : 'border-[#eeeee9] bg-[#eeeee9] text-[#1c3a13] hover:border-[#c4c7c4] dark:border-[#284520] dark:bg-[#162812] dark:text-[#fcfcf7] dark:hover:border-[#3a5e30]'
+                          ? 'border-[#3B6E52] bg-[#3B6E52] text-[#FFFFFF] dark:border-[#6EE7B7] dark:bg-[#6EE7B7] dark:text-[#121714]'
+                          : 'border-[#E5E7E2] bg-[#FFFFFF] text-[#1A241E] hover:border-[#E5E7E2] dark:border-[#2B3731] dark:bg-[#1C2420] dark:text-[#ECF2EE] dark:hover:border-[#3B6E52]'
                       }`}
                     >
                       <div
                         className={`flex h-10 w-10 items-center justify-center rounded-full mb-2 transition-transform ${
                           isSelected
-                            ? 'bg-[#d3fa99] text-[#1c3a13] dark:bg-[#1c3a13] dark:text-[#d3fa99]'
-                            : 'bg-[#fcfcf7] dark:bg-[#12210e] text-[#1c3a13] dark:text-[#fcfcf7]'
+                            ? 'bg-[#6EE7B7] text-[#1A241E] dark:bg-[#3B6E52] dark:text-[#6EE7B7]'
+                            : 'bg-[#FAF9F6] dark:bg-[#1C2420] text-[#1A241E] dark:text-[#ECF2EE]'
                         }`}
                       >
                         <Icon className="h-4 w-4" />
@@ -272,8 +272,8 @@ export function LoginPage() {
                       <span
                         className={`text-[11px] mt-0.5 leading-tight font-mono ${
                           isSelected
-                            ? 'text-[#d3fa99] dark:text-[#1c3a13]'
-                            : 'text-[#666666] dark:text-[#8ca388]'
+                            ? 'text-[#6EE7B7] dark:text-[#121714]'
+                            : 'text-[#526358] dark:text-[#9EB0A4]'
                         }`}
                       >
                         {p.badge}
@@ -284,8 +284,8 @@ export function LoginPage() {
               </div>
 
               {/* Descripción del perfil activo */}
-              <div className="mt-3 rounded-2xl bg-[#eeeee9] dark:bg-[#162812] border border-[#eeeee9] dark:border-[#284520] px-4 py-2.5 text-xs text-[#1c3a13] dark:text-[#fcfcf7] flex items-center gap-2.5">
-                <CheckCircle2 className="h-4 w-4 text-[#1c3a13] dark:text-[#d3fa99] shrink-0" />
+              <div className="mt-3 rounded-2xl bg-[#FFFFFF] dark:bg-[#1C2420] border border-[#E5E7E2] dark:border-[#2B3731] px-4 py-2.5 text-xs text-[#1A241E] dark:text-[#ECF2EE] flex items-center gap-2.5">
+                <CheckCircle2 className="h-4 w-4 text-[#1A241E] dark:text-[#6EE7B7] shrink-0" />
                 <span>
                   <strong>Perfil {activeProfileData.name}:</strong> {activeProfileData.description}
                 </span>
@@ -294,7 +294,7 @@ export function LoginPage() {
 
             {/* ALERTA DE BLOQUEO TEMPORAL (RATE LIMITING) */}
             {lockoutSeconds > 0 && (
-              <div className="rounded-2xl border border-red-500/50 bg-red-50 dark:bg-red-950/30 p-4 text-[#1c3a13] dark:text-red-200 space-y-2">
+              <div className="rounded-2xl border border-red-500/50 bg-red-50 dark:bg-red-950/30 p-4 text-[#1A241E] dark:text-red-200 space-y-2">
                 <div className="flex items-center gap-2 font-medium text-sm text-red-800 dark:text-red-400">
                   <ShieldAlert className="h-5 w-5 text-red-600 shrink-0" />
                   <span>Protección contra fuerza bruta activada</span>
@@ -305,7 +305,7 @@ export function LoginPage() {
                 </p>
                 <div className="pt-1 flex items-center gap-2 text-xs font-mono text-red-900 dark:text-red-200">
                   <span>Reintentando en:</span>
-                  <span className="font-mono text-sm px-3 py-0.5 rounded-full bg-[#1c3a13] text-[#d3fa99]">
+                  <span className="font-mono text-sm px-3 py-0.5 rounded-full bg-[#3B6E52] text-[#6EE7B7]">
                     {lockoutSeconds}s
                   </span>
                 </div>
@@ -317,12 +317,12 @@ export function LoginPage() {
               <div>
                 <label
                   htmlFor="correo"
-                  className="block text-xs font-mono uppercase tracking-wider text-[#1c3a13] dark:text-[#fcfcf7] mb-1.5"
+                  className="block text-xs font-mono uppercase tracking-wider text-[#1A241E] dark:text-[#ECF2EE] mb-1.5"
                 >
                   Correo electrónico institucional o de paciente
                 </label>
                 <div className="relative">
-                  <Mail className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-[#666666] dark:text-[#8ca388]" />
+                  <Mail className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-[#526358] dark:text-[#9EB0A4]" />
                   <input
                     id="correo"
                     name="correo"
@@ -345,12 +345,12 @@ export function LoginPage() {
               <div>
                 <label
                   htmlFor="password"
-                  className="block text-xs font-mono uppercase tracking-wider text-[#1c3a13] dark:text-[#fcfcf7] mb-1.5"
+                  className="block text-xs font-mono uppercase tracking-wider text-[#1A241E] dark:text-[#ECF2EE] mb-1.5"
                 >
                   Contraseña
                 </label>
                 <div className="relative">
-                  <Lock className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-[#666666] dark:text-[#8ca388]" />
+                  <Lock className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-[#526358] dark:text-[#9EB0A4]" />
                   <input
                     id="password"
                     name="password"
@@ -384,7 +384,7 @@ export function LoginPage() {
               >
                 {submitting ? (
                   <>
-                    <Loader2 className="h-4 w-4 animate-spin text-[#d3fa99] dark:text-[#1c3a13]" />
+                    <Loader2 className="h-4 w-4 animate-spin text-[#6EE7B7] dark:text-[#121714]" />
                     Validando credenciales seguras...
                   </>
                 ) : (
@@ -397,12 +397,12 @@ export function LoginPage() {
             </form>
 
             {/* SECCIÓN DE PRUEBAS RÁPIDAS DE AUDITORÍA */}
-            <div className="border-t border-[#eeeee9] dark:border-[#284520] pt-5 space-y-3">
+            <div className="border-t border-[#E5E7E2] dark:border-[#2B3731] pt-5 space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-mono uppercase tracking-wider text-[#666666] dark:text-[#8ca388]">
+                <span className="text-[11px] font-mono uppercase tracking-wider text-[#526358] dark:text-[#9EB0A4]">
                   Acceso de auditoría de un clic:
                 </span>
-                <span className="text-[10px] font-mono text-[#666666] dark:text-[#8ca388]">
+                <span className="text-[10px] font-mono text-[#526358] dark:text-[#9EB0A4]">
                   Prueba rápida de roles
                 </span>
               </div>
@@ -416,18 +416,18 @@ export function LoginPage() {
                       type="button"
                       disabled={lockoutSeconds > 0}
                       onClick={() => handleQuickDemo(p.id)}
-                      className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#c4c7c4]/60 dark:border-[#284520] bg-[#eeeee9] dark:bg-[#162812] px-3 py-2 text-xs font-mono text-[#1c3a13] dark:text-[#fcfcf7] hover:bg-[#d3fa99] dark:hover:bg-[#d3fa99] hover:border-[#d3fa99] dark:hover:text-[#1c3a13] transition-colors"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#E5E7E2]/60 dark:border-[#2B3731] bg-[#FFFFFF] dark:bg-[#1C2420] px-3 py-2 text-xs font-mono text-[#1A241E] dark:text-[#ECF2EE] hover:bg-[#6EE7B7] dark:hover:bg-[#6EE7B7] hover:border-[#6EE7B7] dark:hover:text-[#1A241E] transition-colors"
                     >
-                      <Icon className="h-3.5 w-3.5 text-[#1c3a13] dark:text-[#d3fa99]" />
+                      <Icon className="h-3.5 w-3.5 text-[#1A241E] dark:text-[#6EE7B7]" />
                       <span className="truncate">{p.name} Demo</span>
                     </button>
                   );
                 })}
               </div>
 
-              <div className="text-center pt-3 border-t border-dashed border-[#eeeee9] dark:border-[#284520] text-xs text-[#666666] dark:text-[#8ca388]">
+              <div className="text-center pt-3 border-t border-dashed border-[#E5E7E2] dark:border-[#2B3731] text-xs text-[#526358] dark:text-[#9EB0A4]">
                 ¿Eres paciente nuevo?{' '}
-                <Link to="/registro" className="font-medium text-[#1c3a13] dark:text-[#d3fa99] underline hover:text-[#284f1c]">
+                <Link to="/registro" className="font-medium text-[#1A241E] dark:text-[#6EE7B7] underline hover:text-[#284f1c]">
                   Crea tu cuenta aquí
                 </Link>
               </div>
@@ -437,7 +437,7 @@ export function LoginPage() {
       </main>
 
       {/* Pie institucional Seed */}
-      <footer className="border-t border-[#eeeee9] dark:border-[#284520] py-4 text-center text-xs font-mono text-[#666666] dark:text-[#8ca388] transition-colors">
+      <footer className="border-t border-[#E5E7E2] dark:border-[#2B3731] py-4 text-center text-xs font-mono text-[#526358] dark:text-[#9EB0A4] transition-colors">
         MediTurno · Sistema de Gestión Clínica · Estándar Seed · SENA ADSO Ficha 3413988
       </footer>
     </div>

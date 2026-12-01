@@ -263,14 +263,14 @@ export function DashboardAdminPage() {
               return (
                 <div key={m.label} className="card-surface p-5">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-mono uppercase text-[#666666] dark:text-[#8ca388]">{m.label}</span>
+                    <span className="text-xs font-mono uppercase text-[#526358] dark:text-[#9EB0A4]">{m.label}</span>
                     <div
-                      className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#eeeee9] dark:bg-[#12210e] text-[#1c3a13] dark:text-[#d3fa99] border border-[#c4c7c4]/50 dark:border-[#284520]"
+                      className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFFFFF] dark:bg-[#1C2420] text-[#1A241E] dark:text-[#6EE7B7] border border-[#E5E7E2]/50 dark:border-[#2B3731]"
                     >
                       <Icon className="h-5 w-5" />
                     </div>
                   </div>
-                  <p className="mt-3 text-3xl font-mono text-[#1c3a13] dark:text-[#fcfcf7]">
+                  <p className="mt-3 text-3xl font-mono text-[#1A241E] dark:text-[#ECF2EE]">
                     {m.value}
                   </p>
                 </div>
@@ -287,8 +287,8 @@ export function DashboardAdminPage() {
           onClick={() => setActiveTab('medicos')}
           className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-mono transition-all ${
             activeTab === 'medicos'
-              ? 'bg-[#1c3a13] text-[#fcfcf7] dark:bg-[#d3fa99] dark:text-[#1c3a13]'
-              : 'bg-[#eeeee9] dark:bg-[#162812] text-[#1c3a13] dark:text-[#fcfcf7] border border-[#eeeee9] dark:border-[#284520] hover:bg-[#e4e4dd] dark:hover:bg-[#20361a]'
+              ? 'bg-[#3B6E52] text-[#FFFFFF] dark:bg-[#6EE7B7] dark:text-[#121714]'
+              : 'bg-[#FFFFFF] dark:bg-[#1C2420] text-[#1A241E] dark:text-[#ECF2EE] border border-[#E5E7E2] dark:border-[#2B3731] hover:bg-[#F3F2EE] dark:hover:bg-[#25302A]'
           }`}
         >
           <Stethoscope className="h-4 w-4" />
@@ -300,8 +300,8 @@ export function DashboardAdminPage() {
           onClick={() => setActiveTab('especialidades')}
           className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-mono transition-all ${
             activeTab === 'especialidades'
-              ? 'bg-[#1c3a13] text-[#fcfcf7] dark:bg-[#d3fa99] dark:text-[#1c3a13]'
-              : 'bg-[#eeeee9] dark:bg-[#162812] text-[#1c3a13] dark:text-[#fcfcf7] border border-[#eeeee9] dark:border-[#284520] hover:bg-[#e4e4dd] dark:hover:bg-[#20361a]'
+              ? 'bg-[#3B6E52] text-[#FFFFFF] dark:bg-[#6EE7B7] dark:text-[#121714]'
+              : 'bg-[#FFFFFF] dark:bg-[#1C2420] text-[#1A241E] dark:text-[#ECF2EE] border border-[#E5E7E2] dark:border-[#2B3731] hover:bg-[#F3F2EE] dark:hover:bg-[#25302A]'
           }`}
         >
           Especialidades ({listaEspecialidades.length})
@@ -312,8 +312,8 @@ export function DashboardAdminPage() {
           onClick={() => setActiveTab('pacientes')}
           className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-mono transition-all ${
             activeTab === 'pacientes'
-              ? 'bg-[#1c3a13] text-[#fcfcf7] dark:bg-[#d3fa99] dark:text-[#1c3a13]'
-              : 'bg-[#eeeee9] dark:bg-[#162812] text-[#1c3a13] dark:text-[#fcfcf7] border border-[#eeeee9] dark:border-[#284520] hover:bg-[#e4e4dd] dark:hover:bg-[#20361a]'
+              ? 'bg-[#3B6E52] text-[#FFFFFF] dark:bg-[#6EE7B7] dark:text-[#121714]'
+              : 'bg-[#FFFFFF] dark:bg-[#1C2420] text-[#1A241E] dark:text-[#ECF2EE] border border-[#E5E7E2] dark:border-[#2B3731] hover:bg-[#F3F2EE] dark:hover:bg-[#25302A]'
           }`}
         >
           <Users className="h-4 w-4" />
@@ -325,8 +325,8 @@ export function DashboardAdminPage() {
           onClick={() => setActiveTab('reportes')}
           className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-mono transition-all ${
             activeTab === 'reportes'
-              ? 'bg-[#1c3a13] text-[#fcfcf7] dark:bg-[#d3fa99] dark:text-[#1c3a13]'
-              : 'bg-[#eeeee9] dark:bg-[#162812] text-[#1c3a13] dark:text-[#fcfcf7] border border-[#eeeee9] dark:border-[#284520] hover:bg-[#e4e4dd] dark:hover:bg-[#20361a]'
+              ? 'bg-[#3B6E52] text-[#FFFFFF] dark:bg-[#6EE7B7] dark:text-[#121714]'
+              : 'bg-[#FFFFFF] dark:bg-[#1C2420] text-[#1A241E] dark:text-[#ECF2EE] border border-[#E5E7E2] dark:border-[#2B3731] hover:bg-[#F3F2EE] dark:hover:bg-[#25302A]'
           }`}
         >
           <BarChart3 className="h-4 w-4" />
@@ -358,7 +358,7 @@ export function DashboardAdminPage() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="bg-[#eeeee9] dark:bg-[#162812] text-xs font-mono uppercase tracking-wider text-[#666666] dark:text-[#8ca388]">
+                <thead className="bg-[#FFFFFF] dark:bg-[#1C2420] text-xs font-mono uppercase tracking-wider text-[#526358] dark:text-[#9EB0A4]">
                   <tr>
                     <th className="px-6 py-3.5">Profesional</th>
                     <th className="px-6 py-3.5">Especialidad</th>
@@ -368,9 +368,9 @@ export function DashboardAdminPage() {
                     <th className="px-6 py-3.5 text-right">Acciones</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#eeeee9] dark:divide-[#284520] bg-[#fcfcf7] dark:bg-[#12210e]">
+                <tbody className="divide-y divide-[#FFFFFF] dark:divide-[#2B3731] bg-[#FAF9F6] dark:bg-[#1C2420]">
                   {medicos.map((med) => (
-                    <tr key={med.id} className="hover:bg-[#eeeee9]/40 dark:hover:bg-[#162812]/50 transition-colors">
+                    <tr key={med.id} className="hover:bg-[#FFFFFF]/40 dark:hover:bg-[#1C2420]/50 transition-colors">
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-3">
                           <div
@@ -379,31 +379,31 @@ export function DashboardAdminPage() {
                             {med.iniciales}
                           </div>
                           <div>
-                            <p className="font-medium text-[#1c3a13] dark:text-[#fcfcf7]">{med.nombre}</p>
-                            <p className="text-xs text-[#666666] dark:text-[#8ca388]">{med.correo}</p>
+                            <p className="font-medium text-[#1A241E] dark:text-[#ECF2EE]">{med.nombre}</p>
+                            <p className="text-xs text-[#526358] dark:text-[#9EB0A4]">{med.correo}</p>
                           </div>
                         </div>
                       </td>
                       <td className="px-6 py-4">
-                        <span className="inline-flex rounded-full bg-[#eeeee9] dark:bg-[#162812] border border-[#c4c7c4]/60 dark:border-[#284520] px-2.5 py-0.5 text-xs font-mono text-[#1c3a13] dark:text-[#d3fa99]">
+                        <span className="inline-flex rounded-full bg-[#FFFFFF] dark:bg-[#1C2420] border border-[#E5E7E2]/60 dark:border-[#2B3731] px-2.5 py-0.5 text-xs font-mono text-[#1A241E] dark:text-[#6EE7B7]">
                           {med.especialidad}
                         </span>
                       </td>
-                      <td className="px-6 py-4 font-mono text-xs text-[#666666] dark:text-[#8ca388]">
+                      <td className="px-6 py-4 font-mono text-xs text-[#526358] dark:text-[#9EB0A4]">
                         {med.tarjeta_profesional}
                       </td>
-                      <td className="px-6 py-4 text-xs text-[#666666] dark:text-[#8ca388]">{med.consultorio}</td>
+                      <td className="px-6 py-4 text-xs text-[#526358] dark:text-[#9EB0A4]">{med.consultorio}</td>
                       <td className="px-6 py-4">
                         <span
                           className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-mono ${
                             med.activo
-                              ? 'bg-[#d3fa99] text-[#1c3a13]'
-                              : 'bg-[#eeeee9] dark:bg-[#162812] text-[#666666] dark:text-[#8ca388]'
+                              ? 'bg-[#6EE7B7] text-[#1A241E]'
+                              : 'bg-[#FFFFFF] dark:bg-[#1C2420] text-[#526358] dark:text-[#9EB0A4]'
                           }`}
                         >
                           <span
                             className={`h-1.5 w-1.5 rounded-full ${
-                              med.activo ? 'bg-[#1c3a13]' : 'bg-[#757c5d]'
+                              med.activo ? 'bg-[#3B6E52]' : 'bg-[#526358]'
                             }`}
                           />
                           {med.activo ? 'Activo' : 'Inactivo'}
@@ -416,7 +416,7 @@ export function DashboardAdminPage() {
                             onClick={() => setMedicoHorarios(med)}
                             className="btn-secondary px-3 py-1 text-xs"
                           >
-                            <Clock className="h-3.5 w-3.5 text-[#d3fa99]" />
+                            <Clock className="h-3.5 w-3.5 text-[#6EE7B7]" />
                             Horarios
                           </button>
                           <button

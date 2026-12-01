@@ -131,31 +131,31 @@ export function MiniCalendarioDesplegable({
         aria-expanded={isOpen}
         className={`w-full sm:w-auto inline-flex items-center justify-between gap-3 rounded-2xl border px-4 py-2.5 text-xs font-mono transition-all duration-200 select-none ${
           isOpen
-            ? 'border-[#1c3a13] bg-[#fcfcf7] dark:border-[#d3fa99] dark:bg-[#162812] ring-2 ring-[#d3fa99]/50'
-            : 'border-[#eeeee9] bg-[#fcfcf7] dark:border-[#284520] dark:bg-[#12210e] hover:border-[#c4c7c4] dark:hover:border-[#3a5e30]'
-        } text-[#1c3a13] dark:text-[#fcfcf7] shadow-none`}
+            ? 'border-[#3B6E52] bg-[#FAF9F6] dark:border-[#6EE7B7] dark:bg-[#1C2420] ring-2 ring-[#6EE7B7]/50'
+            : 'border-[#E5E7E2] bg-[#FAF9F6] dark:border-[#2B3731] dark:bg-[#1C2420] hover:border-[#E5E7E2] dark:hover:border-[#3B6E52]'
+        } text-[#1A241E] dark:text-[#ECF2EE] shadow-none`}
       >
         <div className="flex items-center gap-2.5">
-          <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#eeeee9] dark:bg-[#162812] text-[#1c3a13] dark:text-[#d3fa99]">
+          <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#FFFFFF] dark:bg-[#1C2420] text-[#1A241E] dark:text-[#6EE7B7]">
             <CalendarIcon className="h-4 w-4" />
           </div>
           <div className="text-left">
-            <span className="block text-[10px] uppercase font-mono text-[#757c5d] dark:text-[#8ca388] leading-none">
+            <span className="block text-[10px] uppercase font-mono text-[#526358] dark:text-[#9EB0A4] leading-none">
               Fecha de la consulta
             </span>
-            <span className="mt-0.5 block text-xs font-medium text-[#1c3a13] dark:text-[#fcfcf7] capitalize">
+            <span className="mt-0.5 block text-xs font-medium text-[#1A241E] dark:text-[#ECF2EE] capitalize">
               {formattedSelected}
             </span>
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 pl-2 border-l border-[#eeeee9] dark:border-[#284520]">
-          <span className="hidden sm:inline-block text-[10px] text-[#757c5d] dark:text-[#8ca388]">
+        <div className="flex items-center gap-1.5 pl-2 border-l border-[#E5E7E2] dark:border-[#2B3731]">
+          <span className="hidden sm:inline-block text-[10px] text-[#526358] dark:text-[#9EB0A4]">
             Calendario
           </span>
           <ChevronDown
-            className={`h-4 w-4 text-[#757c5d] dark:text-[#8ca388] transition-transform duration-200 ${
-              isOpen ? 'rotate-180 text-[#1c3a13] dark:text-[#d3fa99]' : ''
+            className={`h-4 w-4 text-[#526358] dark:text-[#9EB0A4] transition-transform duration-200 ${
+              isOpen ? 'rotate-180 text-[#1A241E] dark:text-[#6EE7B7]' : ''
             }`}
           />
         </div>
@@ -166,15 +166,15 @@ export function MiniCalendarioDesplegable({
         <div
           role="dialog"
           aria-label="Selector de fecha de cita médica"
-          className="absolute left-0 sm:left-auto sm:right-0 mt-2 z-50 w-full sm:w-80 rounded-2xl border border-[#eeeee9] dark:border-[#284520] bg-[#fcfcf7] dark:bg-[#12210e] p-4 shadow-2xl animate-fade-in-up"
+          className="absolute left-0 sm:left-auto sm:right-0 mt-2 z-50 w-full sm:w-80 rounded-2xl border border-[#E5E7E2] dark:border-[#2B3731] bg-[#FAF9F6] dark:bg-[#1C2420] p-4 shadow-2xl animate-fade-in-up"
         >
           {/* Cabecera del mes con controles de navegación */}
-          <div className="flex items-center justify-between pb-3 mb-2 border-b border-[#eeeee9] dark:border-[#284520]">
+          <div className="flex items-center justify-between pb-3 mb-2 border-b border-[#E5E7E2] dark:border-[#2B3731]">
             <div>
-              <h4 className="text-sm font-medium text-[#1c3a13] dark:text-[#fcfcf7]">
+              <h4 className="text-sm font-medium text-[#1A241E] dark:text-[#ECF2EE]">
                 {MONTH_NAMES[month]} {year}
               </h4>
-              <p className="text-[10px] font-mono text-[#757c5d] dark:text-[#8ca388]">
+              <p className="text-[10px] font-mono text-[#526358] dark:text-[#9EB0A4]">
                 Selecciona un día hábil
               </p>
             </div>
@@ -184,7 +184,7 @@ export function MiniCalendarioDesplegable({
                 type="button"
                 onClick={handlePrevMonth}
                 disabled={isCurrentMonthOrPast}
-                className="p-1.5 rounded-full text-[#1c3a13] dark:text-[#fcfcf7] hover:bg-[#eeeee9] dark:hover:bg-[#162812] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                className="p-1.5 rounded-full text-[#1A241E] dark:text-[#ECF2EE] hover:bg-[#FFFFFF] dark:hover:bg-[#1C2420] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                 title="Mes anterior"
                 aria-label="Mes anterior"
               >
@@ -194,7 +194,7 @@ export function MiniCalendarioDesplegable({
               <button
                 type="button"
                 onClick={handleJumpToday}
-                className="px-2 py-1 rounded-full text-[10px] font-mono bg-[#eeeee9] dark:bg-[#162812] text-[#1c3a13] dark:text-[#d3fa99] hover:bg-[#d3fa99] hover:text-[#1c3a13] transition-colors"
+                className="px-2 py-1 rounded-full text-[10px] font-mono bg-[#FFFFFF] dark:bg-[#1C2420] text-[#1A241E] dark:text-[#6EE7B7] hover:bg-[#6EE7B7] hover:text-[#1A241E] transition-colors"
                 title="Ir al mes actual y hoy"
               >
                 Hoy
@@ -203,7 +203,7 @@ export function MiniCalendarioDesplegable({
               <button
                 type="button"
                 onClick={handleNextMonth}
-                className="p-1.5 rounded-full text-[#1c3a13] dark:text-[#fcfcf7] hover:bg-[#eeeee9] dark:hover:bg-[#162812] transition-colors"
+                className="p-1.5 rounded-full text-[#1A241E] dark:text-[#ECF2EE] hover:bg-[#FFFFFF] dark:hover:bg-[#1C2420] transition-colors"
                 title="Mes siguiente"
                 aria-label="Mes siguiente"
               >
@@ -217,7 +217,7 @@ export function MiniCalendarioDesplegable({
             {WEEKDAYS.map((w) => (
               <span
                 key={w}
-                className="text-[11px] font-mono font-medium text-[#757c5d] dark:text-[#8ca388] py-1"
+                className="text-[11px] font-mono font-medium text-[#526358] dark:text-[#9EB0A4] py-1"
               >
                 {w}
               </span>
@@ -250,7 +250,7 @@ export function MiniCalendarioDesplegable({
                     type="button"
                     disabled
                     aria-disabled="true"
-                    className="flex h-8 w-8 mx-auto items-center justify-center rounded-xl text-xs font-mono text-[#c4c7c4]/60 dark:text-[#757c5d]/40 cursor-not-allowed select-none line-through"
+                    className="flex h-8 w-8 mx-auto items-center justify-center rounded-xl text-xs font-mono text-[#c4c7c4]/60 dark:text-[#526358]/40 cursor-not-allowed select-none line-through"
                     title="Fecha pasada no disponible"
                   >
                     {dayNum}
@@ -265,12 +265,12 @@ export function MiniCalendarioDesplegable({
                   onClick={() => handleSelectDay(dayNum)}
                   className={`flex h-8 w-8 mx-auto items-center justify-center rounded-xl text-xs font-mono transition-all select-none ${
                     isSelected
-                      ? 'bg-[#1c3a13] text-[#fcfcf7] dark:bg-[#d3fa99] dark:text-[#1c3a13] font-bold shadow-md scale-105 ring-2 ring-[#d3fa99]'
+                      ? 'bg-[#3B6E52] text-[#FFFFFF] dark:bg-[#6EE7B7] dark:text-[#121714] font-bold shadow-md scale-105 ring-2 ring-[#6EE7B7]'
                       : isToday
-                      ? 'border border-[#1c3a13] dark:border-[#d3fa99] text-[#1c3a13] dark:text-[#d3fa99] font-medium hover:bg-[#d3fa99]/30 dark:hover:bg-[#162812]'
+                      ? 'border border-[#3B6E52] dark:border-[#6EE7B7] text-[#1A241E] dark:text-[#6EE7B7] font-medium hover:bg-[#6EE7B7]/30 dark:hover:bg-[#1C2420]'
                       : isSunday
-                      ? 'text-[#757c5d] dark:text-[#8ca388] hover:bg-[#eeeee9] dark:hover:bg-[#162812]'
-                      : 'text-[#1c3a13] dark:text-[#fcfcf7] hover:bg-[#d3fa99]/30 dark:hover:bg-[#162812] hover:text-[#1c3a13] dark:hover:text-[#d3fa99]'
+                      ? 'text-[#526358] dark:text-[#9EB0A4] hover:bg-[#FFFFFF] dark:hover:bg-[#1C2420]'
+                      : 'text-[#1A241E] dark:text-[#ECF2EE] hover:bg-[#6EE7B7]/30 dark:hover:bg-[#1C2420] hover:text-[#1A241E] dark:hover:text-[#6EE7B7]'
                   }`}
                   title={`${dayNum} de ${MONTH_NAMES[month]} ${isToday ? '(Hoy)' : ''}`}
                 >
@@ -281,15 +281,15 @@ export function MiniCalendarioDesplegable({
           </div>
 
           {/* Pie informativo del desplegable */}
-          <div className="mt-3 pt-2.5 border-t border-[#eeeee9] dark:border-[#284520] flex items-center justify-between text-[11px] font-mono text-[#757c5d] dark:text-[#8ca388]">
+          <div className="mt-3 pt-2.5 border-t border-[#E5E7E2] dark:border-[#2B3731] flex items-center justify-between text-[11px] font-mono text-[#526358] dark:text-[#9EB0A4]">
             <span className="flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-full bg-[#1c3a13] dark:bg-[#d3fa99]" />
+              <span className="h-2 w-2 rounded-full bg-[#3B6E52] dark:bg-[#6EE7B7]" />
               Seleccionado
             </span>
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="hover:underline text-[#1c3a13] dark:text-[#d3fa99]"
+              className="hover:underline text-[#1A241E] dark:text-[#6EE7B7]"
             >
               Cerrar
             </button>
