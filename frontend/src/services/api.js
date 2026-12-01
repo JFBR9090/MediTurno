@@ -18,20 +18,23 @@ export class ApiError extends Error {
 
 export async function apiRequest(endpoint, options = {}) {
   const { method = 'GET', body, headers = {}, signal } = options;
+  const isFormData = typeof FormData !== 'undefined' && body instanceof FormData;
+
+  const defaultHeaders = {
+    'Accept': 'application/json',
+    ...(!isFormData ? { 'Content-Type': 'application/json' } : {}),
+    ...headers,
+  };
 
   const config = {
     method,
     credentials: 'include',
-    headers: {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-      ...headers,
-    },
+    headers: defaultHeaders,
     signal,
   };
 
   if (body !== undefined) {
-    config.body = JSON.stringify(body);
+    config.body = isFormData ? body : JSON.stringify(body);
   }
 
   const response = await fetch(`${API_BASE_URL}${endpoint}`, config);

@@ -20,6 +20,7 @@
 | **v1.1.0** | 13/11/2026 | Juan Fernando Bahamón Ramírez | Implementación de pantalla Gatekeeper inicial obligatoria (aislamiento total sin sesión previa), validación de perfil en login, mitigación de fuerza bruta con Rate Limiting (bloqueo temporal a 5 intentos fallidos, HTTP 429 con `Retry-After`), control de acceso estricto tanto en backend (`EnsureUserHasRole`) como en frontend (`ProtectedRoute`), y suite automatizada de pruebas de seguridad (`SeguridadAutenticacionTest`). | `DEV` |
 | **v1.2.0** | 13/11/2026 | Juan Fernando Bahamón Ramírez | Simplificación y consolidación de la arquitectura de perfiles a la tríada estándar del MVP: **Administrador**, **Profesionales Médicos** y **Pacientes**. Eliminación de los roles auxiliares de 'agendas' y 'citas' en favor del panel administrativo integral (`/admin/dashboard`). Actualización de la pantalla Gatekeeper con selector de 3 perfiles institucionales y actualización de la suite de pruebas automatizadas. | `DEV` |
 | **v1.3.0** | 18/11/2026 | Juan Fernando Bahamón Ramírez | Incorporación de **Modo Oscuro Universal persistente (Seed Dark)** para los tres roles institucionales (Paciente, Profesional Médico, Administrador) con retención en `localStorage`, garantizando accesibilidad y ergonomía visual en entornos clínicos; e implementación del **Mini Calendario Desplegable interactivo** en el flujo de reserva de citas (Paso 3 de selección de fecha hábil), con navegación intermensual, bloqueo de fechas pasadas y enlace dinámico a la disponibilidad de franjas en MySQL. | `DEV` |
+| **v1.4.0** | 01/12/2026 | Juan Fernando Bahamón Ramírez | Migración a paleta **Azul Clínico Dual** (Light/Dark) y tipografía **Plus Jakarta Sans / Inter**; incorporación de **Pantalla de Bienvenida Cinematográfica** (`WelcomeOverlay.jsx`) sobre la interfaz real de acceso desenfocada con transición fluida y control por `sessionStorage`; implementación de **Recuperación de Contraseña** (`forgot-password` / `reset-password` con token de un solo uso de 60 min) y **Foto de Perfil** (`avatar_path`, `ProfileController`, `UserAvatar`, `ModalPerfilAvatar`) para todos los perfiles (Paciente, Profesional y Administrador). | `DEV` |
 
 ---
 
@@ -137,9 +138,12 @@ Diseñar e implementar una aplicación web denominada **MediTurno** bajo arquite
 
 Con el fin de garantizar claridad frente a las funcionalidades incluidas en el MVP y evitar contradicciones con los requisitos detallados, el alcance de **MediTurno** se clasifica en tres niveles:
 
-#### Incluye (versión actual MVP v1.3.0)
-- Pantalla inicial Gatekeeper de acceso seguro obligatorio (`/` y `/login`) con selector interactivo de los tres (3) perfiles institucionales (**Pacientes**, **Profesionales Médicos**, **Administrador**), protección activa contra fuerza bruta (bloqueo temporal con HTTP `429 Too Many Requests` tras 5 intentos fallidos) y botones de auditoría demo de un solo clic.
-- Soporte de **Modo Oscuro Universal persistente (Seed Dark)** para todos los perfiles de usuario (Paciente, Profesional Médico y Administrador) mediante conmutador en cabecera con retención en `localStorage` y preservación de contraste WCAG 2.1 AA en todas las vistas del sistema.
+#### Incluye (versión actual MVP v1.4.0)
+- **Pantalla de Bienvenida Cinematográfica (`WelcomeOverlay.jsx`):** Capa de entrada a pantalla completa (`100dvh`) con el logo original, nombre **MediTurno** y eslogan *"Tu salud no espera. Tu cita tampoco."*, superpuesta sobre el formulario real de autenticación desenfocado e inerte, con transición fluida hacia el acceso, soporte `prefers-reduced-motion` y persistencia por sesión de navegación en `sessionStorage`.
+- Pantalla inicial de acceso seguro (`/` y `/login`) con selector de los tres (3) perfiles (**Paciente**, **Profesional de salud**, **Administrador**), protección activa contra fuerza bruta (bloqueo temporal con HTTP `429 Too Many Requests` tras 5 intentos fallidos) y entorno de demostración académica diferenciado.
+- **Recuperación y restablecimiento de contraseña** (`/recuperar-password` y `/restablecer-password`) aplicable a todos los perfiles (Paciente, Profesional y Administrador), mediante token seguro de un solo uso con caducidad de 60 minutos (`password_reset_tokens`) y notificación por correo (`ResetPasswordMediTurno`).
+- **Foto de perfil personalizada** para todos los roles (Paciente, Profesional y Administrador) mediante `POST/DELETE /api/profile/avatar` (`ProfileController`), validando formato (`JPG`, `PNG`, `WEBP`) y tamaño máximo (`2 MB`), con persistencia en `users.avatar_path` / `storage/app/public/avatars` y avatar de respaldo con iniciales (`UserAvatar.jsx`, `ModalPerfilAvatar.jsx`).
+- Soporte de **Modo Oscuro Universal persistente (Azul Clínico Dual)** para todos los perfiles de usuario mediante conmutador en cabecera con retención en `localStorage` y preservación de contraste WCAG 2.1 AA en todas las vistas del sistema.
 - Registro autónomo de pacientes (`/registro`) con validación de documento y correo único bajo la Ley 1581 de 2012.
 - Catálogo de especialidades médicas y directorio de profesionales disponible en el flujo autenticado de reserva de citas y en el panel administrativo.
 - Gestión administrativa de especialidades médicas (crear, editar, activar/desactivar).
@@ -154,11 +158,9 @@ Con el fin de garantizar claridad frente a las funcionalidades incluidas en el M
 - Dashboard administrativo con métricas globales, reportes filtrables (fecha, profesional, estado) y exportación CSV.
 
 #### Opcional (sujeto a iteraciones posteriores Fase 2)
-- Envío automático de correos electrónicos transaccionales (SMTP) y recordatorios programados.
-- Recuperación de contraseña mediante código temporal por correo o SMS.
+- Envío automático de correos electrónicos transaccionales por SMTP en producción y recordatorios programados de citas.
 - Exportación de reportes en formato PDF nativo y Excel (`.xlsx`).
-- Bloqueos de agenda (descansos, vacaciones, incapacidades) gestionables directamente desde la interfaz del médico o administrador.
-- Carga de fotografía de perfil para los profesionales médicos.
+- Bloqueos de agenda (descansos, vacaciones, incapacidades) gestionables directamente desde la interfaz del médico.
 
 #### No incluye (mejoras futuras / fuera de alcance clínico)
 - Historias clínicas electrónicas (HCE), diagnósticos médicos o prescripción electrónica de medicamentos.
@@ -1023,7 +1025,7 @@ A continuación, se detallan los 27 requerimientos funcionales del sistema, nume
 
 ## 4. Plan de Pruebas y Matriz de Trazabilidad
 
-Las pruebas funcionales y de seguridad del sistema están automatizadas mediante **PHPUnit** sobre la base de datos de pruebas `mediturno_test` en MySQL (`backend/tests/Feature/PlanPruebasMvpTest.php`, `AgendaDisponibilidadTest.php`, `CitaTransaccionalTest.php` y `SeguridadAutenticacionTest.php`), complementadas con verificación de frontend en React, cubriendo los 21 casos de prueba críticos del proyecto (`CP-01` a `CP-21`):
+Las pruebas funcionales y de seguridad del sistema están automatizadas mediante **PHPUnit** sobre la base de datos de pruebas `mediturno_test` en MySQL (`backend/tests/Feature/PlanPruebasMvpTest.php`, `AgendaDisponibilidadTest.php`, `CitaTransaccionalTest.php`, `SeguridadAutenticacionTest.php` y `PasswordResetYAvatarTest.php`), complementadas con verificación de frontend en React, cubriendo los 23 casos de prueba críticos del proyecto (`CP-01` a `CP-23`):
 
 | Código | Caso de Prueba | Requerimiento Asociado | Resultado Esperado | Estado |
 | :---: | :--- | :---: | :--- | :---: |
@@ -1050,3 +1052,5 @@ Las pruebas funcionales y de seguridad del sistema están automatizadas mediante
 | **CP-19** | Cierre de sesión seguro con destrucción de sesión e invalidación de token | `RNF-02` | Sesión destruida (`200`) y rechazo subsiguiente `401` | Verificado |
 | **CP-20** | Alternancia y persistencia de Modo Oscuro Universal en todos los perfiles | `RF27` / `HU-27` / `RNF-02` | Conmuta estilos claros/oscuros (`.dark`), persiste en `localStorage` y mantiene contraste WCAG 2.1 AA | Verificado |
 | **CP-21** | Navegación mensual y selección de fecha hábil en Mini Calendario Desplegable | `RF14` / `HU-14` / `RNF-08` | Abre popover, bloquea días pasados, navega entre meses y sincroniza franjas en MySQL al seleccionar | Verificado |
+| **CP-22** | Recuperación y restablecimiento de contraseña con token de un solo uso para los 3 perfiles | `RF2` / `RNF-03` | Genera token de 60 min, actualiza clave con `Hash::make`, rechaza reuso del token (`422`) y permite login | Verificado |
+| **CP-23** | Subida, validación y restauración de foto de perfil para Pacientes, Profesionales y Admin | `RNF-02` / `RNF-11` | Rechaza formatos inválidos (`422`), guarda imagen en `public/avatars`, expone `avatar_url` y restaura respaldo | Verificado |

@@ -13,6 +13,8 @@ import {
 } from 'lucide-react';
 import { Logo } from '../common/Logo';
 import { ThemeToggle } from '../common/ThemeToggle';
+import { UserAvatar } from '../common/UserAvatar';
+import { ModalPerfilAvatar } from '../common/ModalPerfilAvatar';
 import { useAuth } from '../../context/AuthContext';
 import { useMediTurno } from '../../context/MediTurnoContext';
 import { useTheme } from '../../context/ThemeContext';
@@ -46,6 +48,7 @@ export function Navbar() {
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [avatarModalOpen, setAvatarModalOpen] = useState(false);
 
   const handleDemoSelect = async (roleKey) => {
     try {
@@ -241,12 +244,19 @@ export function Navbar() {
                 )}
               </div>
 
-              {/* Badge de Usuario y Perfil */}
-              <div className="flex items-center gap-2 rounded-full border border-[#E2E8F0] dark:border-[#334155] bg-[#FFFFFF] dark:bg-[#1E293B] px-3 py-1">
-                <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#0284C7] dark:bg-[#38BDF8] text-xs font-medium text-[#FFFFFF] dark:text-[#0B1120]">
-                  {user.nombre?.[0]}
-                  {user.apellido?.[0]}
-                </div>
+              {/* Badge de Usuario y Perfil (clic para cambiar foto de perfil) */}
+              <button
+                type="button"
+                onClick={() => setAvatarModalOpen(true)}
+                title="Cambiar foto de perfil"
+                className="flex items-center gap-2 rounded-full border border-[#E2E8F0] dark:border-[#334155] bg-[#FFFFFF] dark:bg-[#1E293B] px-3 py-1 hover:border-[#0284C7] dark:hover:border-[#38BDF8] transition-colors cursor-pointer"
+              >
+                <UserAvatar
+                  src={user.avatar_url}
+                  nombre={user.nombre}
+                  apellido={user.apellido}
+                  size="sm"
+                />
                 <div className="text-left leading-tight pr-1">
                   <p className="text-xs font-normal text-[#0F172A] dark:text-[#F1F5F9]">
                     {user.nombre} {user.apellido}
@@ -255,7 +265,7 @@ export function Navbar() {
                     {roleLabel}
                   </span>
                 </div>
-              </div>
+              </button>
 
               {/* Botón Salir Seguro */}
               <button
@@ -301,15 +311,25 @@ export function Navbar() {
           {isAuthenticated ? (
             <div className="space-y-3">
               <div className="flex items-center justify-between pb-2 border-b border-[#E2E8F0] dark:border-[#334155]">
-                <div className="flex items-center gap-2">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0284C7] dark:bg-[#38BDF8] text-xs font-bold text-[#FFFFFF] dark:text-[#0B1120]">
-                    {user.nombre?.[0]}
-                  </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    setAvatarModalOpen(true);
+                  }}
+                  className="flex items-center gap-2 text-left"
+                >
+                  <UserAvatar
+                    src={user.avatar_url}
+                    nombre={user.nombre}
+                    apellido={user.apellido}
+                    size="md"
+                  />
                   <div>
                     <p className="text-xs font-bold text-[#0F172A] dark:text-[#F1F5F9]">{user.nombre} {user.apellido}</p>
-                    <p className="text-[11px] text-[#475569] dark:text-[#38BDF8]">{roleLabel}</p>
+                    <p className="text-[11px] text-[#475569] dark:text-[#38BDF8]">{roleLabel} · Editar foto</p>
                   </div>
-                </div>
+                </button>
                 <ThemeToggle showLabel />
               </div>
 
@@ -379,6 +399,10 @@ export function Navbar() {
           )}
         </div>
       )}
+      <ModalPerfilAvatar
+        isOpen={avatarModalOpen}
+        onClose={() => setAvatarModalOpen(false)}
+      />
     </header>
   );
 }

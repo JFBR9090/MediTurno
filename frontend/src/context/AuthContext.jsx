@@ -74,6 +74,31 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
+  const uploadAvatar = useCallback(async (file) => {
+    const formData = new FormData();
+    formData.append('avatar', file);
+    const data = await apiRequest('/profile/avatar', {
+      method: 'POST',
+      body: formData,
+    });
+    if (data?.user) {
+      setUser(data.user);
+      return data.user;
+    }
+    throw new Error('No fue posible actualizar la foto de perfil.');
+  }, []);
+
+  const removeAvatar = useCallback(async () => {
+    const data = await apiRequest('/profile/avatar', {
+      method: 'DELETE',
+    });
+    if (data?.user) {
+      setUser(data.user);
+      return data.user;
+    }
+    return null;
+  }, []);
+
   const value = {
     user,
     loading,
@@ -82,6 +107,8 @@ export function AuthProvider({ children }) {
     register,
     loginDemo,
     logout,
+    uploadAvatar,
+    removeAvatar,
     checkSession,
   };
 

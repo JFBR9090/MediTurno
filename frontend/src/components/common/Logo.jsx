@@ -1,14 +1,17 @@
 export function Logo({
   size = 'md',
   showText = true,
+  showSlogan = true,
+  stacked = false,
   variant = 'auto', // 'light' | 'dark' | 'auto'
   className = '',
 }) {
   const sizes = {
-    sm: { svg: 'h-7 w-7', text: 'text-base', dot: 'h-1.5 w-1.5' },
-    md: { svg: 'h-9 w-9', text: 'text-xl', dot: 'h-2 w-2' },
-    lg: { svg: 'h-12 w-12', text: 'text-2xl', dot: 'h-2.5 w-2.5' },
-    xl: { svg: 'h-16 w-16', text: 'text-3xl', dot: 'h-3 w-3' },
+    sm: { svg: 'h-8 w-8', text: 'text-base', slogan: 'text-[10px]', dot: 'h-1.5 w-1.5' },
+    md: { svg: 'h-10 w-10', text: 'text-xl', slogan: 'text-[11px]', dot: 'h-2 w-2' },
+    lg: { svg: 'h-12 w-12', text: 'text-2xl', slogan: 'text-xs', dot: 'h-2.5 w-2.5' },
+    xl: { svg: 'h-16 w-16', text: 'text-3xl', slogan: 'text-sm', dot: 'h-3 w-3' },
+    hero: { svg: 'h-28 w-28 sm:h-32 sm:w-32', text: 'text-5xl sm:text-6xl', slogan: 'text-base sm:text-lg', dot: 'h-3 w-3' },
   };
 
   const current = sizes[size] || sizes.md;
@@ -26,7 +29,11 @@ export function Logo({
 
   return (
     <div
-      className={`inline-flex items-center gap-3 select-none group ${className}`}
+      className={`${
+        stacked
+          ? 'flex flex-col items-center text-center gap-4'
+          : 'inline-flex items-center gap-3'
+      } select-none group ${className}`}
       aria-label="MediTurno - Sistema Clínico"
     >
       {/* Símbolo Clínico MediTurno: Cruz médica geométrica + silueta humana + checkmark de confirmación */}
@@ -85,28 +92,46 @@ export function Logo({
       </div>
 
       {showText && (
-        <div className="flex items-baseline tracking-[-0.48px] leading-none">
-          <span
-            className={`font-medium ${current.text} ${
-              isDark ? 'text-[#FFFFFF]' : 'text-[#0F172A]'
-            }`}
-          >
-            Medi
-          </span>
-          <span
-            className={`font-light ${current.text} ${
-              isDark ? 'text-[#FFFFFF]' : 'text-[#0F172A]'
-            }`}
-          >
-            Turno
-          </span>
-          {/* Indicador de pulso botánico Seed */}
-          <span
-            className={`inline-block ${current.dot} rounded-full bg-[#38BDF8] ml-1.5 ring-1 ${
-              isDark ? 'ring-[#0284C7]' : 'ring-[#0284C7]/20'
-            }`}
-            title="Seed Clinical Engine"
-          />
+        <div
+          className={`flex flex-col justify-center ${
+            stacked ? 'items-center text-center' : 'text-left'
+          }`}
+        >
+          <div className="flex items-baseline tracking-[-0.48px] leading-none">
+            <span
+              className={`font-semibold ${current.text} ${
+                isDark ? 'text-[#FFFFFF]' : 'text-[#0F172A]'
+              }`}
+            >
+              Medi
+            </span>
+            <span
+              className={`font-normal ${current.text} ${
+                isDark ? 'text-[#FFFFFF]' : 'text-[#0F172A]'
+              }`}
+            >
+              Turno
+            </span>
+            {/* Indicador de pulso clínico */}
+            {!stacked && (
+              <span
+                className={`inline-block ${current.dot} rounded-full bg-[#38BDF8] ml-1.5 ring-1 ${
+                  isDark ? 'ring-[#0284C7]' : 'ring-[#0284C7]/20'
+                }`}
+                title="MediTurno"
+              />
+            )}
+          </div>
+
+          {showSlogan && (
+            <p
+              className={`${stacked ? 'mt-3' : 'mt-1'} ${current.slogan} font-normal tracking-normal leading-tight ${
+                isDark ? 'text-[#F1F5F9]/85' : 'text-[#475569]'
+              }`}
+            >
+              Tu salud no espera. Tu cita tampoco.
+            </p>
+          )}
         </div>
       )}
     </div>

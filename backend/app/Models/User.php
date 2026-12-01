@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
+use App\Notifications\ResetPasswordMediTurno;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 
 class User extends Authenticatable
 {
@@ -20,6 +22,7 @@ class User extends Authenticatable
         'email',
         'password',
         'activo',
+        'avatar_path',
     ];
 
     protected $hidden = [
@@ -114,6 +117,20 @@ class User extends Authenticatable
         return in_array($rolActual, $flattened, true);
     }
 
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new ResetPasswordMediTurno($token));
+    }
+
+    public function getAvatarUrlAttribute(): ?string
+    {
+        if (! $this->avatar_path) {
+            return null;
+        }
+
+        return '/storage/' . ltrim($this->avatar_path, '/');
+    }
+
     public function toFrontendArray(): array
     {
         $this->loadMissing(['paciente', 'medico']);
@@ -132,6 +149,7 @@ class User extends Authenticatable
             'nombre' => $this->nombre,
             'apellido' => $this->apellido,
             'correo' => $this->email,
+            'avatar_url' => $this->avatar_url,
             'paciente_id' => $this->paciente?->id,
             'tipo_documento' => $this->paciente?->tipo_documento,
             'numero_documento' => $this->paciente?->numero_documento,

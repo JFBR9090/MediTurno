@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 
@@ -240,5 +241,85 @@ class AuthController extends Controller
         $request->session()->regenerateToken();
 
         return response()->json(['success' => true]);
+    }
+
+    public function forgotPassword(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'correo' => ['required', 'email'],
+        ], [
+            'correo.required' => 'Ingresa tu correo electrónico.',
+            'correo.email' => 'Ingresa un correo electrónico válido.',
+        ]);
+
+        $correo = mb_strtolower(trim($data['correo']));
+        $throttleKey = 'password-reset:' . $correo . '|' . $request->ip();
+
+        if (RateLimiter::tooManyAttempts($throttleKey, 3)) {
+            $seconds = RateLimiter::availableIn($throttleKey);
+
+            return response()->json([
+                'success' => false,
+                'error' => "Demasiadas solicitudes de recuperación. Intenta nuevamente en {$seconds} segundos.",
+                'retry_after' => $seconds,
+            ], 429)->header('Retry-After', (string) $seconds);
+        }
+
+        RateLimiter::hit($throttleKey, 60);
+
+        $user = User::where('email', $correo)->first();
+        if ($user && $user->activo) {
+            Password::broker()->sendResetLink(['email' => $correo]);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Si el correo está registrado y activo en MediTurno, recibirás un enlace de recuperación válido por 60 minutos.',
+        ]);
+    }
+
+    public function resetPassword(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'token' => ['required', 'string'],
+            'correo' => ['required', 'email'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ], [
+            'token.required' => 'El token de recuperación es obligatorio.',
+            'correo.required' => 'El correo electrónico es obligatorio.',
+            'correo.email' => 'Ingresa un correo electrónico válido.',
+            'password.required' => 'La nueva contraseña es requerida.',
+            'password.min' => 'La nueva contraseña debe tener mínimo 8 caracteres.',
+            'password.confirmed' => 'La confirmación de contraseña no coincide.',
+        ]);
+
+        $correo = mb_strtolower(trim($data['correo']));
+
+        $status = Password::broker()->reset(
+            [
+                'email' => $correo,
+                'password' => $data['password'],
+                'password_confirmation' => $request->input('password_confirmation'),
+                'token' => $data['token'],
+            ],
+            function (User $user, string $password) {
+                $user->forceFill([
+                    'password' => Hash::make($password),
+                    'remember_token' => Str::random(60),
+                ])->save();
+            }
+        );
+
+        if ($status !== Password::PASSWORD_RESET) {
+            return response()->json([
+                'success' => false,
+                'error' => 'El enlace de restablecimiento es inválido o ha expirado. Solicita uno nuevo.',
+            ], 422);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Tu contraseña ha sido actualizada con éxito. Ya puedes iniciar sesión.',
+        ]);
     }
 }

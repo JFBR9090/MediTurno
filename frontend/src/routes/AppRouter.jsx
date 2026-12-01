@@ -3,6 +3,8 @@ import { ShieldAlert, Loader2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { LoginPage } from '../pages/LoginPage';
 import { RegistroPage } from '../pages/RegistroPage';
+import { ForgotPasswordPage } from '../pages/ForgotPasswordPage';
+import { ResetPasswordPage } from '../pages/ResetPasswordPage';
 import { ReservarCitaPage } from '../pages/paciente/ReservarCitaPage';
 import { MisCitasPage } from '../pages/paciente/MisCitasPage';
 import { AgendaMedicoPage } from '../pages/medico/AgendaMedicoPage';
@@ -132,6 +134,22 @@ export function AppRouter() {
         element={
           <PublicAuthRoute>
             <RegistroPage />
+          </PublicAuthRoute>
+        }
+      />
+      <Route
+        path="/recuperar-password"
+        element={
+          <PublicAuthRoute>
+            <ForgotPasswordPage />
+          </PublicAuthRoute>
+        }
+      />
+      <Route
+        path="/restablecer-password"
+        element={
+          <PublicAuthRoute>
+            <ResetPasswordPage />
           </PublicAuthRoute>
         }
       />

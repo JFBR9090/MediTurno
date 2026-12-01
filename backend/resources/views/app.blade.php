@@ -3,11 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MediTurno — Sistema de Gestión y Programación de Citas Médicas</title>
+    <title>MediTurno — Sistema de Gestión de Citas Médicas</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
       rel="stylesheet"
     />
     <script>
@@ -22,10 +22,10 @@
         } catch (e) {}
       })();
     </script>
-    <script type="module" crossorigin src="/assets/index-CVz7t9KF.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-DxwgSx9D.css">
+    <script type="module" crossorigin src="/assets/index-Cl3NVqVS.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-Cq_zZ1Co.css">
   </head>
-  <body class="bg-[#fcfcf7] dark:bg-[#0d170a] text-[#1c3a13] dark:text-[#fcfcf7] antialiased selection:bg-[#d3fa99] selection:text-[#1c3a13] transition-colors duration-200">
+  <body class="bg-[#F8FAFC] text-[#0F172A] dark:bg-[#0B1120] dark:text-[#F1F5F9] antialiased selection:bg-[#0284C7]/20 selection:text-[#0F172A] dark:selection:bg-[#38BDF8]/20 dark:selection:text-[#F1F5F9] transition-colors duration-200">
     <div id="root"></div>
   </body>
 </html>

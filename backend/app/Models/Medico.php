@@ -84,6 +84,7 @@ class Medico extends Model
             'activo' => $this->activo,
             'iniciales' => $this->iniciales,
             'colorAvatar' => $this->color_avatar,
+            'avatar_url' => $this->user?->avatar_url,
             'diasAtencion' => $diasAtencion ?: [1, 2, 3, 4, 5],
         ];
     }
