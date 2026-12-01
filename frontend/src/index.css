@@ -101,14 +101,14 @@
 
   /* Campos de entrada con radio de 8px */
   .input-field {
-    @apply w-full rounded-lg border border-[#c4c7c4] bg-[#fcfcf7] px-3.5 py-2.5 text-sm text-[#1c3a13] placeholder:text-[#666666] transition-colors focus:border-[#1c3a13] focus:outline-none focus:ring-1 focus:ring-[#1c3a13] dark:border-[#284520] dark:bg-[#12210e] dark:text-[#fcfcf7] dark:placeholder-[#757c5d] dark:focus:border-[#d3fa99] dark:focus:ring-[#d3fa99];
+    @apply w-full rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-[#475569] transition-colors focus:border-[#0284C7] focus:outline-none focus:ring-1 focus:ring-[#0284C7] dark:border-[#334155] dark:bg-[#0B1120] dark:text-[#F1F5F9] dark:placeholder-[#94A3B8] dark:focus:border-[#38BDF8] dark:focus:ring-[#38BDF8];
   }
 
   .input-field-dark {
-    @apply w-full rounded-lg border border-[#fcfcf7]/30 bg-transparent px-3.5 py-2.5 text-sm text-[#fcfcf7] placeholder:text-[#fcfcf7]/50 transition-colors focus:border-[#d3fa99] focus:outline-none focus:ring-1 focus:ring-[#d3fa99] dark:border-[#284520] dark:bg-[#12210e];
+    @apply w-full rounded-lg border border-[#F1F5F9]/30 bg-transparent px-3.5 py-2.5 text-sm text-[#F1F5F9] placeholder:text-[#F1F5F9]/50 transition-colors focus:border-[#38BDF8] focus:outline-none focus:ring-1 focus:ring-[#38BDF8] dark:border-[#334155] dark:bg-[#0B1120];
   }
 
   .input-field-error {
-    @apply w-full rounded-lg border border-red-500 bg-red-50/20 px-3.5 py-2.5 text-sm text-[#1c3a13] placeholder:text-red-400 transition-colors focus:border-red-600 focus:outline-none focus:ring-1 focus:ring-red-600 dark:bg-red-950/20 dark:border-red-700 dark:text-red-200;
+    @apply w-full rounded-lg border border-red-500 bg-red-50/20 px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-red-400 transition-colors focus:border-red-600 focus:outline-none focus:ring-1 focus:ring-red-600 dark:bg-red-950/20 dark:border-red-700 dark:text-red-200;
   }
 }
