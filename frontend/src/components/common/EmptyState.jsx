@@ -12,10 +12,9 @@ export function EmptyState({
 }) {
   return (
     <div className="card-surface px-6 py-12 text-center flex flex-col items-center justify-center">
-      {/* Ilustración SVG calendario médico vacío */}
-      <div className="mb-4 rounded-2xl bg-[#0284C7]/10 dark:bg-[#38BDF8]/10 p-4 text-[#0284C7] dark:text-[#38BDF8]">
+      <div className="mb-4 rounded-2xl bg-[#E8F3F5] dark:bg-[#163042] border border-[#1687A8]/20 p-4 text-[#123B50] dark:text-[#7DD3E8]">
         <svg
-          className="h-12 w-12"
+          className="h-10 w-10"
           viewBox="0 0 48 48"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
@@ -35,15 +34,15 @@ export function EmptyState({
           <path d="M32 6V12" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
           <path
             d="M24 25V35M19 30H29"
-            stroke="#10B981"
+            stroke="#1687A8"
             strokeWidth="2.5"
             strokeLinecap="round"
           />
         </svg>
       </div>
 
-      <h3 className="text-base font-semibold text-[#0F172A] dark:text-[#F1F5F9]">{title}</h3>
-      <p className="mt-1.5 max-w-md text-sm text-[#475569] dark:text-[#94A3B8]">{description}</p>
+      <h3 className="text-base font-heading font-bold text-[var(--mt-text)]">{title}</h3>
+      <p className="mt-1.5 max-w-md text-sm text-[var(--mt-text-muted)]">{description}</p>
 
       {(actionLabel || secondaryActionLabel) && (
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
@@ -69,4 +68,3 @@ export function EmptyState({
     </div>
   );
 }
-

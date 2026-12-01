@@ -1,243 +1,152 @@
 import { useEffect, useState } from 'react';
-import { CalendarDays, Clock, Sparkles } from 'lucide-react';
+import { CalendarX2, Clock, Loader2, Sun, Sunset } from 'lucide-react';
 import { apiRequest } from '../../services/api';
-import { SkeletonLoader } from '../common/SkeletonLoader';
-import { MiniCalendarioDesplegable } from './MiniCalendarioDesplegable';
 
-export function SelectorSlots({
-  medico,
-  selectedDate,
-  onSelectDate,
+export default function SelectorSlots({
+  medicoId,
+  fecha,
   selectedSlot,
   onSelectSlot,
   refreshKey = 0,
 }) {
-  const [availableDates, setAvailableDates] = useState([]);
-  const [slotsForSelectedDate, setSlotsForSelectedDate] = useState([]);
-  const [loadingCalendar, setLoadingCalendar] = useState(false);
-  const [loadingSlots, setLoadingSlots] = useState(false);
+  const [slots, setSlots] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
-  // 1. Generar calendario de días hábiles desde Laravel (AgendaDisponibilidadService)
   useEffect(() => {
-    if (!medico?.id) return undefined;
+    if (!medicoId || !fecha) {
+      setSlots([]);
+      return;
+    }
+
     let cancelled = false;
-    setLoadingCalendar(true);
-
-    apiRequest(`/horarios/${medico.id}/calendario?dias=10`)
-      .then((res) => {
-        if (cancelled) return;
-        const days = res?.data || [];
-        setAvailableDates(days);
-        if (days.length > 0) {
-          const valid = days.some((d) => d.iso === selectedDate);
-          if (!valid) {
-            onSelectDate(days[0].iso);
-          }
-        }
-      })
-      .catch(() => {
-        if (!cancelled) setAvailableDates([]);
-      })
-      .finally(() => {
-        if (!cancelled) setLoadingCalendar(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [medico?.id, refreshKey]);
-
-  // 2. Consultar disponibilidad de slots desde MySQL para la fecha elegida
-  useEffect(() => {
-    if (!medico?.id || !selectedDate) return undefined;
-    let cancelled = false;
-    setLoadingSlots(true);
-
-    apiRequest(`/horarios/${medico.id}/disponibilidad?fecha=${selectedDate}`)
-      .then((res) => {
+    async function cargarSlots() {
+      setLoading(true);
+      setError('');
+      try {
+        const res = await apiRequest(
+          `/horarios/${medicoId}/disponibilidad?fecha=${encodeURIComponent(fecha)}`
+        );
         if (!cancelled) {
-          setSlotsForSelectedDate(res?.data || []);
+          setSlots(Array.isArray(res?.slots) ? res.slots : res?.data?.slots || []);
         }
-      })
-      .catch(() => {
-        if (!cancelled) setSlotsForSelectedDate([]);
-      })
-      .finally(() => {
-        if (!cancelled) setLoadingSlots(false);
-      });
+      } catch (err) {
+        if (!cancelled) {
+          setError(err.message || 'No se pudieron cargar los horarios.');
+          setSlots([]);
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
 
+    cargarSlots();
     return () => {
       cancelled = true;
     };
-  }, [medico?.id, selectedDate, refreshKey]);
+  }, [medicoId, fecha, refreshKey]);
 
-  const freeSlotsCount = slotsForSelectedDate.filter((s) => s.libre).length;
-  const nextAvailableDate =
-    freeSlotsCount === 0
-      ? availableDates.find((d) => d.iso !== selectedDate && d.slots_libres > 0)
-      : null;
+  if (!medicoId || !fecha) {
+    return (
+      <div className="rounded-xl border border-dashed border-[var(--mt-border-strong)] bg-[var(--mt-surface-alt)] px-4 py-8 text-center text-sm text-[var(--mt-text-muted)]">
+        Selecciona un profesional y una fecha para consultar los horarios disponibles.
+      </div>
+    );
+  }
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center gap-2.5 rounded-xl border border-[var(--mt-border)] bg-[var(--mt-surface-alt)] px-4 py-10 text-sm text-[var(--mt-text-muted)]">
+        <Loader2 className="h-4 w-4 animate-spin text-[#1687A8]" />
+        Consultando disponibilidad en tiempo real...
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-4 text-sm text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300">
+        {error}
+      </div>
+    );
+  }
+
+  if (slots.length === 0) {
+    return (
+      <div className="flex flex-col items-center justify-center rounded-xl border border-[var(--mt-border)] bg-[var(--mt-surface-alt)] px-4 py-8 text-center">
+        <CalendarX2 className="h-8 w-8 text-[var(--mt-text-muted)]" />
+        <p className="mt-2 text-sm font-semibold text-[var(--mt-text)]">
+          Sin horarios disponibles para esta fecha
+        </p>
+        <p className="mt-1 text-xs text-[var(--mt-text-muted)]">
+          Intenta elegir otro día marcado con punto verde en el calendario.
+        </p>
+      </div>
+    );
+  }
+
+  const normalized = slots.map((s) => {
+    const horaInicio = s.hora_inicio || s.hora || '';
+    const horaFin = s.hora_fin || '';
+    const disponible = s.disponible !== false && s.estado !== 'ocupado';
+    return {
+      ...s,
+      hora_inicio: horaInicio.slice(0, 5),
+      hora_fin: horaFin ? horaFin.slice(0, 5) : '',
+      disponible,
+    };
+  });
+
+  const morningSlots = normalized.filter((s) => Number(s.hora_inicio.split(':')[0]) < 12);
+  const afternoonSlots = normalized.filter((s) => Number(s.hora_inicio.split(':')[0]) >= 12);
+  const availableCount = normalized.filter((s) => s.disponible).length;
+
+  const renderGroup = (title, Icon, list) => {
+    if (list.length === 0) return null;
+    return (
+      <div>
+        <div className="mb-2.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--mt-text-muted)]">
+          <Icon className="h-3.5 w-3.5 text-[#1687A8]" />
+          {title}
+        </div>
+        <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+          {list.map((slot) => {
+            const isSelected = selectedSlot?.hora_inicio === slot.hora_inicio;
+            return (
+              <button
+                key={slot.hora_inicio}
+                type="button"
+                disabled={!slot.disponible}
+                onClick={() => onSelectSlot(slot)}
+                className={`flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-sm font-semibold transition-all ${
+                  isSelected
+                    ? 'border-[#123B50] bg-[#123B50] text-white shadow-sm dark:border-[#1687A8] dark:bg-[#1687A8]'
+                    : slot.disponible
+                    ? 'border-[var(--mt-border)] bg-[var(--mt-surface)] text-[var(--mt-text)] hover:border-[#1687A8] hover:bg-[#E8F3F5]/70 dark:hover:bg-[#1687A8]/15'
+                    : 'cursor-not-allowed border-[var(--mt-border)] bg-[var(--mt-surface-alt)] text-[var(--mt-text-muted)] line-through opacity-45'
+                }`}
+              >
+                <Clock className="h-3.5 w-3.5 shrink-0" />
+                <span>{slot.hora_inicio}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
 
   return (
-    <div className="space-y-6">
-      {/* Calendario de fechas hábiles + Mini Calendario Desplegable */}
-      <div>
-        <div className="mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div>
-            <label className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#0F172A] dark:text-[#F1F5F9]">
-              <CalendarDays className="h-4 w-4 text-[#0F172A] dark:text-[#38BDF8]" />
-              3. Selecciona una fecha hábil
-            </label>
-            <p className="text-[11px] font-mono text-[#475569] dark:text-[#94A3B8]">
-              Agenda médica sincronizada con MySQL
-            </p>
-          </div>
-
-          {/* Mini Calendario Desplegable interactivo */}
-          <MiniCalendarioDesplegable
-            selectedDate={selectedDate}
-            onSelectDate={onSelectDate}
-            onSelectSlot={onSelectSlot}
-          />
-        </div>
-
-        {/* Carrusel / Franja de accesos rápidos a fechas hábiles */}
-        {loadingCalendar && availableDates.length === 0 ? (
-          <SkeletonLoader variant="slots" />
-        ) : (
-          <div className="grid grid-cols-5 sm:grid-cols-10 gap-2">
-            {availableDates.map((d) => {
-              const isSelected = d.iso === selectedDate;
-              return (
-                <button
-                  key={d.iso}
-                  type="button"
-                  onClick={() => {
-                    onSelectDate(d.iso);
-                    onSelectSlot(null);
-                  }}
-                  className={`flex flex-col items-center justify-center rounded-2xl border px-3 py-2.5 text-center transition-all ${
-                    isSelected
-                      ? 'border-[#0284C7] bg-[#0284C7] text-[#FFFFFF] dark:border-[#38BDF8] dark:bg-[#38BDF8] dark:text-[#0B1120] shadow-sm'
-                      : 'border-[#E2E8F0] bg-[#FFFFFF] text-[#0F172A] hover:border-[#E2E8F0] dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#F1F5F9] dark:hover:border-[#38BDF8]'
-                  }`}
-                >
-                  <span
-                    className={`text-[10px] font-mono uppercase ${
-                      isSelected
-                        ? 'text-[#38BDF8] dark:text-[#0B1120] font-semibold'
-                        : 'text-[#475569] dark:text-[#94A3B8]'
-                    }`}
-                  >
-                    {d.isToday ? 'Hoy' : d.dayName}
-                  </span>
-                  <span className="mt-0.5 text-base font-mono font-medium leading-none">
-                    {d.dayNum}
-                  </span>
-                  <span
-                    className={`mt-0.5 text-[10px] font-mono capitalize ${
-                      isSelected
-                        ? 'text-[#FFFFFF]/80 dark:text-[#0B1120]/80'
-                        : 'text-[#475569] dark:text-[#94A3B8]'
-                    }`}
-                  >
-                    {d.monthShort}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        )}
+    <div className="space-y-4">
+      <div className="flex items-center justify-between text-xs text-[var(--mt-text-muted)]">
+        <span>
+          <strong className="text-[var(--mt-text)]">{availableCount}</strong> cupos disponibles
+        </span>
+        <span>Bloques en hora local</span>
       </div>
 
-      {/* Cuadrícula de Slots Horarios */}
-      <div>
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <label className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#0F172A] dark:text-[#F1F5F9]">
-            <Clock className="h-4 w-4 text-[#0F172A] dark:text-[#38BDF8]" />
-            4. Elige una franja horaria ({medico?.duracion_cita_defecto_min || 30} min)
-          </label>
-          <div className="flex items-center gap-3 text-xs font-mono">
-            <span className="inline-flex items-center gap-1.5 text-[#0F172A] dark:text-[#38BDF8]">
-              <span className="h-2.5 w-2.5 rounded-full bg-[#38BDF8] border border-[#0284C7] dark:border-[#38BDF8]" />
-              Disponible
-            </span>
-            <span className="inline-flex items-center gap-1.5 text-[#475569] dark:text-[#94A3B8]">
-              <span className="h-2.5 w-2.5 rounded-full bg-[#FFFFFF] border border-[#E2E8F0] dark:bg-[#334155] dark:border-[#3a5e30]" />
-              Ocupada
-            </span>
-          </div>
-        </div>
-
-        {loadingSlots ? (
-          <SkeletonLoader variant="slots" />
-        ) : freeSlotsCount === 0 ? (
-          <div className="rounded-2xl border border-dashed border-[#E2E8F0] dark:border-[#334155] bg-[#FFFFFF]/60 dark:bg-[#1E293B]/50 p-6 text-center">
-            <p className="text-sm font-medium text-[#0F172A] dark:text-[#F1F5F9]">
-              No hay horarios disponibles para esta fecha
-            </p>
-            <p className="mt-1 text-xs text-[#475569] dark:text-[#94A3B8]">
-              Todos los turnos del día ya pasaron, están bloqueados o fueron reservados.
-            </p>
-            {nextAvailableDate && (
-              <button
-                type="button"
-                onClick={() => {
-                  onSelectDate(nextAvailableDate.iso);
-                  onSelectSlot(null);
-                }}
-                className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-[#0284C7] dark:border-[#38BDF8] bg-[#F8FAFC] dark:bg-[#0284C7] px-4 py-2 text-xs font-mono text-[#0F172A] dark:text-[#38BDF8] hover:bg-[#FFFFFF] dark:hover:bg-[#334155] transition-colors"
-              >
-                <Sparkles className="h-3.5 w-3.5 text-[#38BDF8]" />
-                Saltar al próximo turno disponible: {nextAvailableDate.dayName}{' '}
-                {nextAvailableDate.dayNum} {nextAvailableDate.monthShort}
-              </button>
-            )}
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            {slotsForSelectedDate.map((slot) => {
-              const isSelected = selectedSlot?.inicio === slot.inicio;
-
-              if (!slot.libre) {
-                return (
-                  <button
-                    key={slot.inicio}
-                    type="button"
-                    disabled
-                    title={`Franja no disponible (${slot.motivo})`}
-                    className="flex flex-col items-center justify-center rounded-full border border-[#E2E8F0] bg-[#FFFFFF] dark:border-[#334155] dark:bg-[#1E293B] px-3 py-2 text-xs font-mono text-[#475569]/60 dark:text-[#94A3B8]/50 cursor-not-allowed"
-                  >
-                    <span className="line-through">{slot.label}</span>
-                    <span className="text-[9px] text-[#475569] dark:text-[#94A3B8]">{slot.motivo}</span>
-                  </button>
-                );
-              }
-
-              return (
-                <button
-                  key={slot.inicio}
-                  type="button"
-                  onClick={() => onSelectSlot(slot)}
-                  className={`flex flex-col items-center justify-center rounded-full border px-3 py-2 text-xs font-mono transition-all ${
-                    isSelected
-                      ? 'border-[#0284C7] bg-[#0284C7] text-[#FFFFFF] dark:border-[#38BDF8] dark:bg-[#38BDF8] dark:text-[#0B1120] shadow-sm'
-                      : 'border-[#0284C7]/30 bg-[#F8FAFC] text-[#0F172A] hover:bg-[#38BDF8]/30 dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#F1F5F9] dark:hover:border-[#38BDF8]/60'
-                  }`}
-                >
-                  <span className="font-medium">{slot.label}</span>
-                  <span
-                    className={`text-[9px] ${
-                      isSelected ? 'text-[#38BDF8] dark:text-[#0B1120]' : 'text-[#475569] dark:text-[#94A3B8]'
-                    }`}
-                  >
-                    {isSelected ? 'Seleccionado' : 'Libre'}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </div>
+      {renderGroup('Jornada de la mañana', Sun, morningSlots)}
+      {renderGroup('Jornada de la tarde', Sunset, afternoonSlots)}
     </div>
   );
 }

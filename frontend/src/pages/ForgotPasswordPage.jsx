@@ -1,186 +1,158 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  ArrowLeft,
-  CheckCircle2,
-  KeyRound,
-  Loader2,
-  Mail,
-  ShieldCheck,
-} from 'lucide-react';
+import { ArrowLeft, CheckCircle2, KeyRound, Loader2, Mail, ShieldCheck } from 'lucide-react';
 import { Logo } from '../components/common/Logo';
 import { ThemeToggle } from '../components/common/ThemeToggle';
-import { useTheme } from '../context/ThemeContext';
 import { apiRequest } from '../services/api';
 
 export function ForgotPasswordPage() {
-  const { isDark } = useTheme();
   const [correo, setCorreo] = useState('');
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [submitting, setSubmitting] = useState(false);
-  const [sentMessage, setSentMessage] = useState('');
+  const [submitted, setSubmitted] = useState(false);
+  const [devResetUrl, setDevResetUrl] = useState('');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const cleaned = correo.trim().toLowerCase();
-    if (!cleaned) {
-      setError('El correo electrónico es obligatorio.');
-      return;
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleaned)) {
-      setError('Ingresa un correo electrónico válido.');
+    setError('');
+
+    if (!correo.trim()) {
+      setError('Ingresa el correo electrónico registrado en tu cuenta.');
       return;
     }
 
-    setSubmitting(true);
-    setError('');
+    setLoading(true);
     try {
       const res = await apiRequest('/auth/forgot-password', {
         method: 'POST',
-        body: { correo: cleaned },
+        body: JSON.stringify({ correo: correo.trim() }),
       });
-      setSentMessage(
-        res?.message ||
-          'Si el correo está registrado y activo en MediTurno, recibirás un enlace de recuperación válido por 60 minutos.'
-      );
+      setSubmitted(true);
+      if (res?.reset_url) {
+        setDevResetUrl(res.reset_url);
+      }
     } catch (err) {
       setError(err.message || 'No fue posible procesar la solicitud.');
     } finally {
-      setSubmitting(false);
+      setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAFC] dark:bg-[#0B1120] text-[#0F172A] dark:text-[#F1F5F9] font-sans antialiased transition-colors duration-200">
-      <header className="border-b border-[#E2E8F0] dark:border-[#334155] bg-[#F8FAFC]/95 dark:bg-[#0B1120]/95 px-4 py-3 sm:px-6 lg:px-8 backdrop-blur-md sticky top-0 z-30 transition-colors">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
-          <Link to="/login" className="flex items-center shrink-0">
-            <Logo size="md" variant={isDark ? 'dark' : 'light'} />
+    <div className="min-h-screen bg-[var(--mt-bg)] text-[var(--mt-text)] flex flex-col">
+      <header className="border-b border-[var(--mt-border)] bg-[var(--mt-surface)]">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+          <Link to="/login" aria-label="Volver a MediTurno">
+            <Logo />
           </Link>
-          <div className="flex items-center gap-3 shrink-0">
-            <span className="hidden sm:inline-flex badge-lime font-mono text-[11px]">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              RECUPERACIÓN SEGURA
+          <div className="flex items-center gap-3">
+            <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[var(--mt-border)] bg-[var(--mt-surface-alt)] px-3 py-1 text-xs font-medium text-[var(--mt-text-muted)]">
+              <ShieldCheck className="h-3.5 w-3.5 text-[#1687A8]" />
+              Recuperación Segura
             </span>
             <ThemeToggle />
           </div>
         </div>
       </header>
 
-      <main className="flex-1 flex items-center justify-center px-4 py-10 sm:px-6 lg:px-8">
-        <div className="mx-auto w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-12">
-          <div className="lg:col-span-5 flex flex-col items-center justify-center py-4 lg:py-8">
-            <Logo size="hero" stacked variant={isDark ? 'dark' : 'light'} />
+      <main className="flex flex-1 items-center justify-center px-4 py-12">
+        <div className="w-full max-w-md card-surface p-7 sm:p-8 animate-fade-in-up">
+          <div className="mb-6 flex items-start justify-between gap-4">
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E8F3F5] px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[#123B50] dark:bg-[#1687A8]/15 dark:text-[#2296B8]">
+                <KeyRound className="h-3 w-3" />
+                Restablecer acceso
+              </span>
+              <h1 className="mt-2 font-heading text-2xl font-bold text-[var(--mt-text)]">
+                ¿Olvidaste tu contraseña?
+              </h1>
+              <p className="mt-1 text-sm text-[var(--mt-text-muted)]">
+                Aplica para pacientes, profesionales y administradores.
+              </p>
+            </div>
           </div>
 
-          <div className="lg:col-span-7 w-full max-w-xl mx-auto lg:mx-0 lg:ml-auto bg-[#F8FAFC] dark:bg-[#1E293B] rounded-[32px] border border-[#E2E8F0] dark:border-[#334155] overflow-hidden transition-colors shadow-none">
-            <div className="bg-[#0284C7] dark:bg-[#1E293B] px-6 sm:px-8 py-7 text-[#FFFFFF] transition-colors border-b dark:border-[#334155]">
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFFFFF]/20 border border-[#FFFFFF]/30 px-3 py-0.5 text-[10px] font-mono font-medium uppercase text-[#FFFFFF] dark:bg-[#2DD4BF]/15 dark:border-transparent dark:text-[#2DD4BF]">
-                    Restablecimiento de Acceso
-                  </span>
-                  <h1 className="mt-3 text-2xl sm:text-3xl font-heading font-extrabold tracking-[-0.025em] text-[#FFFFFF]">
-                    ¿Olvidaste tu contraseña?
-                  </h1>
-                  <p className="mt-1.5 text-xs sm:text-sm text-[#FFFFFF]/80 font-normal">
-                    Aplica para Pacientes, Profesionales Médicos y Administradores.
-                  </p>
-                </div>
-                <div className="hidden sm:flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[#F8FAFC]/20 bg-[#F8FAFC]/10">
-                  <KeyRound className="h-6 w-6 text-[#38BDF8]" />
+          {submitted ? (
+            <div className="space-y-4">
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 text-sm text-emerald-800 dark:border-emerald-900/40 dark:bg-emerald-950/20 dark:text-emerald-300">
+                <div className="flex items-start gap-2.5">
+                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
+                  <div>
+                    <p className="font-semibold">Solicitud procesada</p>
+                    <p className="mt-1 text-xs leading-relaxed opacity-90">
+                      Si el correo existe en MediTurno, recibirás un enlace seguro de un solo uso
+                      con vigencia de 60 minutos para definir una nueva contraseña.
+                    </p>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <div className="p-6 sm:p-8 space-y-6">
-              {sentMessage ? (
-                <div className="space-y-5">
-                  <div className="rounded-2xl border border-[#38BDF8]/40 bg-[#0284C7]/10 dark:bg-[#38BDF8]/10 p-5 text-sm space-y-2">
-                    <div className="flex items-center gap-2 font-semibold text-[#0284C7] dark:text-[#38BDF8]">
-                      <CheckCircle2 className="h-5 w-5 shrink-0" />
-                      <span>Solicitud procesada</span>
-                    </div>
-                    <p className="text-xs sm:text-sm text-[#0F172A] dark:text-[#F1F5F9] leading-relaxed">
-                      {sentMessage}
-                    </p>
-                    <p className="text-[11px] font-mono text-[#475569] dark:text-[#94A3B8]">
-                      En entorno de desarrollo local (`MAIL_MAILER=log`), puedes consultar el enlace generado en{' '}
-                      <code>backend/storage/logs/laravel.log</code>.
-                    </p>
-                  </div>
-
-                  <Link to="/login" className="btn-primary w-full py-3 text-sm">
-                    <ArrowLeft className="h-4 w-4" />
-                    Volver al inicio de sesión
-                  </Link>
-                </div>
-              ) : (
-                <form onSubmit={handleSubmit} noValidate className="space-y-4">
-                  <p className="text-xs sm:text-sm text-[#475569] dark:text-[#94A3B8] leading-relaxed">
-                    Ingresa el correo asociado a tu cuenta y te enviaremos un enlace seguro de un solo uso válido por 60 minutos.
+              {devResetUrl && (
+                <div className="rounded-xl border border-[var(--mt-border)] bg-[var(--mt-surface-alt)] p-4 text-xs">
+                  <p className="font-semibold text-[var(--mt-text)]">
+                    Enlace de prueba (entorno local):
                   </p>
-
-                  <div>
-                    <label
-                      htmlFor="correo-recuperacion"
-                      className="block text-xs font-mono uppercase tracking-wider text-[#0F172A] dark:text-[#F1F5F9] mb-1.5"
-                    >
-                      Correo electrónico registrado
-                    </label>
-                    <div className="relative">
-                      <Mail className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-[#475569] dark:text-[#94A3B8]" />
-                      <input
-                        id="correo-recuperacion"
-                        type="email"
-                        value={correo}
-                        onChange={(e) => {
-                          setCorreo(e.target.value);
-                          if (error) setError('');
-                        }}
-                        placeholder="usuario@mediturno.com"
-                        className={`${error ? 'input-field-error' : 'input-field'} pl-10 text-sm`}
-                      />
-                    </div>
-                    {error && (
-                      <p className="mt-1 text-xs text-red-600 dark:text-red-400">{error}</p>
-                    )}
-                  </div>
-
-                  <button
-                    type="submit"
-                    disabled={submitting}
-                    className="btn-primary w-full py-3.5 text-sm"
+                  <a
+                    href={devResetUrl}
+                    className="mt-1.5 block break-all font-mono text-[#1687A8] underline"
                   >
-                    {submitting ? (
-                      <>
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                        Enviando enlace seguro...
-                      </>
-                    ) : (
-                      'Enviar enlace de recuperación'
-                    )}
-                  </button>
-
-                  <div className="text-center pt-2">
-                    <Link
-                      to="/login"
-                      className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0284C7] dark:text-[#38BDF8] hover:underline"
-                    >
-                      <ArrowLeft className="h-3.5 w-3.5" />
-                      Volver al inicio de sesión
-                    </Link>
-                  </div>
-                </form>
+                    {devResetUrl}
+                  </a>
+                </div>
               )}
+
+              <Link to="/login" className="btn-primary w-full">
+                <ArrowLeft className="h-4 w-4" />
+                Volver al inicio de sesión
+              </Link>
             </div>
-          </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="space-y-4">
+              {error && (
+                <div className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300">
+                  {error}
+                </div>
+              )}
+
+              <div>
+                <label
+                  htmlFor="forgot-email"
+                  className="mb-1.5 block text-xs font-semibold text-[var(--mt-text)]"
+                >
+                  Correo electrónico registrado
+                </label>
+                <div className="relative">
+                  <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--mt-text-muted)]" />
+                  <input
+                    id="forgot-email"
+                    type="email"
+                    required
+                    value={correo}
+                    onChange={(e) => setCorreo(e.target.value)}
+                    placeholder="nombre@correo.com"
+                    className="input-field pl-10"
+                  />
+                </div>
+              </div>
+
+              <button type="submit" disabled={loading} className="btn-primary w-full">
+                {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+                Enviar enlace de recuperación
+              </button>
+
+              <div className="pt-2 text-center">
+                <Link
+                  to="/login"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1687A8] hover:underline"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  Volver al inicio de sesión
+                </Link>
+              </div>
+            </form>
+          )}
         </div>
       </main>
-
-      <footer className="border-t border-[#E2E8F0] dark:border-[#334155] py-4 text-center text-xs font-mono text-[#475569] dark:text-[#94A3B8] transition-colors">
-        MediTurno · Sistema de Gestión Clínica · SENA ADSO Ficha 3413988
-      </footer>
     </div>
   );
 }

@@ -1,12 +1,16 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import {
   Bell,
   CalendarCheck,
+  CalendarPlus,
+  Camera,
+  ChevronDown,
+  ClipboardList,
+  LayoutDashboard,
   LogOut,
   Menu,
   Shield,
-  ShieldCheck,
   Stethoscope,
   User,
   X,
@@ -28,16 +32,25 @@ const ROLE_DEFAULT_ROUTES = {
 
 const ROLE_LABELS = {
   paciente: 'Paciente',
-  profesional: 'Profesional Médico',
-  medico: 'Profesional Médico',
+  profesional: 'Profesional de salud',
+  medico: 'Profesional de salud',
   administrador: 'Administrador',
 };
 
-const ROLE_BADGE_COLORS = {
-  paciente: 'bg-[#FFFFFF] text-[#0F172A] border-[#E2E8F0]/80 dark:bg-[#1E293B] dark:text-[#38BDF8] dark:border-[#334155]',
-  profesional: 'bg-[#38BDF8] text-[#0F172A] border-[#38BDF8] dark:bg-[#38BDF8] dark:text-[#0B1120]',
-  medico: 'bg-[#38BDF8] text-[#0F172A] border-[#38BDF8] dark:bg-[#38BDF8] dark:text-[#0B1120]',
-  administrador: 'bg-[#0284C7] text-[#FFFFFF] border-[#0284C7] dark:bg-[#334155] dark:text-[#F1F5F9] dark:border-[#3a5e30]',
+const ROLE_NAV_LINKS = {
+  paciente: [
+    { to: '/paciente/citas', label: 'Panel y Mis Citas', icon: CalendarCheck },
+    { to: '/paciente/reservar', label: 'Reservar Cita', icon: CalendarPlus },
+  ],
+  profesional: [
+    { to: '/medico/agenda', label: 'Agenda Médica', icon: ClipboardList },
+  ],
+  medico: [
+    { to: '/medico/agenda', label: 'Agenda Médica', icon: ClipboardList },
+  ],
+  administrador: [
+    { to: '/admin/dashboard', label: 'Panel Administrativo', icon: LayoutDashboard },
+  ],
 };
 
 export function Navbar() {
@@ -48,13 +61,31 @@ export function Navbar() {
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [avatarModalOpen, setAvatarModalOpen] = useState(false);
+
+  const notifRef = useRef(null);
+  const userMenuRef = useRef(null);
+
+  useEffect(() => {
+    const handleOutside = (e) => {
+      if (notifRef.current && !notifRef.current.contains(e.target)) {
+        setNotifOpen(false);
+      }
+      if (userMenuRef.current && !userMenuRef.current.contains(e.target)) {
+        setUserMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, []);
 
   const handleDemoSelect = async (roleKey) => {
     try {
       const demoUser = await loginDemo(roleKey);
       if (!demoUser) return;
       setMobileOpen(false);
+      setUserMenuOpen(false);
       showToast({
         type: 'info',
         title: `Sesión: ${ROLE_LABELS[demoUser.rol] || demoUser.rol}`,
@@ -64,7 +95,7 @@ export function Navbar() {
     } catch (err) {
       showToast({
         type: 'error',
-        title: 'No se pudo iniciar la sesión demo',
+        title: 'No se pudo cambiar de perfil',
         message: err.message,
       });
     }
@@ -74,6 +105,7 @@ export function Navbar() {
     await logout();
     setMobileOpen(false);
     setNotifOpen(false);
+    setUserMenuOpen(false);
     showToast({
       type: 'info',
       title: 'Sesión cerrada',
@@ -85,6 +117,7 @@ export function Navbar() {
   const handleToggleNotif = () => {
     const next = !notifOpen;
     setNotifOpen(next);
+    setUserMenuOpen(false);
     if (next && unreadCount > 0) {
       marcarNotificacionesLeidas();
     }
@@ -92,212 +125,208 @@ export function Navbar() {
 
   const userRol = user?.rol || 'paciente';
   const roleLabel = ROLE_LABELS[userRol] || userRol;
-  const badgeColor = ROLE_BADGE_COLORS[userRol] || 'bg-slate-100 text-slate-700 border-slate-200';
+  const navLinks = ROLE_NAV_LINKS[userRol] || [];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#E2E8F0] dark:border-[#334155] bg-[#F8FAFC]/95 dark:bg-[#0B1120]/95 backdrop-blur-md transition-colors">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-        {/* Marca */}
-        <Link
-          to={isAuthenticated ? (ROLE_DEFAULT_ROUTES[userRol] || '/') : '/login'}
-          className="shrink-0 focus:outline-none"
-        >
-          <Logo size="md" variant={isDark ? 'dark' : 'light'} />
-        </Link>
+    <header className="sticky top-0 z-40 border-b border-[var(--mt-border)] bg-[var(--mt-surface)]/95 backdrop-blur-md transition-colors">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        {/* Izquierda: Logotipo compacto + Navegación por rol */}
+        <div className="flex items-center gap-8 min-w-0">
+          <Link
+            to={isAuthenticated ? (ROLE_DEFAULT_ROUTES[userRol] || '/') : '/login'}
+            className="shrink-0 focus:outline-none focus:ring-2 focus:ring-[#1687A8] rounded-lg"
+          >
+            <Logo size="sm" showSlogan={false} variant={isDark ? 'dark' : 'light'} />
+          </Link>
 
-        {/* Auditoría Rápida entre los 3 Perfiles (Visible solo si autenticado) */}
-        {isAuthenticated && (
-          <div className="hidden lg:flex items-center gap-1 rounded-full border border-[#E2E8F0] dark:border-[#334155] bg-[#FFFFFF] dark:bg-[#1E293B] p-1">
-            <span className="px-2.5 text-[10px] font-mono uppercase tracking-wider text-[#475569] dark:text-[#94A3B8]">
-              Perfiles:
-            </span>
-            <button
-              type="button"
-              onClick={() => handleDemoSelect('paciente')}
-              className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-mono transition-all ${
-                userRol === 'paciente'
-                  ? 'bg-[#0284C7] text-[#FFFFFF] dark:bg-[#38BDF8] dark:text-[#0B1120]'
-                  : 'text-[#0F172A] hover:bg-[#F8FAFC] dark:text-[#F1F5F9] dark:hover:bg-[#334155]'
-              }`}
-            >
-              <User className="h-3 w-3" />
-              Pacientes
-            </button>
-            <button
-              type="button"
-              onClick={() => handleDemoSelect('profesional')}
-              className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-mono transition-all ${
-                userRol === 'profesional' || userRol === 'medico'
-                  ? 'bg-[#0284C7] text-[#FFFFFF] dark:bg-[#38BDF8] dark:text-[#0B1120]'
-                  : 'text-[#0F172A] hover:bg-[#F8FAFC] dark:text-[#F1F5F9] dark:hover:bg-[#334155]'
-              }`}
-            >
-              <Stethoscope className="h-3 w-3" />
-              Profesionales
-            </button>
-            <button
-              type="button"
-              onClick={() => handleDemoSelect('admin')}
-              className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-mono transition-all ${
-                userRol === 'administrador'
-                  ? 'bg-[#0284C7] text-[#FFFFFF] dark:bg-[#38BDF8] dark:text-[#0B1120]'
-                  : 'text-[#0F172A] hover:bg-[#F8FAFC] dark:text-[#F1F5F9] dark:hover:bg-[#334155]'
-              }`}
-            >
-              <Shield className="h-3 w-3" />
-              Admin
-            </button>
-          </div>
-        )}
+          {isAuthenticated && (
+            <nav className="hidden md:flex items-center gap-1" aria-label="Navegación principal">
+              {navLinks.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    className={({ isActive }) =>
+                      `inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                        isActive
+                          ? 'bg-[#E8F3F5] text-[#123B50] dark:bg-[#163042] dark:text-[#7DD3E8]'
+                          : 'text-[var(--mt-text-muted)] hover:bg-[var(--mt-surface-alt)] hover:text-[var(--mt-text)]'
+                      }`
+                    }
+                  >
+                    <Icon className="h-4 w-4 shrink-0" />
+                    <span>{item.label}</span>
+                  </NavLink>
+                );
+              })}
+            </nav>
+          )}
+        </div>
 
-        {/* Acciones Derecha (Desktop) */}
-        <div className="hidden md:flex items-center gap-3">
-          {/* Interruptor de Modo Oscuro (Siempre visible) */}
+        {/* Derecha: Tema, Notificaciones, Menú de Usuario */}
+        <div className="hidden md:flex items-center gap-2.5">
           <ThemeToggle />
 
           {isAuthenticated ? (
             <>
-              {/* Enlaces según perfil autorizado */}
-              {userRol === 'paciente' && (
-                <div className="flex items-center gap-2">
-                  <Link
-                    to="/paciente/citas"
-                    className="text-xs font-normal text-[#0F172A] dark:text-[#F1F5F9] hover:text-[#284f1c] dark:hover:text-[#38BDF8] px-3 py-1.5 rounded-full hover:bg-[#FFFFFF] dark:hover:bg-[#1E293B] transition-colors"
-                  >
-                    Mis Citas
-                  </Link>
-                  <Link
-                    to="/paciente/reservar"
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[#0284C7] dark:bg-[#38BDF8] px-4 py-1.5 text-xs font-normal text-[#FFFFFF] dark:text-[#0B1120] hover:bg-[#0369A1] dark:hover:bg-[#0EA5E9] transition-colors"
-                  >
-                    <CalendarCheck className="h-3.5 w-3.5 text-[#38BDF8] dark:text-[#0B1120]" />
-                    Reservar Cita
-                  </Link>
-                </div>
-              )}
-
-              {(userRol === 'profesional' || userRol === 'medico') && (
-                <Link
-                  to="/medico/agenda"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#0284C7] dark:bg-[#38BDF8] px-4 py-1.5 text-xs font-normal text-[#FFFFFF] dark:text-[#0B1120] hover:bg-[#0369A1] dark:hover:bg-[#0EA5E9] transition-colors"
-                >
-                  <Stethoscope className="h-3.5 w-3.5 text-[#38BDF8] dark:text-[#0B1120]" />
-                  Mi Agenda Clínica
-                </Link>
-              )}
-
-              {userRol === 'administrador' && (
-                <Link
-                  to="/admin/dashboard"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#0284C7] dark:bg-[#38BDF8] px-4 py-1.5 text-xs font-normal text-[#FFFFFF] dark:text-[#0B1120] hover:bg-[#0369A1] dark:hover:bg-[#0EA5E9] transition-colors"
-                >
-                  <Shield className="h-3.5 w-3.5 text-[#38BDF8] dark:text-[#0B1120]" />
-                  Dashboard Admin
-                </Link>
-              )}
-
-              {/* Notificaciones */}
-              <div className="relative">
+              {/* Centro de Notificaciones */}
+              <div ref={notifRef} className="relative">
                 <button
                   type="button"
                   onClick={handleToggleNotif}
-                  className="relative rounded-full border border-[#E2E8F0] dark:border-[#334155] p-2 text-[#0F172A] dark:text-[#F1F5F9] hover:bg-[#FFFFFF] dark:hover:bg-[#1E293B] transition-colors"
-                  aria-label="Notificaciones"
+                  className="relative rounded-xl border border-[var(--mt-border)] bg-[var(--mt-surface)] p-2 text-[var(--mt-text-muted)] hover:bg-[var(--mt-surface-alt)] hover:text-[var(--mt-text)] transition-colors"
+                  aria-label="Centro de notificaciones"
                 >
                   <Bell className="h-4 w-4" />
                   {unreadCount > 0 && (
-                    <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#38BDF8] px-1 text-[10px] font-mono font-bold text-[#0F172A]">
+                    <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#1687A8] px-1 text-[10px] font-semibold text-white tabular-nums">
                       {unreadCount}
                     </span>
                   )}
                 </button>
 
                 {notifOpen && (
-                  <div className="absolute right-0 mt-2 w-80 rounded-2xl border border-[#E2E8F0] dark:border-[#334155] bg-[#F8FAFC] dark:bg-[#1E293B] p-3 shadow-xl z-50">
-                    <div className="flex items-center justify-between border-b border-[#E2E8F0] dark:border-[#334155] pb-2 mb-2">
-                      <span className="text-xs font-mono uppercase tracking-wider text-[#475569] dark:text-[#94A3B8]">
+                  <div className="absolute right-0 mt-2 w-80 rounded-2xl border border-[var(--mt-border)] bg-[var(--mt-surface)] p-3 shadow-elevated z-50 animate-fade-in-up">
+                    <div className="flex items-center justify-between border-b border-[var(--mt-border)] pb-2.5 mb-2">
+                      <span className="text-xs font-semibold text-[var(--mt-text)]">
                         Notificaciones
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => setNotifOpen(false)}
-                        className="text-xs font-mono text-[#0F172A] dark:text-[#38BDF8] hover:underline"
-                      >
-                        Cerrar
-                      </button>
+                      <span className="text-[11px] text-[var(--mt-text-muted)]">
+                        {notificaciones.length} recientes
+                      </span>
                     </div>
-                    <div className="max-h-64 overflow-y-auto space-y-2">
-                      {notificaciones.slice(0, 5).map((n) => (
-                        <div
-                          key={n.id}
-                          className="rounded-xl bg-[#FFFFFF] dark:bg-[#1E293B] p-2.5 text-left"
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <p className="text-xs font-medium text-[#0F172A] dark:text-[#F1F5F9]">{n.titulo}</p>
-                            <span className="text-[10px] font-mono text-[#475569] dark:text-[#94A3B8]">{n.fecha}</span>
+                    <div className="max-h-72 overflow-y-auto space-y-2">
+                      {notificaciones.length === 0 ? (
+                        <p className="py-6 text-center text-xs text-[var(--mt-text-muted)]">
+                          No tienes notificaciones recientes.
+                        </p>
+                      ) : (
+                        notificaciones.slice(0, 6).map((n) => (
+                          <div
+                            key={n.id}
+                            className="rounded-xl bg-[var(--mt-surface-alt)] p-2.5 text-left border border-[var(--mt-border)]/60"
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <p className="text-xs font-semibold text-[var(--mt-text)]">{n.titulo}</p>
+                              <span className="text-[10px] text-[var(--mt-text-muted)] shrink-0">{n.fecha}</span>
+                            </div>
+                            <p className="mt-0.5 text-xs text-[var(--mt-text-muted)] leading-snug">
+                              {n.mensaje}
+                            </p>
                           </div>
-                          <p className="mt-0.5 text-xs text-[#475569] dark:text-[#94A3B8]">{n.mensaje}</p>
-                        </div>
-                      ))}
+                        ))
+                      )}
                     </div>
                   </div>
                 )}
               </div>
 
-              {/* Badge de Usuario y Perfil (clic para cambiar foto de perfil) */}
-              <button
-                type="button"
-                onClick={() => setAvatarModalOpen(true)}
-                title="Cambiar foto de perfil"
-                className="flex items-center gap-2 rounded-full border border-[#E2E8F0] dark:border-[#334155] bg-[#FFFFFF] dark:bg-[#1E293B] px-3 py-1 hover:border-[#0284C7] dark:hover:border-[#38BDF8] transition-colors cursor-pointer"
-              >
-                <UserAvatar
-                  src={user.avatar_url}
-                  nombre={user.nombre}
-                  apellido={user.apellido}
-                  size="sm"
-                />
-                <div className="text-left leading-tight pr-1">
-                  <p className="text-xs font-normal text-[#0F172A] dark:text-[#F1F5F9]">
-                    {user.nombre} {user.apellido}
-                  </p>
-                  <span className={`inline-block rounded-full border px-2 py-0.2 text-[9px] font-mono ${badgeColor}`}>
-                    {roleLabel}
-                  </span>
-                </div>
-              </button>
+              {/* Menú de Usuario */}
+              <div ref={userMenuRef} className="relative">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setUserMenuOpen((p) => !p);
+                    setNotifOpen(false);
+                  }}
+                  className="flex items-center gap-2.5 rounded-xl border border-[var(--mt-border)] bg-[var(--mt-surface)] px-2.5 py-1.5 hover:bg-[var(--mt-surface-alt)] transition-colors"
+                  aria-expanded={userMenuOpen}
+                >
+                  <UserAvatar
+                    src={user.avatar_url}
+                    nombre={user.nombre}
+                    apellido={user.apellido}
+                    size="sm"
+                  />
+                  <div className="text-left leading-tight">
+                    <p className="text-xs font-semibold text-[var(--mt-text)] max-w-[140px] truncate">
+                      {user.nombre} {user.apellido}
+                    </p>
+                    <p className="text-[10px] text-[var(--mt-text-muted)]">{roleLabel}</p>
+                  </div>
+                  <ChevronDown className="h-3.5 w-3.5 text-[var(--mt-text-muted)]" />
+                </button>
 
-              {/* Botón Salir Seguro */}
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="rounded-full border border-[#E2E8F0] dark:border-[#334155] p-2 text-[#475569] dark:text-[#94A3B8] hover:bg-[#FFFFFF] dark:hover:bg-[#1E293B] hover:text-[#0F172A] dark:hover:text-[#FFFFFF] transition-colors"
-                title="Cerrar sesión segura"
-                aria-label="Cerrar sesión"
-              >
-                <LogOut className="h-4 w-4" />
-              </button>
+                {userMenuOpen && (
+                  <div className="absolute right-0 mt-2 w-64 rounded-2xl border border-[var(--mt-border)] bg-[var(--mt-surface)] p-2 shadow-elevated z-50 animate-fade-in-up">
+                    <div className="px-3 py-2 border-b border-[var(--mt-border)] mb-1">
+                      <p className="text-xs font-semibold text-[var(--mt-text)] truncate">
+                        {user.nombre} {user.apellido}
+                      </p>
+                      <p className="text-[11px] text-[var(--mt-text-muted)] truncate">{user.correo}</p>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setUserMenuOpen(false);
+                        setAvatarModalOpen(true);
+                      }}
+                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-[var(--mt-text)] hover:bg-[var(--mt-surface-alt)] transition-colors"
+                    >
+                      <Camera className="h-4 w-4 text-[#1687A8]" />
+                      Cambiar foto de perfil
+                    </button>
+
+                    <div className="my-1.5 border-t border-[var(--mt-border)] pt-1.5">
+                      <p className="px-3 py-1 text-[10px] font-medium uppercase tracking-wider text-[var(--mt-text-muted)]">
+                        Cambiar perfil demo
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => handleDemoSelect('paciente')}
+                        className="flex w-full items-center gap-2 rounded-lg px-3 py-1.5 text-xs text-[var(--mt-text)] hover:bg-[var(--mt-surface-alt)]"
+                      >
+                        <User className="h-3.5 w-3.5 text-[#1687A8]" />
+                        Paciente
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDemoSelect('profesional')}
+                        className="flex w-full items-center gap-2 rounded-lg px-3 py-1.5 text-xs text-[var(--mt-text)] hover:bg-[var(--mt-surface-alt)]"
+                      >
+                        <Stethoscope className="h-3.5 w-3.5 text-[#1687A8]" />
+                        Profesional de salud
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDemoSelect('admin')}
+                        className="flex w-full items-center gap-2 rounded-lg px-3 py-1.5 text-xs text-[var(--mt-text)] hover:bg-[var(--mt-surface-alt)]"
+                      >
+                        <Shield className="h-3.5 w-3.5 text-[#1687A8]" />
+                        Administrador
+                      </button>
+                    </div>
+
+                    <div className="border-t border-[var(--mt-border)] pt-1">
+                      <button
+                        type="button"
+                        onClick={handleLogout}
+                        className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"
+                      >
+                        <LogOut className="h-4 w-4" />
+                        Cerrar sesión
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
             </>
           ) : (
-            <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1 text-xs font-mono text-[#475569] dark:text-[#94A3B8]">
-                <ShieldCheck className="h-3.5 w-3.5 text-[#0F172A] dark:text-[#38BDF8]" />
-                Acceso Restringido
-              </span>
-              <Link to="/login" className="btn-primary text-xs py-1.5 px-4">
-                Iniciar Sesión
-              </Link>
-            </div>
+            <Link to="/login" className="btn-primary text-xs px-4 py-2">
+              Iniciar sesión
+            </Link>
           )}
         </div>
 
-        {/* Botón menú móvil y toggle rápido */}
+        {/* Móvil: Tema + Menú */}
         <div className="flex items-center gap-2 md:hidden">
           <ThemeToggle />
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="rounded-full border border-[#E2E8F0] dark:border-[#334155] p-2 text-[#0F172A] dark:text-[#F1F5F9] hover:bg-[#FFFFFF] dark:hover:bg-[#1E293B]"
+            className="rounded-xl border border-[var(--mt-border)] p-2 text-[var(--mt-text)] hover:bg-[var(--mt-surface-alt)]"
             aria-label="Abrir menú"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -307,98 +336,79 @@ export function Navbar() {
 
       {/* Drawer móvil */}
       {mobileOpen && (
-        <div className="border-t border-[#E2E8F0] dark:border-[#334155] bg-[#F8FAFC] dark:bg-[#1E293B] px-4 py-4 md:hidden space-y-4">
+        <div className="border-t border-[var(--mt-border)] bg-[var(--mt-surface)] px-4 py-4 md:hidden space-y-4">
           {isAuthenticated ? (
             <div className="space-y-3">
-              <div className="flex items-center justify-between pb-2 border-b border-[#E2E8F0] dark:border-[#334155]">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileOpen(false);
-                    setAvatarModalOpen(true);
-                  }}
-                  className="flex items-center gap-2 text-left"
-                >
-                  <UserAvatar
-                    src={user.avatar_url}
-                    nombre={user.nombre}
-                    apellido={user.apellido}
-                    size="md"
-                  />
-                  <div>
-                    <p className="text-xs font-bold text-[#0F172A] dark:text-[#F1F5F9]">{user.nombre} {user.apellido}</p>
-                    <p className="text-[11px] text-[#475569] dark:text-[#38BDF8]">{roleLabel} · Editar foto</p>
-                  </div>
-                </button>
-                <ThemeToggle showLabel />
-              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileOpen(false);
+                  setAvatarModalOpen(true);
+                }}
+                className="flex w-full items-center gap-3 pb-3 border-b border-[var(--mt-border)] text-left"
+              >
+                <UserAvatar
+                  src={user.avatar_url}
+                  nombre={user.nombre}
+                  apellido={user.apellido}
+                  size="md"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold text-[var(--mt-text)] truncate">
+                    {user.nombre} {user.apellido}
+                  </p>
+                  <p className="text-xs text-[var(--mt-text-muted)]">
+                    {roleLabel} · Toca para cambiar foto
+                  </p>
+                </div>
+              </button>
 
-              <div className="space-y-1">
-                {userRol === 'paciente' && (
-                  <>
-                    <Link
-                      to="/paciente/citas"
+              <nav className="space-y-1">
+                {navLinks.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <NavLink
+                      key={item.to}
+                      to={item.to}
                       onClick={() => setMobileOpen(false)}
-                      className="block px-3 py-2 text-xs font-medium text-[#0F172A] dark:text-[#F1F5F9] hover:bg-[#FFFFFF] dark:hover:bg-[#1E293B] rounded-lg"
+                      className={({ isActive }) =>
+                        `flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium ${
+                          isActive
+                            ? 'bg-[#E8F3F5] text-[#123B50] dark:bg-[#163042] dark:text-[#7DD3E8]'
+                            : 'text-[var(--mt-text)] hover:bg-[var(--mt-surface-alt)]'
+                        }`
+                      }
                     >
-                      Mis Citas
-                    </Link>
-                    <Link
-                      to="/paciente/reservar"
-                      onClick={() => setMobileOpen(false)}
-                      className="block px-3 py-2 text-xs font-medium text-[#0F172A] dark:text-[#38BDF8] hover:bg-[#FFFFFF] dark:hover:bg-[#1E293B] rounded-lg"
-                    >
-                      Reservar Cita
-                    </Link>
-                  </>
-                )}
-                {(userRol === 'profesional' || userRol === 'medico') && (
-                  <Link
-                    to="/medico/agenda"
-                    onClick={() => setMobileOpen(false)}
-                    className="block px-3 py-2 text-xs font-medium text-[#0F172A] dark:text-[#38BDF8] hover:bg-[#FFFFFF] dark:hover:bg-[#1E293B] rounded-lg"
-                  >
-                    Mi Agenda Clínica
-                  </Link>
-                )}
-                {userRol === 'administrador' && (
-                  <Link
-                    to="/admin/dashboard"
-                    onClick={() => setMobileOpen(false)}
-                    className="block px-3 py-2 text-xs font-medium text-[#0F172A] dark:text-[#38BDF8] hover:bg-[#FFFFFF] dark:hover:bg-[#1E293B] rounded-lg"
-                  >
-                    Dashboard Admin
-                  </Link>
-                )}
-              </div>
+                      <Icon className="h-4 w-4" />
+                      {item.label}
+                    </NavLink>
+                  );
+                })}
+              </nav>
 
-              <div className="pt-2 border-t border-[#E2E8F0] dark:border-[#334155]">
+              <div className="pt-2 border-t border-[var(--mt-border)]">
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="w-full flex items-center justify-center gap-2 rounded-xl bg-red-500/10 dark:bg-red-950/40 py-2 text-xs font-bold text-red-600 dark:text-red-400"
+                  className="btn-danger w-full text-xs"
                 >
                   <LogOut className="h-4 w-4" />
-                  Cerrar Sesión
+                  Cerrar sesión
                 </button>
               </div>
             </div>
           ) : (
-            <div className="space-y-3 text-center">
-              <div className="flex justify-center pb-2">
-                <ThemeToggle showLabel />
-              </div>
-              <Link
-                to="/login"
-                onClick={() => setMobileOpen(false)}
-                className="btn-primary w-full py-2 text-xs"
-              >
-                Iniciar Sesión
-              </Link>
-            </div>
+            <Link
+              to="/login"
+              onClick={() => setMobileOpen(false)}
+              className="btn-primary w-full text-xs"
+            >
+              Iniciar sesión
+            </Link>
           )}
         </div>
       )}
+
       <ModalPerfilAvatar
         isOpen={avatarModalOpen}
         onClose={() => setAvatarModalOpen(false)}

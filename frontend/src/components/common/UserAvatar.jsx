@@ -42,7 +42,7 @@ export function UserAvatar({
   return (
     <div
       aria-label={`Avatar con iniciales ${computedInitials}`}
-      className={`${sizeClass} flex items-center justify-center rounded-full bg-[#0284C7] dark:bg-[#38BDF8] font-semibold text-[#FFFFFF] dark:text-[#0B1120] shrink-0 select-none ${className}`}
+      className={`${sizeClass} flex items-center justify-center rounded-full bg-[#123B50] dark:bg-[#2296B8] font-semibold text-white dark:text-[#0B1620] shrink-0 select-none ${className}`}
     >
       {computedInitials}
     </div>

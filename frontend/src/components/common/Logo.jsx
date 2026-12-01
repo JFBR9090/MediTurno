@@ -22,10 +22,10 @@ export function Logo({
   // Lime Pulse: #38BDF8
   // Snow White: #F8FAFC
   // Sage Moss: #475569
-  const strokeColor = isDark ? '#F8FAFC' : '#0284C7';
-  const accentStroke = isDark ? '#38BDF8' : '#0284C7';
-  const focalCircleFill = isDark ? '#38BDF8' : '#38BDF8';
-  const focalCircleStroke = isDark ? '#0284C7' : '#0284C7';
+  const strokeColor = isDark ? '#F1F5F8' : '#123B50';
+  const accentStroke = isDark ? '#2296B8' : '#1687A8';
+  const focalCircleFill = isDark ? '#2296B8' : '#1687A8';
+  const focalCircleStroke = isDark ? '#123B50' : '#E8F3F5';
 
   return (
     <div
@@ -100,14 +100,14 @@ export function Logo({
           <div className="flex items-baseline tracking-[-0.48px] leading-none">
             <span
               className={`font-semibold ${current.text} ${
-                isDark ? 'text-[#FFFFFF]' : 'text-[#0F172A]'
+                isDark ? 'text-[#F1F5F8]' : 'text-[#123B50]'
               }`}
             >
               Medi
             </span>
             <span
               className={`font-normal ${current.text} ${
-                isDark ? 'text-[#FFFFFF]' : 'text-[#0F172A]'
+                isDark ? 'text-[#F1F5F8]' : 'text-[#243746]'
               }`}
             >
               Turno
@@ -115,9 +115,7 @@ export function Logo({
             {/* Indicador de pulso clínico */}
             {!stacked && (
               <span
-                className={`inline-block ${current.dot} rounded-full bg-[#38BDF8] ml-1.5 ring-1 ${
-                  isDark ? 'ring-[#0284C7]' : 'ring-[#0284C7]/20'
-                }`}
+                className={`inline-block ${current.dot} rounded-full bg-[#1687A8] dark:bg-[#2296B8] ml-1.5`}
                 title="MediTurno"
               />
             )}
@@ -125,8 +123,8 @@ export function Logo({
 
           {showSlogan && (
             <p
-              className={`${stacked ? 'mt-3' : 'mt-1'} ${current.slogan} font-normal tracking-normal leading-tight ${
-                isDark ? 'text-[#F1F5F9]/85' : 'text-[#475569]'
+              className={`${stacked ? 'mt-3' : 'mt-0.5'} ${current.slogan} font-normal tracking-normal leading-tight ${
+                isDark ? 'text-[#94A8B8]' : 'text-[#5B6E7D]'
               }`}
             >
               Tu salud no espera. Tu cita tampoco.

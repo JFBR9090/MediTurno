@@ -3,6 +3,8 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   AlertTriangle,
   ChevronDown,
+  Eye,
+  EyeOff,
   KeyRound,
   Loader2,
   Lock,
@@ -86,6 +88,7 @@ export function LoginPage() {
   });
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [lockoutSeconds, setLockoutSeconds] = useState(0);
   const [showDemoEnv, setShowDemoEnv] = useState(false);
 
@@ -253,18 +256,18 @@ export function LoginPage() {
             {/* Columna Derecha: Tarjeta de Inicio de Sesión */}
             <div className="lg:col-span-7 w-full max-w-xl mx-auto lg:mx-0 lg:ml-auto bg-[#FFFFFF] dark:bg-[#131E2E] rounded-2xl border border-[#E2E8F0] dark:border-white/10 overflow-hidden transition-colors shadow-sm dark:shadow-none">
               {/* Encabezado del Formulario */}
-              <div className="bg-[#0284C7] dark:bg-[#1B293B] px-6 sm:px-8 py-7 text-[#FFFFFF] transition-colors border-b border-transparent dark:border-white/10">
+              <div className="bg-[#123B50] dark:bg-[#172C3E] px-6 sm:px-8 py-6 text-white transition-colors border-b border-transparent dark:border-[var(--mt-border)]">
                 <div className="flex items-start justify-between gap-4">
                   <div>
-                    <h1 className="text-2xl sm:text-3xl font-heading font-bold tracking-[-0.025em] text-[#FFFFFF]">
+                    <h1 className="text-2xl sm:text-3xl font-heading font-bold tracking-[-0.025em] text-white">
                       Bienvenido a MediTurno
                     </h1>
-                    <p className="mt-1.5 text-xs sm:text-sm text-[#FFFFFF]/85 font-normal">
+                    <p className="mt-1 text-xs sm:text-sm text-white/80 font-normal">
                       Ingresa tus credenciales para acceder a tu panel de atención.
                     </p>
                   </div>
-                  <div className="hidden sm:flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/20 bg-white/10">
-                    <Shield className="h-5 w-5 text-[#38BDF8]" />
+                  <div className="hidden sm:flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10">
+                    <Shield className="h-5 w-5 text-[#7DD3E8]" />
                   </div>
                 </div>
               </div>
@@ -272,10 +275,10 @@ export function LoginPage() {
               <div className="p-6 sm:p-8 space-y-6">
                 {/* Selector de perfil */}
                 <div>
-                  <label className="block text-xs font-medium text-[#475569] dark:text-[#94A3B8] mb-3">
+                  <label className="block text-xs font-medium text-[var(--mt-text-muted)] mb-2.5">
                     Selecciona cómo deseas ingresar
                   </label>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                     {PROFILES.map((p) => {
                       const Icon = p.icon;
                       const isSelected = selectedProfile === p.id;
@@ -285,27 +288,27 @@ export function LoginPage() {
                           key={p.id}
                           type="button"
                           onClick={() => handleProfileChange(p.id)}
-                          className={`relative flex flex-col items-center justify-center p-4 rounded-xl border transition-all duration-150 text-center focus:outline-none focus:ring-2 focus:ring-[#38BDF8] ${
+                          className={`relative flex flex-col items-center justify-center p-3.5 rounded-xl border transition-all duration-150 text-center focus:outline-none focus:ring-2 focus:ring-[#1687A8] ${
                             isSelected
-                              ? 'border-[#0284C7] bg-[#0284C7] text-[#FFFFFF] dark:border-[#38BDF8] dark:bg-[#38BDF8] dark:text-[#0B1220]'
-                              : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] hover:border-[#0284C7]/40 dark:border-white/10 dark:bg-[#1B293B] dark:text-[#F8FAFC] dark:hover:border-white/25'
+                              ? 'border-[#1687A8] bg-[#1687A8] text-white dark:border-[#2296B8] dark:bg-[#2296B8] dark:text-[#0B1620]'
+                              : 'border-[var(--mt-border)] bg-[var(--mt-surface-alt)] text-[var(--mt-text)] hover:border-[#1687A8]/50'
                           }`}
                         >
                           <div
-                            className={`flex h-9 w-9 items-center justify-center rounded-lg mb-2 transition-colors ${
+                            className={`flex h-8 w-8 items-center justify-center rounded-lg mb-2 transition-colors ${
                               isSelected
-                                ? 'bg-white/20 text-[#FFFFFF] dark:bg-[#0B1220] dark:text-[#38BDF8]'
-                                : 'bg-[#FFFFFF] dark:bg-[#0B1220] text-[#0284C7] dark:text-[#38BDF8]'
+                                ? 'bg-white/20 text-white dark:bg-[#0B1620]/15 dark:text-[#0B1620]'
+                                : 'bg-[var(--mt-surface)] text-[#1687A8] dark:text-[#2296B8]'
                             }`}
                           >
                             <Icon className="h-4 w-4" />
                           </div>
-                          <span className="text-sm font-medium leading-tight">{p.name}</span>
+                          <span className="text-xs font-semibold leading-tight">{p.name}</span>
                           <span
-                            className={`text-[11px] mt-1 leading-tight ${
+                            className={`text-[11px] mt-0.5 leading-tight ${
                               isSelected
-                                ? 'text-[#FFFFFF]/90 dark:text-[#0B1220]/80'
-                                : 'text-[#475569] dark:text-[#94A3B8]'
+                                ? 'text-white/90 dark:text-[#0B1620]/80'
+                                : 'text-[var(--mt-text-muted)]'
                             }`}
                           >
                             {p.badge}
@@ -394,11 +397,11 @@ export function LoginPage() {
                       </Link>
                     </div>
                     <div className="relative">
-                      <Lock className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-[#475569] dark:text-[#94A3B8]" />
+                      <Lock className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-[var(--mt-text-muted)]" />
                       <input
                         id="password"
                         name="password"
-                        type="password"
+                        type={showPassword ? 'text' : 'password'}
                         autoComplete="current-password"
                         disabled={lockoutSeconds > 0}
                         value={form.password}
@@ -406,8 +409,21 @@ export function LoginPage() {
                         placeholder="Ingresa tu contraseña"
                         className={`${
                           errors.password ? 'input-field-error' : 'input-field'
-                        } pl-10 text-sm`}
+                        } pl-10 pr-10 text-sm`}
                       />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword((prev) => !prev)}
+                        className="absolute right-2.5 top-2 rounded-lg p-1 text-[var(--mt-text-muted)] hover:text-[var(--mt-text)] hover:bg-[var(--mt-surface-alt)] transition-colors"
+                        aria-label={showPassword ? 'Ocultar contraseña' : 'Ver contraseña'}
+                        title={showPassword ? 'Ocultar contraseña' : 'Ver contraseña'}
+                      >
+                        {showPassword ? (
+                          <EyeOff className="h-4 w-4" />
+                        ) : (
+                          <Eye className="h-4 w-4" />
+                        )}
+                      </button>
                     </div>
                     {errors.password && (
                       <p className="mt-1 text-xs text-red-600 dark:text-red-400 animate-fade-in-up">

@@ -4,67 +4,62 @@
 
 @layer base {
   :root {
-    --font-heading: 'Plus Jakarta Sans', sans-serif;
-    --font-body: 'Inter', sans-serif;
-    --color-bg-main: #F8FAFC;
-    --color-surface: #FFFFFF;
-    --color-text-main: #0F172A;
-    --color-text-secondary: #475569;
-    --color-primary: #0284C7;
-    --color-accent: #0D9488;
+    --font-heading: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+    --font-body: 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+    /* MediTurno 2.0 Design Tokens — Light Mode */
+    --mt-navy: #123B50;
+    --mt-teal: #1687A8;
+    --mt-teal-hover: #126E8A;
+    --mt-mist: #E8F3F5;
+    --mt-bg: #F7F9FA;
+    --mt-surface: #FFFFFF;
+    --mt-surface-alt: #F1F5F7;
+    --mt-text: #243746;
+    --mt-text-muted: #5B6E7D;
+    --mt-border: #DCE5EA;
+    --mt-border-strong: #C3D2DA;
+  }
+
+  html.dark {
+    /* MediTurno 2.0 Design Tokens — Dark Mode */
+    --mt-navy: #1A506B;
+    --mt-teal: #2296B8;
+    --mt-teal-hover: #2CA9CD;
+    --mt-mist: #163042;
+    --mt-bg: #0B1620;
+    --mt-surface: #112231;
+    --mt-surface-alt: #172C3E;
+    --mt-text: #F1F5F8;
+    --mt-text-muted: #94A8B8;
+    --mt-border: #21394D;
+    --mt-border-strong: #2E4D66;
   }
 
   html {
     font-family: var(--font-body);
     scroll-behavior: smooth;
-    background-color: #F8FAFC;
-    color: #0F172A;
+    background-color: var(--mt-bg);
+    color: var(--mt-text);
     transition: background-color 0.2s ease, color 0.2s ease;
-  }
-
-  html.dark {
-    --color-bg-main: #0B1120;
-    --color-surface: #1E293B;
-    --color-text-main: #F1F5F9;
-    --color-text-secondary: #94A3B8;
-    --color-primary: #38BDF8;
-    --color-accent: #2DD4BF;
-    background-color: #0B1120;
-    color: #F1F5F9;
   }
 
   body {
     font-family: var(--font-body);
     font-weight: 400;
-    line-height: 1.6;
-    background-color: #F8FAFC;
-    color: #0F172A;
+    line-height: 1.55;
+    background-color: var(--mt-bg);
+    color: var(--mt-text);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     min-height: 100vh;
   }
 
-  html.dark body {
-    background-color: #0B1120;
-    color: #F1F5F9;
-  }
-
-  /* Jerarquía tipográfica: Plus Jakarta Sans para títulos */
   h1, h2, h3, h4 {
     font-family: var(--font-heading);
     font-weight: 700;
-    letter-spacing: -0.025em;
-    line-height: 1.2;
-  }
-
-  h1 {
-    font-weight: 800;
-  }
-
-  /* Cuerpo, párrafos, inputs y tablas con Inter */
-  p, span, li, input, td {
-    font-family: var(--font-body);
-    line-height: 1.6;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
   }
 
   label {
@@ -72,11 +67,9 @@
     font-weight: 500;
   }
 
-  /* Botones y enlaces de navegación con Plus Jakarta Sans */
   button, .btn, nav a {
-    font-family: var(--font-heading);
-    font-weight: 600;
-    letter-spacing: 0.01em;
+    font-family: var(--font-body);
+    font-weight: 500;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -90,63 +83,47 @@
 }
 
 @layer components {
-  /* Contenedores y Tarjetas Seed: radio 16px, sin sombras (Shadowless) */
+  /* Superficies y Tarjetas (radios 12-16px, borde discreto 1px) */
   .card-surface {
-    @apply bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl text-[#0F172A] dark:bg-[#1E293B] dark:border-[#334155] dark:text-[#F1F5F9];
+    @apply bg-[var(--mt-surface)] border border-[var(--mt-border)] rounded-2xl text-[var(--mt-text)] shadow-subtle;
   }
 
-  .card-surface-white {
-    @apply bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl text-[#0F172A] dark:bg-[#1E293B] dark:border-[#334155] dark:text-[#F1F5F9];
+  .card-surface-muted {
+    @apply bg-[var(--mt-surface-alt)] border border-[var(--mt-border)] rounded-xl text-[var(--mt-text)];
   }
 
-  .card-surface-dark {
-    @apply bg-[#0F172A] text-[#F1F5F9] rounded-2xl dark:bg-[#1E293B] dark:border dark:border-[#334155];
-  }
-
-  /* Botones en forma de píldora (1000px radius), completamente planos */
+  /* Botones consistentes (altura 40px estándar, transición 150-200ms) */
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-[#0284C7] px-6 py-2.5 text-sm font-heading font-semibold tracking-[0.01em] text-[#FFFFFF] transition-all hover:bg-[#0369A1] active:bg-[#075985] focus:outline-none focus:ring-2 focus:ring-[#0284C7] focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-none border-0 dark:bg-[#38BDF8] dark:text-[#0B1120] dark:hover:bg-[#0EA5E9] dark:focus:ring-[#38BDF8] dark:focus:ring-offset-[#0B1120];
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-[#1687A8] px-4 py-2.5 text-sm font-medium text-white shadow-subtle transition-all duration-150 hover:bg-[#126E8A] active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-[#1687A8] focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed dark:bg-[#2296B8] dark:text-white dark:hover:bg-[#2CA9CD] dark:focus:ring-offset-[#0B1620];
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full border border-[#0284C7] bg-[#FFFFFF] px-6 py-2.5 text-sm font-heading font-semibold tracking-[0.01em] text-[#0284C7] transition-all hover:bg-[#F8FAFC] focus:outline-none focus:ring-2 focus:ring-[#0284C7] focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-none dark:border-[#334155] dark:bg-[#1E293B] dark:text-[#F1F5F9] dark:hover:bg-[#334155] dark:focus:ring-[#38BDF8] dark:focus:ring-offset-[#0B1120];
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-[var(--mt-border-strong)] bg-[var(--mt-surface)] px-4 py-2.5 text-sm font-medium text-[var(--mt-text)] shadow-subtle transition-all duration-150 hover:bg-[var(--mt-mist)] hover:border-[#1687A8]/40 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-[#1687A8] focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed dark:hover:bg-[var(--mt-surface-alt)] dark:focus:ring-offset-[#0B1620];
   }
 
-  .btn-ghost-dark {
-    @apply inline-flex items-center justify-center gap-2 rounded-full border border-[#F1F5F9] bg-transparent px-6 py-2.5 text-sm font-heading font-semibold tracking-[0.01em] text-[#F1F5F9] transition-all hover:bg-[#F1F5F9]/10 focus:outline-none focus:ring-2 focus:ring-[#F1F5F9] focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-none dark:border-[#38BDF8]/60 dark:text-[#38BDF8] dark:hover:bg-[#38BDF8]/10;
-  }
-
-  .btn-lime {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-[#0D9488] px-6 py-2.5 text-sm font-heading font-semibold tracking-[0.01em] text-[#FFFFFF] transition-all hover:bg-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0D9488] focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed shadow-none border-0 dark:bg-[#2DD4BF] dark:text-[#0B1120] dark:hover:bg-[#14B8A6];
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-red-300 bg-red-50 px-4 py-2.5 text-sm font-medium text-red-700 transition-all duration-150 hover:bg-red-100 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed dark:border-red-800/70 dark:bg-red-950/40 dark:text-red-300 dark:hover:bg-red-900/40;
   }
 
   .btn-whatsapp {
-    @apply inline-flex items-center justify-center gap-2 rounded-full bg-[#0D9488] border border-[#2DD4BF] px-6 py-2.5 text-sm font-heading font-semibold tracking-[0.01em] text-[#FFFFFF] transition-all hover:bg-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#2DD4BF] focus:ring-offset-2 shadow-none dark:bg-[#1E293B] dark:border-[#2DD4BF] dark:text-[#2DD4BF] dark:hover:bg-[#334155];
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-600/30 bg-emerald-50 px-4 py-2 text-sm font-medium text-emerald-800 transition-all duration-150 hover:bg-emerald-100 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 dark:border-emerald-700/50 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-900/40;
   }
 
-  /* Badges y Pastillas (Pills 1000px) */
+  /* Badges */
   .badge-lime {
-    @apply inline-flex items-center gap-1.5 rounded-full bg-[#0D9488]/15 px-3 py-0.5 text-xs font-mono font-medium text-[#0D9488] dark:bg-[#2DD4BF]/15 dark:text-[#2DD4BF];
-  }
-
-  .badge-dark {
-    @apply inline-flex items-center gap-1.5 rounded-full bg-[#0284C7] px-3 py-0.5 text-xs font-mono font-medium text-[#FFFFFF] dark:bg-[#38BDF8] dark:text-[#0B1120];
+    @apply inline-flex items-center gap-1.5 rounded-full bg-[#E8F3F5] px-2.5 py-0.5 text-xs font-medium text-[#123B50] dark:bg-[#163042] dark:text-[#7DD3E8];
   }
 
   .badge-stone {
-    @apply inline-flex items-center gap-1.5 rounded-full bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-0.5 text-xs font-mono text-[#475569] dark:bg-[#1E293B] dark:border-[#334155] dark:text-[#94A3B8];
+    @apply inline-flex items-center gap-1.5 rounded-full bg-[var(--mt-surface-alt)] border border-[var(--mt-border)] px-2.5 py-0.5 text-xs font-medium text-[var(--mt-text-muted)];
   }
 
-  /* Campos de entrada con radio de 8px */
+  /* Inputs y Selectores */
   .input-field {
-    @apply w-full rounded-lg border border-[#E2E8F0] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-[#475569] transition-colors focus:border-[#0284C7] focus:outline-none focus:ring-1 focus:ring-[#0284C7] dark:border-[#334155] dark:bg-[#0B1120] dark:text-[#F1F5F9] dark:placeholder-[#94A3B8] dark:focus:border-[#38BDF8] dark:focus:ring-[#38BDF8];
-  }
-
-  .input-field-dark {
-    @apply w-full rounded-lg border border-[#F1F5F9]/30 bg-transparent px-3.5 py-2.5 text-sm text-[#F1F5F9] placeholder:text-[#F1F5F9]/50 transition-colors focus:border-[#38BDF8] focus:outline-none focus:ring-1 focus:ring-[#38BDF8] dark:border-[#334155] dark:bg-[#0B1120];
+    @apply w-full rounded-[10px] border border-[var(--mt-border-strong)] bg-[var(--mt-surface)] px-3.5 py-2.5 text-sm text-[var(--mt-text)] placeholder:text-[var(--mt-text-muted)] transition-colors duration-150 focus:border-[#1687A8] focus:outline-none focus:ring-2 focus:ring-[#1687A8]/20 dark:focus:border-[#2296B8] dark:focus:ring-[#2296B8]/25;
   }
 
   .input-field-error {
-    @apply w-full rounded-lg border border-red-500 bg-red-50/20 px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-red-400 transition-colors focus:border-red-600 focus:outline-none focus:ring-1 focus:ring-red-600 dark:bg-red-950/20 dark:border-red-700 dark:text-red-200;
+    @apply w-full rounded-[10px] border border-red-500 bg-red-50/40 px-3.5 py-2.5 text-sm text-[var(--mt-text)] placeholder:text-red-400 transition-colors duration-150 focus:border-red-600 focus:outline-none focus:ring-2 focus:ring-red-500/20 dark:bg-red-950/25 dark:border-red-700 dark:text-red-200;
   }
 }

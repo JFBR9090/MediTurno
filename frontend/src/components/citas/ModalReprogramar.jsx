@@ -1,129 +1,105 @@
-import { useMemo, useState } from 'react';
-import { CalendarClock, Loader2, X } from 'lucide-react';
-import { SelectorSlots } from './SelectorSlots';
-import { useMediTurno } from '../../context/MediTurnoContext';
+import { useEffect, useState } from 'react';
+import { CalendarClock, Loader2 } from 'lucide-react';
+import { Modal } from '../ui/Modal';
+import MiniCalendarioDesplegable from './MiniCalendarioDesplegable';
+import SelectorSlots from './SelectorSlots';
+import { getNextBusinessDateISO } from '../../utils/dateUtils';
 
 export function ModalReprogramar({ cita, isOpen, onClose, onConfirm }) {
-  const { medicos } = useMediTurno();
-  const [selectedDate, setSelectedDate] = useState('');
-  const [selectedSlot, setSelectedSlot] = useState(null);
+  const [fecha, setFecha] = useState(() => getNextBusinessDateISO(1));
+  const [slot, setSlot] = useState(null);
   const [submitting, setSubmitting] = useState(false);
-  const [errorMsg, setErrorMsg] = useState('');
+  const [error, setError] = useState('');
 
-  const medico = useMemo(
-    () => medicos.find((m) => m.id === cita?.medico_id) || null,
-    [medicos, cita?.medico_id]
-  );
+  useEffect(() => {
+    if (isOpen && cita) {
+      setFecha(cita.fecha || getNextBusinessDateISO(1));
+      setSlot(null);
+      setError('');
+    }
+  }, [isOpen, cita]);
 
-  if (!isOpen || !cita) return null;
+  if (!cita) return null;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!selectedDate || !selectedSlot) {
-      setErrorMsg('Selecciona una nueva fecha y franja horaria disponible.');
+    if (!slot) {
+      setError('Selecciona un nuevo horario disponible.');
       return;
     }
-
-    setErrorMsg('');
     setSubmitting(true);
+    setError('');
     try {
-      await onConfirm(cita.id, { fechaISO: selectedDate, slot: selectedSlot });
-      setSelectedSlot(null);
+      await onConfirm(cita.id, {
+        fecha,
+        hora_inicio: slot.hora_inicio,
+        hora_fin: slot.hora_fin,
+      });
       onClose();
     } catch (err) {
-      setErrorMsg(err.message || 'No fue posible reprogramar la cita.');
+      setError(err.message || 'No fue posible reprogramar la cita.');
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm overflow-y-auto"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="modal-reprogramar-titulo"
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Reprogramar Cita Médica"
+      subtitle={`${cita.medico_nombre || 'Profesional'} · ${cita.codigo_cita || `#${cita.id}`}`}
+      maxWidth="max-w-2xl"
     >
-      <div className="my-8 w-full max-w-2xl rounded-2xl border border-[#E2E8F0] dark:border-[#334155] bg-[#F8FAFC] dark:bg-[#1E293B] text-[#0F172A] dark:text-[#F1F5F9] p-6 shadow-2xl animate-fade-in-up">
-        <div className="flex items-start justify-between gap-3 border-b border-[#E2E8F0] dark:border-[#334155] pb-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFFFFF] dark:bg-[#1E293B] text-[#0F172A] dark:text-[#38BDF8] shrink-0">
-              <CalendarClock className="h-5 w-5" />
-            </div>
-            <div>
-              <h3
-                id="modal-reprogramar-titulo"
-                className="text-base font-medium text-[#0F172A] dark:text-[#F1F5F9]"
-              >
-                Reprogramar Cita Médica
-              </h3>
-              <p className="text-xs font-mono text-[#475569] dark:text-[#94A3B8]">
-                {cita.codigo_reserva} · {cita.medico_nombre} ({cita.especialidad})
-              </p>
-            </div>
+      <form onSubmit={handleSubmit} className="space-y-4">
+        {error && (
+          <div className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300">
+            {error}
           </div>
+        )}
 
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={submitting}
-            className="rounded-full p-1 text-[#475569] dark:text-[#94A3B8] hover:bg-[#FFFFFF] dark:hover:bg-[#1E293B]"
-            aria-label="Cerrar modal"
-          >
-            <X className="h-5 w-5" />
-          </button>
+        <div>
+          <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[var(--mt-text-muted)]">
+            Nueva fecha
+          </label>
+          <MiniCalendarioDesplegable
+            medicoId={cita.medico_id}
+            selectedDate={fecha}
+            onSelectDate={(newDate) => {
+              setFecha(newDate);
+              setSlot(null);
+            }}
+          />
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-5 space-y-5">
-          {medico && (
-            <SelectorSlots
-              medico={medico}
-              selectedDate={selectedDate}
-              onSelectDate={(d) => {
-                setSelectedDate(d);
-                if (errorMsg) setErrorMsg('');
-              }}
-              selectedSlot={selectedSlot}
-              onSelectSlot={(s) => {
-                setSelectedSlot(s);
-                if (errorMsg) setErrorMsg('');
-              }}
-            />
-          )}
+        <div>
+          <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[var(--mt-text-muted)]">
+            Nuevo horario disponible
+          </label>
+          <SelectorSlots
+            medicoId={cita.medico_id}
+            fecha={fecha}
+            selectedSlot={slot}
+            onSelectSlot={setSlot}
+          />
+        </div>
 
-          {errorMsg && (
-            <p className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700">
-              {errorMsg}
-            </p>
-          )}
-
-          <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 pt-4">
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={submitting}
-              className="btn-secondary"
-            >
-              Cancelar
-            </button>
-            <button
-              type="submit"
-              disabled={submitting || !selectedSlot}
-              className="btn-primary"
-            >
-              {submitting ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Reprogramando...
-                </>
-              ) : (
-                'Confirmar Nuevo Horario'
-              )}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <div className="flex justify-end gap-2 border-t border-[var(--mt-border)] pt-4">
+          <button type="button" onClick={onClose} className="btn-secondary">
+            Cancelar
+          </button>
+          <button type="submit" disabled={submitting || !slot} className="btn-primary">
+            {submitting ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <CalendarClock className="h-4 w-4" />
+            )}
+            Confirmar cambio
+          </button>
+        </div>
+      </form>
+    </Modal>
   );
 }
 
+export default ModalReprogramar;

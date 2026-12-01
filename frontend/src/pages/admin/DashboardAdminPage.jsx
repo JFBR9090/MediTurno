@@ -1,40 +1,44 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  Activity,
+  ArrowUpDown,
   BarChart3,
-  CalendarCheck,
+  CalendarDays,
   CheckCircle2,
   Clock,
   Download,
-  Edit3,
+  FileSpreadsheet,
+  Filter,
   Loader2,
   Plus,
+  Power,
+  Search,
   Stethoscope,
+  UserPlus,
   Users,
-  X,
   XCircle,
 } from 'lucide-react';
-import { DashboardLayout } from '../../components/layout/DashboardLayout';
-import { SkeletonLoader } from '../../components/common/SkeletonLoader';
-import { ModalHorariosMedico } from '../../components/admin/ModalHorariosMedico';
-import { ModalEspecialidadAdmin } from '../../components/admin/ModalEspecialidadAdmin';
-import { ModalPacienteAdmin } from '../../components/admin/ModalPacienteAdmin';
 import { useMediTurno } from '../../context/MediTurnoContext';
 import { apiRequest } from '../../services/api';
+import { formatDateLocalISO } from '../../utils/dateUtils';
+import { DashboardLayout } from '../../components/layout/DashboardLayout';
+import { StatusBadge } from '../../components/ui/StatusBadge';
+import { Modal } from '../../components/ui/Modal';
+import { Pagination } from '../../components/ui/Pagination';
+import { UserAvatar } from '../../components/common/UserAvatar';
+import { EmptyState } from '../../components/common/EmptyState';
+import { ModalHorariosMedico } from '../../components/admin/ModalHorariosMedico';
+import ModalEspecialidadAdmin from '../../components/admin/ModalEspecialidadAdmin';
+import ModalPacienteAdmin from '../../components/admin/ModalPacienteAdmin';
 
-const ESTADO_LABELS = {
-  programada: 'Programada',
-  confirmada: 'Confirmada',
-  completada: 'Completada',
-  cancelada: 'Cancelada',
-  no_asistio: 'No Asistió',
-};
+const PAGE_SIZE = 8;
 
 export function DashboardAdminPage() {
   const {
-    medicos,
-    pacientes,
     especialidades,
     especialidadesAdmin,
+    medicos,
+    pacientes,
     citas,
     metricasAdmin,
     agregarMedico,
@@ -46,205 +50,304 @@ export function DashboardAdminPage() {
     showToast,
   } = useMediTurno();
 
-  const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState('medicos'); // medicos | especialidades | pacientes | reportes
+  const [activeTab, setActiveTab] = useState('profesionales');
+  const [busqueda, setBusqueda] = useState('');
+  const [sortAsc, setSortAsc] = useState(true);
+  const [page, setPage] = useState(1);
 
   // Modales
   const [modalMedicoOpen, setModalMedicoOpen] = useState(false);
-  const [medicoHorarios, setMedicoHorarios] = useState(null);
-  const [modalPacienteOpen, setModalPacienteOpen] = useState(false);
-  const [modalEspState, setModalEspState] = useState({ open: false, item: null });
-
-  const [submitting, setSubmitting] = useState(false);
+  const [savingMedico, setSavingMedico] = useState(false);
   const [nuevoMedico, setNuevoMedico] = useState({
     nombre: '',
     correo: '',
     tarjeta_profesional: '',
-    especialidad_id: String(especialidades[0]?.id || 1),
+    especialidad_id: '',
     consultorio: '',
-    duracion_cita_defecto_min: '30',
-  });
-  const [errors, setErrors] = useState({});
-
-  // Reportes filtrados
-  const [filtrosReporte, setFiltrosReporte] = useState({
-    fecha_desde: '',
-    fecha_hasta: '',
-    medico_id: 'all',
-    estado: 'all',
-  });
-  const [reporteData, setReporteData] = useState({
-    loading: false,
-    resumen: null,
-    citas: [],
+    duracion_cita_defecto_min: 30,
   });
 
-  useEffect(() => {
-    const t = setTimeout(() => setLoading(false), 240);
-    return () => clearTimeout(t);
-  }, []);
+  const [medicoHorarios, setMedicoHorarios] = useState(null);
+  const [modalEspOpen, setModalEspOpen] = useState(false);
+  const [espEditando, setEspEditando] = useState(null);
+  const [modalPacienteOpen, setModalPacienteOpen] = useState(false);
+
+  // Reportes
+  const [filtroReporte, setFiltroReporte] = useState({
+    fecha_inicio: '',
+    fecha_fin: '',
+    medico_id: '',
+    estado: '',
+  });
+  const [reporteData, setReporteData] = useState(null);
+  const [loadingReporte, setLoadingReporte] = useState(false);
 
   useEffect(() => {
-    if (especialidades.length > 0 && !nuevoMedico.especialidad_id) {
-      setNuevoMedico((prev) => ({
-        ...prev,
-        especialidad_id: String(especialidades[0].id),
-      }));
-    }
-  }, [especialidades]);
-
-  const cargarReportes = async (filtros = filtrosReporte) => {
-    setReporteData((p) => ({ ...p, loading: true }));
-    try {
-      const params = new URLSearchParams();
-      if (filtros.fecha_desde) params.set('fecha_desde', filtros.fecha_desde);
-      if (filtros.fecha_hasta) params.set('fecha_hasta', filtros.fecha_hasta);
-      if (filtros.medico_id !== 'all') params.set('medico_id', filtros.medico_id);
-      if (filtros.estado !== 'all') params.set('estado', filtros.estado);
-
-      const res = await apiRequest(`/reportes/citas?${params.toString()}`);
-      setReporteData({
-        loading: false,
-        resumen: res?.resumen || null,
-        citas: res?.data || [],
-      });
-    } catch {
-      setReporteData((p) => ({ ...p, loading: false }));
-    }
-  };
-
-  useEffect(() => {
-    if (activeTab === 'reportes') {
-      cargarReportes();
-    }
+    setPage(1);
+    setBusqueda('');
   }, [activeTab]);
 
-  const metricas = useMemo(() => {
-    const totalPacientes = metricasAdmin?.total_pacientes ?? pacientes.length;
-    const medicosActivos =
-      metricasAdmin?.medicos_activos ?? medicos.filter((m) => m.activo).length;
-    const citasAgendadas =
-      metricasAdmin?.citas_agendadas ??
-      citas.filter((c) => ['programada', 'confirmada'].includes(c.estado)).length;
-    const citasAtendidas =
-      metricasAdmin?.citas_atendidas ??
-      citas.filter((c) => c.estado === 'completada').length;
-    const citasCanceladas =
-      metricasAdmin?.citas_canceladas ??
-      citas.filter((c) => c.estado === 'cancelada').length;
-
-    return [
-      { label: 'Total Pacientes', value: totalPacientes, icon: Users, accent: 'bg-sky-50 text-sky-600' },
-      { label: 'Médicos Activos', value: medicosActivos, icon: Stethoscope, accent: 'bg-sky-50 text-sky-600' },
-      { label: 'Citas Agendadas', value: citasAgendadas, icon: CalendarCheck, accent: 'bg-sky-50 text-sky-600' },
-      { label: 'Citas Atendidas', value: citasAtendidas, icon: CheckCircle2, accent: 'bg-emerald-50 text-emerald-600' },
-      { label: 'Citas Canceladas', value: citasCanceladas, icon: XCircle, accent: 'bg-red-50 text-red-600' },
-    ];
-  }, [metricasAdmin, pacientes, citas, medicos]);
-
-  const handleFieldChange = (e) => {
-    const { name, value } = e.target;
-    setNuevoMedico((prev) => ({ ...prev, [name]: value }));
-    if (errors[name]) {
-      setErrors((prev) => ({ ...prev, [name]: '' }));
-    }
-  };
-
-  const handleAgregarSubmit = async (e) => {
-    e.preventDefault();
-    const nextErrors = {};
-    if (nuevoMedico.nombre.trim().length < 4) {
-      nextErrors.nombre = 'Ingresa el nombre completo del profesional.';
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nuevoMedico.correo.trim())) {
-      nextErrors.correo = 'Ingresa un correo institucional válido.';
-    }
-    if (nuevoMedico.tarjeta_profesional.trim().length < 4) {
-      nextErrors.tarjeta_profesional = 'Ingresa el número de tarjeta profesional.';
-    }
-    if (nuevoMedico.consultorio.trim().length < 3) {
-      nextErrors.consultorio = 'Especifica la sede o consultorio.';
-    }
-
-    if (Object.keys(nextErrors).length > 0) {
-      setErrors(nextErrors);
-      return;
-    }
-
-    setSubmitting(true);
+  const cargarReportes = useCallback(async () => {
+    setLoadingReporte(true);
     try {
-      const creado = await agregarMedico(nuevoMedico);
+      const params = new URLSearchParams();
+      if (filtroReporte.fecha_inicio) params.set('fecha_inicio', filtroReporte.fecha_inicio);
+      if (filtroReporte.fecha_fin) params.set('fecha_fin', filtroReporte.fecha_fin);
+      if (filtroReporte.medico_id) params.set('medico_id', filtroReporte.medico_id);
+      if (filtroReporte.estado) params.set('estado', filtroReporte.estado);
+      const qs = params.toString();
+      const res = await apiRequest(`/reportes/citas${qs ? `?${qs}` : ''}`);
+      setReporteData(res);
+    } catch (err) {
       showToast({
-        type: 'success',
-        title: 'Médico habilitado',
-        message: `${creado.nombre} quedó activo en MySQL y disponible para reservas.`,
+        type: 'error',
+        title: 'Error en reportes',
+        message: err.message || 'Error al consultar reportes',
+      });
+    } finally {
+      setLoadingReporte(false);
+    }
+  }, [filtroReporte, showToast]);
+
+  useEffect(() => {
+    if (activeTab === 'reportes' && !reporteData) {
+      cargarReportes();
+    }
+  }, [activeTab, reporteData, cargarReportes]);
+
+  const todayISO = useMemo(() => formatDateLocalISO(new Date()), []);
+
+  // KPIs reales
+  const kpis = useMemo(() => {
+    const citasHoy = metricasAdmin?.citas_hoy ?? citas.filter((c) => c.fecha === todayISO).length;
+    const activos = medicos.filter((m) => m.activo).length;
+    const pendientes = citas.filter(
+      (c) => c.estado === 'programada' || c.estado === 'confirmada'
+    ).length;
+    const canceladas = citas.filter((c) => c.estado === 'cancelada').length;
+    return {
+      totalPacientes: pacientes.length,
+      citasHoy,
+      medicosActivos: activos,
+      totalMedicos: medicos.length,
+      pendientes,
+      canceladas,
+    };
+  }, [metricasAdmin, citas, todayISO, medicos, pacientes]);
+
+  // Analítica real calculada desde `citas`
+  const analytics = useMemo(() => {
+    const diasSemana = [
+      { key: 1, label: 'Lun', count: 0 },
+      { key: 2, label: 'Mar', count: 0 },
+      { key: 3, label: 'Mié', count: 0 },
+      { key: 4, label: 'Jue', count: 0 },
+      { key: 5, label: 'Vie', count: 0 },
+      { key: 6, label: 'Sáb', count: 0 },
+      { key: 0, label: 'Dom', count: 0 },
+    ];
+
+    const espCounts = {};
+    const hourCounts = {};
+
+    citas.forEach((c) => {
+      if (c.fecha) {
+        const [y, m, d] = c.fecha.split('-').map(Number);
+        const dayIdx = new Date(y, m - 1, d).getDay();
+        const found = diasSemana.find((item) => item.key === dayIdx);
+        if (found) found.count += 1;
+      }
+
+      const espName = c.especialidad_nombre || 'General';
+      espCounts[espName] = (espCounts[espName] || 0) + 1;
+
+      if (c.hora_inicio) {
+        const hour = `${c.hora_inicio.slice(0, 2)}:00`;
+        hourCounts[hour] = (hourCounts[hour] || 0) + 1;
+      }
+    });
+
+    const maxDayCount = Math.max(1, ...diasSemana.map((d) => d.count));
+    const totalCitas = Math.max(1, citas.length);
+
+    const especialidadesTop = Object.entries(espCounts)
+      .map(([nombre, count]) => ({
+        nombre,
+        count,
+        pct: Math.round((count / totalCitas) * 100),
+      }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 5);
+
+    const horasPico = Object.entries(hourCounts)
+      .map(([hora, count]) => ({ hora, count }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 5);
+
+    const maxHourCount = Math.max(1, ...horasPico.map((h) => h.count));
+
+    return {
+      diasSemana,
+      maxDayCount,
+      especialidadesTop,
+      horasPico,
+      maxHourCount,
+    };
+  }, [citas]);
+
+  // Datos filtrados por tab
+  const filteredRows = useMemo(() => {
+    const q = busqueda.trim().toLowerCase();
+    let list = [];
+
+    if (activeTab === 'profesionales') {
+      list = medicos.filter(
+        (m) =>
+          !q ||
+          m.nombre.toLowerCase().includes(q) ||
+          (m.correo || '').toLowerCase().includes(q) ||
+          (m.especialidad_nombre || '').toLowerCase().includes(q) ||
+          (m.consultorio || '').toLowerCase().includes(q)
+      );
+      list = [...list].sort((a, b) =>
+        sortAsc ? a.nombre.localeCompare(b.nombre) : b.nombre.localeCompare(a.nombre)
+      );
+    } else if (activeTab === 'especialidades') {
+      const source = especialidadesAdmin.length > 0 ? especialidadesAdmin : especialidades;
+      list = source.filter(
+        (e) =>
+          !q ||
+          e.nombre.toLowerCase().includes(q) ||
+          (e.descripcion || '').toLowerCase().includes(q)
+      );
+      list = [...list].sort((a, b) =>
+        sortAsc ? a.nombre.localeCompare(b.nombre) : b.nombre.localeCompare(a.nombre)
+      );
+    } else if (activeTab === 'pacientes') {
+      list = pacientes.filter(
+        (p) =>
+          !q ||
+          `${p.nombre || ''} ${p.apellido || ''}`.toLowerCase().includes(q) ||
+          (p.correo || '').toLowerCase().includes(q) ||
+          (p.numero_documento || '').toLowerCase().includes(q)
+      );
+      list = [...list].sort((a, b) =>
+        sortAsc
+          ? (a.nombre || '').localeCompare(b.nombre || '')
+          : (b.nombre || '').localeCompare(a.nombre || '')
+      );
+    } else if (activeTab === 'reportes') {
+      const source = reporteData?.data || citas;
+      list = source.filter(
+        (c) =>
+          !q ||
+          (c.codigo_cita || '').toLowerCase().includes(q) ||
+          (c.paciente_nombre || '').toLowerCase().includes(q) ||
+          (c.medico_nombre || '').toLowerCase().includes(q) ||
+          (c.especialidad_nombre || '').toLowerCase().includes(q)
+      );
+    }
+
+    return list;
+  }, [activeTab, busqueda, sortAsc, medicos, especialidadesAdmin, especialidades, pacientes, reporteData, citas]);
+
+  const paginatedRows = useMemo(() => {
+    const start = (page - 1) * PAGE_SIZE;
+    return filteredRows.slice(start, start + PAGE_SIZE);
+  }, [filteredRows, page]);
+
+  const handleCrearMedico = async (e) => {
+    e.preventDefault();
+    setSavingMedico(true);
+    try {
+      await agregarMedico({
+        ...nuevoMedico,
+        especialidad_id: Number(nuevoMedico.especialidad_id),
+        duracion_cita_defecto_min: Number(nuevoMedico.duracion_cita_defecto_min) || 30,
       });
       setModalMedicoOpen(false);
       setNuevoMedico({
         nombre: '',
         correo: '',
         tarjeta_profesional: '',
-        especialidad_id: String(especialidades[0]?.id || 1),
+        especialidad_id: '',
         consultorio: '',
-        duracion_cita_defecto_min: '30',
+        duracion_cita_defecto_min: 30,
       });
-      setErrors({});
-    } catch (err) {
-      showToast({
-        type: 'error',
-        title: 'No se pudo crear el médico',
-        message: err.message,
-      });
+    } catch {
+      // handled in context toast
     } finally {
-      setSubmitting(false);
+      setSavingMedico(false);
     }
   };
 
   const handleExportarCSV = () => {
-    const rows = [
-      ['Codigo', 'Paciente', 'Medico', 'Especialidad', 'Inicio', 'Estado'],
-      ...reporteData.citas.map((c) => [
-        c.codigo_reserva,
-        c.paciente_nombre,
-        c.medico_nombre,
-        c.especialidad,
-        c.fecha_hora_inicio,
-        c.estado,
-      ]),
-    ];
-    const csvContent = rows
-      .map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
-      .join('\n');
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `reporte-citas-mediturno.csv`;
-    link.click();
-    URL.revokeObjectURL(url);
-  };
+    const rows = reporteData?.data || filteredRows;
+    if (!rows || rows.length === 0) {
+      showToast({ type: 'warning', title: 'Sin datos', message: 'No hay datos para exportar.' });
+      return;
+    }
 
-  const listaEspecialidades =
-    especialidadesAdmin.length > 0 ? especialidadesAdmin : especialidades;
+    const headers = [
+      'Codigo',
+      'Fecha',
+      'Hora Inicio',
+      'Hora Fin',
+      'Paciente',
+      'Medico',
+      'Especialidad',
+      'Estado',
+      'Consultorio',
+    ];
+    const csvLines = [
+      headers.join(','),
+      ...rows.map((r) =>
+        [
+          r.codigo_cita || `#${r.id}`,
+          r.fecha || '',
+          r.hora_inicio || '',
+          r.hora_fin || '',
+          `"${(r.paciente_nombre || '').replace(/"/g, '""')}"`,
+          `"${(r.medico_nombre || '').replace(/"/g, '""')}"`,
+          `"${(r.especialidad_nombre || '').replace(/"/g, '""')}"`,
+          r.estado || '',
+          `"${(r.consultorio || '').replace(/"/g, '""')}"`,
+        ].join(',')
+      ),
+    ];
+
+    const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `mediturno_reporte_citas_${todayISO}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast({
+      type: 'success',
+      title: 'Exportación lista',
+      message: 'Reporte exportado en CSV correctamente.',
+    });
+  };
 
   return (
     <DashboardLayout
-      title="Dashboard Administrativo"
-      subtitle="Administración integral de profesionales, especialidades, pacientes, horarios y reportes."
+      title="Panel Administrativo"
+      subtitle="Supervisión operativa, analítica de demanda y gestión de talento médico."
       actions={
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setModalPacienteOpen(true)}
-            className="btn-secondary"
+            className="btn-secondary text-xs"
           >
-            <Plus className="h-4 w-4 text-sky-600" />
-            Registrar Paciente
+            <UserPlus className="h-4 w-4" />
+            Nuevo Paciente
           </button>
           <button
             type="button"
             onClick={() => setModalMedicoOpen(true)}
-            className="btn-primary"
+            className="btn-primary text-xs"
           >
             <Plus className="h-4 w-4" />
             Agregar Profesional
@@ -252,188 +355,428 @@ export function DashboardAdminPage() {
         </div>
       }
     >
-      {/* Tarjetas de Métricas */}
-      <section className="mb-8">
-        {loading ? (
-          <SkeletonLoader variant="metrics" />
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-            {metricas.map((m) => {
-              const Icon = m.icon;
+      {/* SECCIÓN 1: KPIs */}
+      <section className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-5">
+        <div className="card-surface p-4">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-[var(--mt-text-muted)]">Total Pacientes</span>
+            <Users className="h-4 w-4 text-[#1687A8]" />
+          </div>
+          <p className="mt-2 font-heading text-2xl font-bold text-[var(--mt-text)]">
+            {kpis.totalPacientes}
+          </p>
+        </div>
+
+        <div className="card-surface p-4">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-[var(--mt-text-muted)]">Citas del Día</span>
+            <CalendarDays className="h-4 w-4 text-[#1687A8]" />
+          </div>
+          <p className="mt-2 font-heading text-2xl font-bold text-[#123B50] dark:text-[#2296B8]">
+            {kpis.citasHoy}
+          </p>
+        </div>
+
+        <div className="card-surface p-4">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-[var(--mt-text-muted)]">Profesionales Activos</span>
+            <Stethoscope className="h-4 w-4 text-emerald-600" />
+          </div>
+          <p className="mt-2 font-heading text-2xl font-bold text-[var(--mt-text)]">
+            {kpis.medicosActivos}
+            <span className="ml-1 text-xs font-normal text-[var(--mt-text-muted)]">
+              / {kpis.totalMedicos}
+            </span>
+          </p>
+        </div>
+
+        <div className="card-surface p-4">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-[var(--mt-text-muted)]">Citas Pendientes</span>
+            <Clock className="h-4 w-4 text-amber-600" />
+          </div>
+          <p className="mt-2 font-heading text-2xl font-bold text-amber-600 dark:text-amber-400">
+            {kpis.pendientes}
+          </p>
+        </div>
+
+        <div className="card-surface col-span-2 p-4 lg:col-span-1">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium text-[var(--mt-text-muted)]">Canceladas</span>
+            <XCircle className="h-4 w-4 text-red-500" />
+          </div>
+          <p className="mt-2 font-heading text-2xl font-bold text-red-600 dark:text-red-400">
+            {kpis.canceladas}
+          </p>
+        </div>
+      </section>
+
+      {/* SECCIÓN 2: Analítica real */}
+      <section className="mb-6 grid gap-4 lg:grid-cols-3">
+        {/* Citas por día de la semana */}
+        <div className="card-surface p-5">
+          <div className="mb-4 flex items-center justify-between">
+            <div>
+              <h2 className="font-heading text-sm font-bold text-[var(--mt-text)]">
+                Citas por día de la semana
+              </h2>
+              <p className="text-xs text-[var(--mt-text-muted)]">
+                Distribución real sobre {citas.length} citas
+              </p>
+            </div>
+            <BarChart3 className="h-4 w-4 text-[#1687A8]" />
+          </div>
+          <div className="flex h-36 items-end justify-between gap-2 pt-2">
+            {analytics.diasSemana.map((d) => {
+              const heightPct = Math.max(8, Math.round((d.count / analytics.maxDayCount) * 100));
               return (
-                <div key={m.label} className="card-surface p-5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-mono uppercase text-[#475569] dark:text-[#94A3B8]">{m.label}</span>
+                <div key={d.label} className="flex flex-1 flex-col items-center gap-1.5">
+                  <span className="text-[11px] font-semibold text-[var(--mt-text)]">
+                    {d.count}
+                  </span>
+                  <div className="flex h-24 w-full items-end rounded-md bg-[var(--mt-surface-alt)] p-0.5">
                     <div
-                      className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFFFFF] dark:bg-[#1E293B] text-[#0F172A] dark:text-[#38BDF8] border border-[#E2E8F0]/50 dark:border-[#334155]"
-                    >
-                      <Icon className="h-5 w-5" />
-                    </div>
+                      style={{ height: `${heightPct}%` }}
+                      className="w-full rounded-sm bg-[#1687A8] transition-all"
+                    />
                   </div>
-                  <p className="mt-3 text-3xl font-mono text-[#0F172A] dark:text-[#F1F5F9]">
-                    {m.value}
-                  </p>
+                  <span className="text-[11px] font-medium text-[var(--mt-text-muted)]">
+                    {d.label}
+                  </span>
                 </div>
               );
             })}
           </div>
-        )}
+        </div>
+
+        {/* Distribución por especialidad */}
+        <div className="card-surface p-5">
+          <div className="mb-4 flex items-center justify-between">
+            <div>
+              <h2 className="font-heading text-sm font-bold text-[var(--mt-text)]">
+                Demanda por especialidad
+              </h2>
+              <p className="text-xs text-[var(--mt-text-muted)]">Áreas con mayor volumen</p>
+            </div>
+            <Activity className="h-4 w-4 text-[#1687A8]" />
+          </div>
+          {analytics.especialidadesTop.length === 0 ? (
+            <p className="py-8 text-center text-xs text-[var(--mt-text-muted)]">
+              Sin citas registradas todavía.
+            </p>
+          ) : (
+            <div className="space-y-3">
+              {analytics.especialidadesTop.map((item) => (
+                <div key={item.nombre}>
+                  <div className="mb-1 flex items-center justify-between text-xs">
+                    <span className="truncate font-medium text-[var(--mt-text)]">
+                      {item.nombre}
+                    </span>
+                    <span className="font-semibold text-[var(--mt-text-muted)]">
+                      {item.count} ({item.pct}%)
+                    </span>
+                  </div>
+                  <div className="h-2 overflow-hidden rounded-full bg-[var(--mt-surface-alt)]">
+                    <div
+                      style={{ width: `${Math.max(6, item.pct)}%` }}
+                      className="h-full rounded-full bg-[#123B50] dark:bg-[#2296B8]"
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Horas pico */}
+        <div className="card-surface p-5">
+          <div className="mb-4 flex items-center justify-between">
+            <div>
+              <h2 className="font-heading text-sm font-bold text-[var(--mt-text)]">
+                Franjas horarias pico
+              </h2>
+              <p className="text-xs text-[var(--mt-text-muted)]">Horas con más reservas</p>
+            </div>
+            <Clock className="h-4 w-4 text-[#1687A8]" />
+          </div>
+          {analytics.horasPico.length === 0 ? (
+            <p className="py-8 text-center text-xs text-[var(--mt-text-muted)]">
+              Sin franjas horarias registradas.
+            </p>
+          ) : (
+            <div className="space-y-3">
+              {analytics.horasPico.map((slot) => {
+                const widthPct = Math.round((slot.count / analytics.maxHourCount) * 100);
+                return (
+                  <div key={slot.hora} className="flex items-center gap-3 text-xs">
+                    <span className="w-12 shrink-0 font-mono font-semibold text-[var(--mt-text)]">
+                      {slot.hora}
+                    </span>
+                    <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-[var(--mt-surface-alt)]">
+                      <div
+                        style={{ width: `${Math.max(8, widthPct)}%` }}
+                        className="h-full rounded-full bg-[#1687A8]"
+                      />
+                    </div>
+                    <span className="w-8 text-right font-semibold text-[var(--mt-text-muted)]">
+                      {slot.count}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
       </section>
 
-      {/* Selector de Módulos Administrativos */}
-      <div className="mb-5 flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          onClick={() => setActiveTab('medicos')}
-          className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-mono transition-all ${
-            activeTab === 'medicos'
-              ? 'bg-[#0284C7] text-[#FFFFFF] dark:bg-[#38BDF8] dark:text-[#0B1120]'
-              : 'bg-[#FFFFFF] dark:bg-[#1E293B] text-[#0F172A] dark:text-[#F1F5F9] border border-[#E2E8F0] dark:border-[#334155] hover:bg-[#F1F5F9] dark:hover:bg-[#334155]'
-          }`}
-        >
-          <Stethoscope className="h-4 w-4" />
-          Profesionales ({medicos.length})
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('especialidades')}
-          className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-mono transition-all ${
-            activeTab === 'especialidades'
-              ? 'bg-[#0284C7] text-[#FFFFFF] dark:bg-[#38BDF8] dark:text-[#0B1120]'
-              : 'bg-[#FFFFFF] dark:bg-[#1E293B] text-[#0F172A] dark:text-[#F1F5F9] border border-[#E2E8F0] dark:border-[#334155] hover:bg-[#F1F5F9] dark:hover:bg-[#334155]'
-          }`}
-        >
-          Especialidades ({listaEspecialidades.length})
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('pacientes')}
-          className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-mono transition-all ${
-            activeTab === 'pacientes'
-              ? 'bg-[#0284C7] text-[#FFFFFF] dark:bg-[#38BDF8] dark:text-[#0B1120]'
-              : 'bg-[#FFFFFF] dark:bg-[#1E293B] text-[#0F172A] dark:text-[#F1F5F9] border border-[#E2E8F0] dark:border-[#334155] hover:bg-[#F1F5F9] dark:hover:bg-[#334155]'
-          }`}
-        >
-          <Users className="h-4 w-4" />
-          Pacientes ({pacientes.length})
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('reportes')}
-          className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-mono transition-all ${
-            activeTab === 'reportes'
-              ? 'bg-[#0284C7] text-[#FFFFFF] dark:bg-[#38BDF8] dark:text-[#0B1120]'
-              : 'bg-[#FFFFFF] dark:bg-[#1E293B] text-[#0F172A] dark:text-[#F1F5F9] border border-[#E2E8F0] dark:border-[#334155] hover:bg-[#F1F5F9] dark:hover:bg-[#334155]'
-          }`}
-        >
-          <BarChart3 className="h-4 w-4" />
-          Reportes y Citas
-        </button>
-      </div>
-
-      {/* TAB 1: PROFESIONALES Y HORARIOS */}
-      {activeTab === 'medicos' && (
-        <section className="card-surface overflow-hidden">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200/80 px-6 py-4">
-            <div>
-              <h2 className="text-base font-bold text-slate-900">
-                Directorio de Profesionales y Horarios
-              </h2>
-              <p className="text-xs text-slate-500">
-                Configura horarios semanales de atención o habilita profesionales.
-              </p>
-            </div>
-            <span className="text-xs font-medium text-slate-500">
-              Total registrados: {medicos.length}
-            </span>
+      {/* SECCIÓN 3: Gestión y Tablas */}
+      <section className="card-surface overflow-hidden">
+        {/* Tabs + Buscador */}
+        <div className="flex flex-col gap-3 border-b border-[var(--mt-border)] px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-wrap gap-1.5">
+            {[
+              { id: 'profesionales', label: `Profesionales (${medicos.length})` },
+              {
+                id: 'especialidades',
+                label: `Especialidades (${(especialidadesAdmin.length > 0 ? especialidadesAdmin : especialidades).length})`,
+              },
+              { id: 'pacientes', label: `Pacientes (${pacientes.length})` },
+              { id: 'reportes', label: 'Reportes y Citas' },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
+                  activeTab === tab.id
+                    ? 'bg-[#123B50] text-white dark:bg-[#1687A8]'
+                    : 'bg-[var(--mt-surface-alt)] text-[var(--mt-text-muted)] hover:text-[var(--mt-text)]'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
           </div>
 
-          {loading ? (
-            <div className="p-6">
-              <SkeletonLoader variant="table" count={4} />
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative flex-1 sm:w-64 sm:flex-none">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--mt-text-muted)]" />
+              <input
+                type="text"
+                value={busqueda}
+                onChange={(e) => {
+                  setBusqueda(e.target.value);
+                  setPage(1);
+                }}
+                placeholder="Buscar en la tabla..."
+                className="input-field pl-9 text-xs"
+              />
             </div>
-          ) : (
-            <div className="overflow-x-auto">
+
+            {activeTab !== 'reportes' && (
+              <button
+                type="button"
+                onClick={() => setSortAsc((s) => !s)}
+                className="btn-secondary px-3 py-2 text-xs"
+                title="Cambiar orden alfabético"
+              >
+                <ArrowUpDown className="h-3.5 w-3.5" />
+                {sortAsc ? 'A–Z' : 'Z–A'}
+              </button>
+            )}
+
+            {activeTab === 'especialidades' && (
+              <button
+                type="button"
+                onClick={() => {
+                  setEspEditando(null);
+                  setModalEspOpen(true);
+                }}
+                className="btn-primary px-3 py-2 text-xs"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Nueva Especialidad
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Filtros de reportes */}
+        {activeTab === 'reportes' && (
+          <div className="border-b border-[var(--mt-border)] bg-[var(--mt-surface-alt)] px-5 py-4">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+              <input
+                type="date"
+                value={filtroReporte.fecha_inicio}
+                onChange={(e) =>
+                  setFiltroReporte((prev) => ({ ...prev, fecha_inicio: e.target.value }))
+                }
+                className="input-field text-xs"
+                aria-label="Fecha inicio"
+              />
+              <input
+                type="date"
+                value={filtroReporte.fecha_fin}
+                onChange={(e) =>
+                  setFiltroReporte((prev) => ({ ...prev, fecha_fin: e.target.value }))
+                }
+                className="input-field text-xs"
+                aria-label="Fecha fin"
+              />
+              <select
+                value={filtroReporte.medico_id}
+                onChange={(e) =>
+                  setFiltroReporte((prev) => ({ ...prev, medico_id: e.target.value }))
+                }
+                className="input-field text-xs"
+              >
+                <option value="">Todos los profesionales</option>
+                {medicos.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.nombre}
+                  </option>
+                ))}
+              </select>
+              <select
+                value={filtroReporte.estado}
+                onChange={(e) =>
+                  setFiltroReporte((prev) => ({ ...prev, estado: e.target.value }))
+                }
+                className="input-field text-xs"
+              >
+                <option value="">Todos los estados</option>
+                <option value="programada">Programada</option>
+                <option value="confirmada">Confirmada</option>
+                <option value="completada">Completada</option>
+                <option value="cancelada">Cancelada</option>
+                <option value="no_asistio">No asistió</option>
+              </select>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={cargarReportes}
+                  disabled={loadingReporte}
+                  className="btn-primary flex-1 px-3 py-2 text-xs"
+                >
+                  {loadingReporte ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Filter className="h-3.5 w-3.5" />
+                  )}
+                  Filtrar
+                </button>
+                <button
+                  type="button"
+                  onClick={handleExportarCSV}
+                  className="btn-secondary px-3 py-2 text-xs"
+                  title="Exportar CSV"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  CSV
+                </button>
+              </div>
+            </div>
+
+            {reporteData?.resumen && (
+              <div className="mt-3 flex flex-wrap gap-2 text-xs">
+                <span className="rounded-lg border border-[var(--mt-border)] bg-[var(--mt-surface)] px-2.5 py-1 font-medium text-[var(--mt-text)]">
+                  Total: <strong>{reporteData.resumen.total}</strong>
+                </span>
+                <span className="rounded-lg border border-[var(--mt-border)] bg-[var(--mt-surface)] px-2.5 py-1 font-medium text-amber-600 dark:text-amber-400">
+                  Programadas: <strong>{reporteData.resumen.programadas}</strong>
+                </span>
+                <span className="rounded-lg border border-[var(--mt-border)] bg-[var(--mt-surface)] px-2.5 py-1 font-medium text-emerald-600 dark:text-emerald-400">
+                  Completadas: <strong>{reporteData.resumen.completadas}</strong>
+                </span>
+                <span className="rounded-lg border border-[var(--mt-border)] bg-[var(--mt-surface)] px-2.5 py-1 font-medium text-red-600 dark:text-red-400">
+                  Canceladas: <strong>{reporteData.resumen.canceladas}</strong>
+                </span>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* TABLA PROFESIONALES */}
+        {activeTab === 'profesionales' && (
+          <div className="overflow-x-auto">
+            {paginatedRows.length === 0 ? (
+              <div className="p-6">
+                <EmptyState
+                  icon={Stethoscope}
+                  title="Sin profesionales"
+                  description="No se encontraron profesionales con ese criterio."
+                />
+              </div>
+            ) : (
               <table className="w-full text-left text-sm">
-                <thead className="bg-[#FFFFFF] dark:bg-[#1E293B] text-xs font-mono uppercase tracking-wider text-[#475569] dark:text-[#94A3B8]">
+                <thead className="border-b border-[var(--mt-border)] bg-[var(--mt-surface-alt)] text-xs font-semibold uppercase tracking-wider text-[var(--mt-text-muted)]">
                   <tr>
-                    <th className="px-6 py-3.5">Profesional</th>
-                    <th className="px-6 py-3.5">Especialidad</th>
-                    <th className="px-6 py-3.5">Tarjeta Prof.</th>
-                    <th className="px-6 py-3.5">Consultorio</th>
-                    <th className="px-6 py-3.5">Estado</th>
-                    <th className="px-6 py-3.5 text-right">Acciones</th>
+                    <th className="px-5 py-3">Profesional</th>
+                    <th className="px-5 py-3">Especialidad</th>
+                    <th className="px-5 py-3">Consultorio</th>
+                    <th className="px-5 py-3">Duración</th>
+                    <th className="px-5 py-3">Estado</th>
+                    <th className="px-5 py-3 text-right">Acciones</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#FFFFFF] dark:divide-[#334155] bg-[#F8FAFC] dark:bg-[#1E293B]">
-                  {medicos.map((med) => (
-                    <tr key={med.id} className="hover:bg-[#FFFFFF]/40 dark:hover:bg-[#1E293B]/50 transition-colors">
-                      <td className="px-6 py-4">
+                <tbody className="divide-y divide-[var(--mt-border)]">
+                  {paginatedRows.map((medico) => (
+                    <tr
+                      key={medico.id}
+                      className="transition-colors hover:bg-[var(--mt-surface-alt)]/70"
+                    >
+                      <td className="px-5 py-3.5">
                         <div className="flex items-center gap-3">
-                          <div
-                            className={`flex h-9 w-9 items-center justify-center rounded-full text-xs font-mono font-bold shrink-0 ${med.colorAvatar}`}
-                          >
-                            {med.iniciales}
-                          </div>
+                          <UserAvatar nombre={medico.nombre} size="sm" />
                           <div>
-                            <p className="font-medium text-[#0F172A] dark:text-[#F1F5F9]">{med.nombre}</p>
-                            <p className="text-xs text-[#475569] dark:text-[#94A3B8]">{med.correo}</p>
+                            <p className="font-semibold text-[var(--mt-text)]">{medico.nombre}</p>
+                            <p className="text-xs text-[var(--mt-text-muted)]">{medico.correo}</p>
                           </div>
                         </div>
                       </td>
-                      <td className="px-6 py-4">
-                        <span className="inline-flex rounded-full bg-[#FFFFFF] dark:bg-[#1E293B] border border-[#E2E8F0]/60 dark:border-[#334155] px-2.5 py-0.5 text-xs font-mono text-[#0F172A] dark:text-[#38BDF8]">
-                          {med.especialidad}
-                        </span>
+                      <td className="px-5 py-3.5 text-[var(--mt-text)]">
+                        {medico.especialidad_nombre || 'General'}
                       </td>
-                      <td className="px-6 py-4 font-mono text-xs text-[#475569] dark:text-[#94A3B8]">
-                        {med.tarjeta_profesional}
+                      <td className="px-5 py-3.5 text-[var(--mt-text-muted)]">
+                        {medico.consultorio || 'Por asignar'}
                       </td>
-                      <td className="px-6 py-4 text-xs text-[#475569] dark:text-[#94A3B8]">{med.consultorio}</td>
-                      <td className="px-6 py-4">
+                      <td className="px-5 py-3.5 text-[var(--mt-text-muted)]">
+                        {medico.duracion_cita_defecto_min || 30} min
+                      </td>
+                      <td className="px-5 py-3.5">
                         <span
-                          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-mono ${
-                            med.activo
-                              ? 'bg-[#38BDF8] text-[#0F172A]'
-                              : 'bg-[#FFFFFF] dark:bg-[#1E293B] text-[#475569] dark:text-[#94A3B8]'
+                          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                            medico.activo
+                              ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
+                              : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
                           }`}
                         >
                           <span
                             className={`h-1.5 w-1.5 rounded-full ${
-                              med.activo ? 'bg-[#0284C7]' : 'bg-[#475569]'
+                              medico.activo ? 'bg-emerald-500' : 'bg-slate-400'
                             }`}
                           />
-                          {med.activo ? 'Activo' : 'Inactivo'}
+                          {medico.activo ? 'Activo' : 'Inactivo'}
                         </span>
                       </td>
-                      <td className="px-6 py-4 text-right">
+                      <td className="px-5 py-3.5 text-right">
                         <div className="inline-flex items-center gap-2">
                           <button
                             type="button"
-                            onClick={() => setMedicoHorarios(med)}
-                            className="btn-secondary px-3 py-1 text-xs"
+                            onClick={() => setMedicoHorarios(medico)}
+                            className="btn-secondary px-2.5 py-1.5 text-xs"
                           >
-                            <Clock className="h-3.5 w-3.5 text-[#38BDF8]" />
+                            <Clock className="h-3.5 w-3.5" />
                             Horarios
                           </button>
                           <button
                             type="button"
-                            onClick={async () => {
-                              await toggleEstadoMedico(med.id);
-                              showToast({
-                                type: 'info',
-                                title: 'Estado actualizado',
-                                message: `${med.nombre} ahora está ${
-                                  med.activo ? 'inactivo' : 'activo'
-                                }.`,
-                              });
-                            }}
-                            className="btn-secondary px-3 py-1 text-xs"
+                            onClick={() => toggleEstadoMedico(medico.id)}
+                            className="btn-secondary px-2.5 py-1.5 text-xs"
+                            title={medico.activo ? 'Desactivar' : 'Activar'}
                           >
-                            {med.activo ? 'Desactivar' : 'Activar'}
+                            <Power className="h-3.5 w-3.5" />
+                            {medico.activo ? 'Desactivar' : 'Activar'}
                           </button>
                         </div>
                       </td>
@@ -441,543 +784,362 @@ export function DashboardAdminPage() {
                   ))}
                 </tbody>
               </table>
-            </div>
-          )}
-        </section>
-      )}
-
-      {/* TAB 2: ESPECIALIDADES */}
-      {activeTab === 'especialidades' && (
-        <section className="card-surface overflow-hidden">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200/80 px-6 py-4">
-            <div>
-              <h2 className="text-base font-bold text-slate-900">
-                Gestión de Especialidades Médicas
-              </h2>
-              <p className="text-xs text-slate-500">
-                Crea, actualiza o activa/desactiva las especialidades ofrecidas.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setModalEspState({ open: true, item: null })}
-              className="btn-primary text-xs"
-            >
-              <Plus className="h-4 w-4" />
-              Nueva Especialidad
-            </button>
-          </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                <tr>
-                  <th className="px-6 py-3.5">Especialidad</th>
-                  <th className="px-6 py-3.5">Descripción</th>
-                  <th className="px-6 py-3.5">Duración</th>
-                  <th className="px-6 py-3.5">Estado</th>
-                  <th className="px-6 py-3.5 text-right">Acciones</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 bg-white">
-                {listaEspecialidades.map((esp) => {
-                  const activa = esp.activa !== false;
-                  return (
-                    <tr key={esp.id} className="hover:bg-slate-50/70 transition-colors">
-                      <td className="px-6 py-4 font-semibold text-slate-900">
-                        {esp.nombre}
-                      </td>
-                      <td className="px-6 py-4 text-xs text-slate-600 max-w-md">
-                        {esp.descripcion}
-                      </td>
-                      <td className="px-6 py-4 text-xs font-medium text-slate-700">
-                        {esp.tiempoPromedio}
-                      </td>
-                      <td className="px-6 py-4">
-                        <span
-                          className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                            activa
-                              ? 'bg-emerald-50 text-emerald-700'
-                              : 'bg-slate-100 text-slate-500'
-                          }`}
-                        >
-                          {activa ? 'Activa' : 'Inactiva'}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4 text-right">
-                        <div className="inline-flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => setModalEspState({ open: true, item: esp })}
-                            className="btn-secondary px-3 py-1.5 text-xs"
-                          >
-                            <Edit3 className="h-3.5 w-3.5" />
-                            Editar
-                          </button>
-                          <button
-                            type="button"
-                            onClick={async () => {
-                              await toggleEspecialidad(esp.id);
-                              showToast({
-                                type: 'info',
-                                title: 'Especialidad actualizada',
-                                message: `${esp.nombre} cambió su estado.`,
-                              });
-                            }}
-                            className="btn-secondary px-3 py-1.5 text-xs"
-                          >
-                            {activa ? 'Desactivar' : 'Activar'}
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      )}
-
-      {/* TAB 3: PACIENTES */}
-      {activeTab === 'pacientes' && (
-        <section className="card-surface overflow-hidden">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200/80 px-6 py-4">
-            <div>
-              <h2 className="text-base font-bold text-slate-900">Pacientes Registrados</h2>
-              <p className="text-xs text-slate-500">
-                Listado administrativo de pacientes almacenados en MySQL.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setModalPacienteOpen(true)}
-              className="btn-primary text-xs"
-            >
-              <Plus className="h-4 w-4" />
-              Registrar Paciente
-            </button>
-          </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                <tr>
-                  <th className="px-6 py-3.5">Paciente</th>
-                  <th className="px-6 py-3.5">Documento</th>
-                  <th className="px-6 py-3.5">Teléfono</th>
-                  <th className="px-6 py-3.5">Fecha Nac.</th>
-                  <th className="px-6 py-3.5 text-right">Citas</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 bg-white">
-                {pacientes.map((pac) => (
-                  <tr key={pac.id} className="hover:bg-slate-50/70 transition-colors">
-                    <td className="px-6 py-4">
-                      <p className="font-semibold text-slate-900">{pac.nombre}</p>
-                      <p className="text-xs text-slate-500">{pac.correo}</p>
-                    </td>
-                    <td className="px-6 py-4 font-mono text-xs text-slate-700">
-                      {pac.tipo_documento} {pac.numero_documento}
-                    </td>
-                    <td className="px-6 py-4 text-xs text-slate-600">{pac.telefono}</td>
-                    <td className="px-6 py-4 text-xs text-slate-600">{pac.fecha_nacimiento}</td>
-                    <td className="px-6 py-4 text-right font-semibold text-sky-700">
-                      {pac.citas_count}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      )}
-
-      {/* TAB 4: REPORTES Y CITAS (RF-19, RF-20, HU-12) */}
-      {activeTab === 'reportes' && (
-        <section className="space-y-5">
-          <div className="card-surface p-5">
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 flex-1">
-                <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 mb-1">
-                    Desde
-                  </label>
-                  <input
-                    type="date"
-                    value={filtrosReporte.fecha_desde}
-                    onChange={(e) =>
-                      setFiltrosReporte((p) => ({ ...p, fecha_desde: e.target.value }))
-                    }
-                    className="input-field py-2 text-xs"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 mb-1">
-                    Hasta
-                  </label>
-                  <input
-                    type="date"
-                    value={filtrosReporte.fecha_hasta}
-                    onChange={(e) =>
-                      setFiltrosReporte((p) => ({ ...p, fecha_hasta: e.target.value }))
-                    }
-                    className="input-field py-2 text-xs"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 mb-1">
-                    Profesional
-                  </label>
-                  <select
-                    value={filtrosReporte.medico_id}
-                    onChange={(e) =>
-                      setFiltrosReporte((p) => ({ ...p, medico_id: e.target.value }))
-                    }
-                    className="input-field py-2 text-xs"
-                  >
-                    <option value="all">Todos los médicos</option>
-                    {medicos.map((m) => (
-                      <option key={m.id} value={m.id}>
-                        {m.nombre}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 mb-1">
-                    Estado
-                  </label>
-                  <select
-                    value={filtrosReporte.estado}
-                    onChange={(e) =>
-                      setFiltrosReporte((p) => ({ ...p, estado: e.target.value }))
-                    }
-                    className="input-field py-2 text-xs"
-                  >
-                    <option value="all">Todos los estados</option>
-                    <option value="programada">Programada</option>
-                    <option value="confirmada">Confirmada</option>
-                    <option value="completada">Completada</option>
-                    <option value="cancelada">Cancelada</option>
-                    <option value="no_asistio">No Asistió</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => cargarReportes(filtrosReporte)}
-                  className="btn-primary py-2 text-xs"
-                >
-                  Generar Reporte
-                </button>
-                <button
-                  type="button"
-                  onClick={handleExportarCSV}
-                  disabled={reporteData.citas.length === 0}
-                  className="btn-secondary py-2 text-xs"
-                >
-                  <Download className="h-3.5 w-3.5" />
-                  Exportar CSV
-                </button>
-              </div>
-            </div>
-
-            {reporteData.resumen && (
-              <div className="mt-4 grid grid-cols-2 sm:grid-cols-6 gap-2.5 border-t border-slate-100 pt-4 text-center">
-                <div className="rounded-xl bg-slate-50 p-2.5">
-                  <p className="text-[11px] text-slate-500">Total</p>
-                  <p className="text-lg font-bold text-slate-900">{reporteData.resumen.total}</p>
-                </div>
-                <div className="rounded-xl bg-sky-50 p-2.5">
-                  <p className="text-[11px] text-sky-700">Programadas</p>
-                  <p className="text-lg font-bold text-sky-700">{reporteData.resumen.programadas}</p>
-                </div>
-                <div className="rounded-xl bg-emerald-50 p-2.5">
-                  <p className="text-[11px] text-emerald-700">Confirmadas</p>
-                  <p className="text-lg font-bold text-emerald-700">{reporteData.resumen.confirmadas}</p>
-                </div>
-                <div className="rounded-xl bg-slate-100 p-2.5">
-                  <p className="text-[11px] text-slate-600">Completadas</p>
-                  <p className="text-lg font-bold text-slate-800">{reporteData.resumen.completadas}</p>
-                </div>
-                <div className="rounded-xl bg-red-50 p-2.5">
-                  <p className="text-[11px] text-red-700">Canceladas</p>
-                  <p className="text-lg font-bold text-red-700">{reporteData.resumen.canceladas}</p>
-                </div>
-                <div className="rounded-xl bg-amber-50 p-2.5">
-                  <p className="text-[11px] text-amber-700">No Asistió</p>
-                  <p className="text-lg font-bold text-amber-700">{reporteData.resumen.no_asistio}</p>
-                </div>
-              </div>
             )}
           </div>
+        )}
 
-          <div className="card-surface overflow-hidden">
-            {reporteData.loading ? (
+        {/* TABLA ESPECIALIDADES */}
+        {activeTab === 'especialidades' && (
+          <div className="overflow-x-auto">
+            {paginatedRows.length === 0 ? (
               <div className="p-6">
-                <SkeletonLoader variant="table" count={4} />
+                <EmptyState
+                  icon={Stethoscope}
+                  title="Sin especialidades"
+                  description="No hay especialidades registradas con ese criterio."
+                />
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm">
-                  <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                    <tr>
-                      <th className="px-6 py-3.5">Código</th>
-                      <th className="px-6 py-3.5">Paciente</th>
-                      <th className="px-6 py-3.5">Profesional</th>
-                      <th className="px-6 py-3.5">Fecha y Hora</th>
-                      <th className="px-6 py-3.5">Estado</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100 bg-white">
-                    {reporteData.citas.map((c) => {
-                      const f = new Date(c.fecha_hora_inicio);
-                      return (
-                        <tr key={c.id} className="hover:bg-slate-50/70">
-                          <td className="px-6 py-3.5 font-mono text-xs font-semibold text-slate-700">
-                            {c.codigo_reserva}
-                          </td>
-                          <td className="px-6 py-3.5 text-xs font-semibold text-slate-900">
-                            {c.paciente_nombre}
-                          </td>
-                          <td className="px-6 py-3.5 text-xs text-slate-600">
-                            {c.medico_nombre} ·{' '}
-                            <span className="text-sky-700 font-medium">{c.especialidad}</span>
-                          </td>
-                          <td className="px-6 py-3.5 text-xs text-slate-600">
-                            {f.toLocaleDateString('es-CO')} {f.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })}
-                          </td>
-                          <td className="px-6 py-3.5 text-xs font-semibold text-slate-700">
-                            {ESTADO_LABELS[c.estado] || c.estado}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                    {reporteData.citas.length === 0 && (
-                      <tr>
-                        <td colSpan={5} className="px-6 py-8 text-center text-xs text-slate-400">
-                          No se encontraron citas con los filtros seleccionados.
+              <table className="w-full text-left text-sm">
+                <thead className="border-b border-[var(--mt-border)] bg-[var(--mt-surface-alt)] text-xs font-semibold uppercase tracking-wider text-[var(--mt-text-muted)]">
+                  <tr>
+                    <th className="px-5 py-3">Especialidad</th>
+                    <th className="px-5 py-3">Descripción</th>
+                    <th className="px-5 py-3">Estado</th>
+                    <th className="px-5 py-3 text-right">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--mt-border)]">
+                  {paginatedRows.map((esp) => {
+                    const activa = esp.activo !== false;
+                    return (
+                      <tr
+                        key={esp.id}
+                        className="transition-colors hover:bg-[var(--mt-surface-alt)]/70"
+                      >
+                        <td className="px-5 py-3.5 font-semibold text-[var(--mt-text)]">
+                          {esp.nombre}
+                        </td>
+                        <td className="px-5 py-3.5 text-xs text-[var(--mt-text-muted)]">
+                          {esp.descripcion || 'Área médica institucional'}
+                        </td>
+                        <td className="px-5 py-3.5">
+                          <span
+                            className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                              activa
+                                ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300'
+                                : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
+                            }`}
+                          >
+                            {activa ? 'Activa' : 'Inactiva'}
+                          </span>
+                        </td>
+                        <td className="px-5 py-3.5 text-right">
+                          <div className="inline-flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEspEditando(esp);
+                                setModalEspOpen(true);
+                              }}
+                              className="btn-secondary px-2.5 py-1.5 text-xs"
+                            >
+                              Editar
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => toggleEspecialidad(esp.id)}
+                              className="btn-secondary px-2.5 py-1.5 text-xs"
+                            >
+                              {activa ? 'Desactivar' : 'Activar'}
+                            </button>
+                          </div>
                         </td>
                       </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
+                    );
+                  })}
+                </tbody>
+              </table>
             )}
           </div>
-        </section>
-      )}
+        )}
 
-      {/* Modal Agregar Nuevo Profesional */}
-      {modalMedicoOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="modal-nuevo-medico-titulo"
-        >
-          <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl animate-fade-in-up">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <div>
-                <h3
-                  id="modal-nuevo-medico-titulo"
-                  className="text-lg font-bold text-slate-900"
-                >
-                  Agregar Nuevo Profesional
-                </h3>
-                <p className="text-xs text-slate-500">
-                  El médico quedará habilitado en MySQL con agenda Lunes a Viernes.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setModalMedicoOpen(false)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleAgregarSubmit} noValidate className="mt-4 space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Nombre completo (con título)
-                </label>
-                <input
-                  name="nombre"
-                  type="text"
-                  value={nuevoMedico.nombre}
-                  onChange={handleFieldChange}
-                  placeholder="Ej. Dra. Carolina Vélez"
-                  className={errors.nombre ? 'input-field-error' : 'input-field'}
+        {/* TABLA PACIENTES */}
+        {activeTab === 'pacientes' && (
+          <div className="overflow-x-auto">
+            {paginatedRows.length === 0 ? (
+              <div className="p-6">
+                <EmptyState
+                  icon={Users}
+                  title="Sin pacientes"
+                  description="No se encontraron pacientes con ese filtro."
                 />
-                {errors.nombre && (
-                  <p className="mt-1 text-xs text-red-600">{errors.nombre}</p>
-                )}
               </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Correo institucional
-                  </label>
-                  <input
-                    name="correo"
-                    type="email"
-                    value={nuevoMedico.correo}
-                    onChange={handleFieldChange}
-                    placeholder="c.velez@mediturno.co"
-                    className={errors.correo ? 'input-field-error' : 'input-field'}
-                  />
-                  {errors.correo && (
-                    <p className="mt-1 text-xs text-red-600">{errors.correo}</p>
-                  )}
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Tarjeta Profesional
-                  </label>
-                  <input
-                    name="tarjeta_profesional"
-                    type="text"
-                    value={nuevoMedico.tarjeta_profesional}
-                    onChange={handleFieldChange}
-                    placeholder="TP-92014-CO"
-                    className={
-                      errors.tarjeta_profesional ? 'input-field-error' : 'input-field'
-                    }
-                  />
-                  {errors.tarjeta_profesional && (
-                    <p className="mt-1 text-xs text-red-600">
-                      {errors.tarjeta_profesional}
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Especialidad asignada
-                  </label>
-                  <select
-                    name="especialidad_id"
-                    value={nuevoMedico.especialidad_id}
-                    onChange={handleFieldChange}
-                    className="input-field"
-                  >
-                    {especialidades.map((esp) => (
-                      <option key={esp.id} value={esp.id}>
-                        {esp.nombre}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Duración estándar (min)
-                  </label>
-                  <select
-                    name="duracion_cita_defecto_min"
-                    value={nuevoMedico.duracion_cita_defecto_min}
-                    onChange={handleFieldChange}
-                    className="input-field"
-                  >
-                    <option value="20">20 minutos</option>
-                    <option value="30">30 minutos</option>
-                    <option value="45">45 minutos</option>
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Consultorio / Sede
-                </label>
-                <input
-                  name="consultorio"
-                  type="text"
-                  value={nuevoMedico.consultorio}
-                  onChange={handleFieldChange}
-                  placeholder="Consultorio 305 - Piso 3"
-                  className={errors.consultorio ? 'input-field-error' : 'input-field'}
-                />
-                {errors.consultorio && (
-                  <p className="mt-1 text-xs text-red-600">{errors.consultorio}</p>
-                )}
-              </div>
-
-              <div className="flex items-center justify-end gap-2.5 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setModalMedicoOpen(false)}
-                  className="btn-secondary"
-                >
-                  Cancelar
-                </button>
-                <button type="submit" disabled={submitting} className="btn-primary">
-                  {submitting ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      Guardando...
-                    </>
-                  ) : (
-                    'Guardar Profesional'
-                  )}
-                </button>
-              </div>
-            </form>
+            ) : (
+              <table className="w-full text-left text-sm">
+                <thead className="border-b border-[var(--mt-border)] bg-[var(--mt-surface-alt)] text-xs font-semibold uppercase tracking-wider text-[var(--mt-text-muted)]">
+                  <tr>
+                    <th className="px-5 py-3">Paciente</th>
+                    <th className="px-5 py-3">Documento</th>
+                    <th className="px-5 py-3">Teléfono</th>
+                    <th className="px-5 py-3">Correo</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--mt-border)]">
+                  {paginatedRows.map((p) => (
+                    <tr
+                      key={p.id}
+                      className="transition-colors hover:bg-[var(--mt-surface-alt)]/70"
+                    >
+                      <td className="px-5 py-3.5">
+                        <div className="flex items-center gap-3">
+                          <UserAvatar nombre={p.nombre} apellido={p.apellido} size="sm" />
+                          <span className="font-semibold text-[var(--mt-text)]">
+                            {p.nombre} {p.apellido}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="px-5 py-3.5 font-mono text-xs text-[var(--mt-text-muted)]">
+                        {p.tipo_documento || 'CC'} {p.numero_documento || '—'}
+                      </td>
+                      <td className="px-5 py-3.5 text-[var(--mt-text-muted)]">
+                        {p.telefono || '—'}
+                      </td>
+                      <td className="px-5 py-3.5 text-[var(--mt-text-muted)]">
+                        {p.correo || '—'}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
           </div>
-        </div>
+        )}
+
+        {/* TABLA REPORTES */}
+        {activeTab === 'reportes' && (
+          <div className="overflow-x-auto">
+            {paginatedRows.length === 0 ? (
+              <div className="p-6">
+                <EmptyState
+                  icon={FileSpreadsheet}
+                  title="Sin registros en el reporte"
+                  description="Ajusta los filtros de fecha, médico o estado para consultar citas."
+                />
+              </div>
+            ) : (
+              <table className="w-full text-left text-sm">
+                <thead className="border-b border-[var(--mt-border)] bg-[var(--mt-surface-alt)] text-xs font-semibold uppercase tracking-wider text-[var(--mt-text-muted)]">
+                  <tr>
+                    <th className="px-5 py-3">Código</th>
+                    <th className="px-5 py-3">Fecha y hora</th>
+                    <th className="px-5 py-3">Paciente</th>
+                    <th className="px-5 py-3">Profesional</th>
+                    <th className="px-5 py-3">Estado</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--mt-border)]">
+                  {paginatedRows.map((c) => (
+                    <tr
+                      key={c.id}
+                      className="transition-colors hover:bg-[var(--mt-surface-alt)]/70"
+                    >
+                      <td className="px-5 py-3.5 font-mono text-xs font-semibold text-[#123B50] dark:text-[#2296B8]">
+                        {c.codigo_cita || `#${c.id}`}
+                      </td>
+                      <td className="px-5 py-3.5 text-xs text-[var(--mt-text)]">
+                        <span className="font-semibold">{c.fecha}</span> ·{' '}
+                        {c.hora_inicio?.slice(0, 5)}
+                      </td>
+                      <td className="px-5 py-3.5 text-[var(--mt-text)]">{c.paciente_nombre}</td>
+                      <td className="px-5 py-3.5">
+                        <p className="text-[var(--mt-text)]">{c.medico_nombre}</p>
+                        <p className="text-xs text-[var(--mt-text-muted)]">
+                          {c.especialidad_nombre}
+                        </p>
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <StatusBadge estado={c.estado} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </div>
+        )}
+
+        <Pagination
+          currentPage={page}
+          totalItems={filteredRows.length}
+          pageSize={PAGE_SIZE}
+          onPageChange={setPage}
+        />
+      </section>
+
+      {/* Modal Agregar Profesional */}
+      <Modal
+        isOpen={modalMedicoOpen}
+        onClose={() => setModalMedicoOpen(false)}
+        title="Agregar Profesional de Salud"
+        subtitle="Registra un nuevo médico y asigna su especialidad y consultorio."
+      >
+        <form onSubmit={handleCrearMedico} className="space-y-4">
+          <div>
+            <label className="mb-1.5 block text-xs font-semibold text-[var(--mt-text)]">
+              Nombre completo
+            </label>
+            <input
+              type="text"
+              required
+              value={nuevoMedico.nombre}
+              onChange={(e) => setNuevoMedico((p) => ({ ...p, nombre: e.target.value }))}
+              placeholder="Ej. Dra. Laura Gómez"
+              className="input-field"
+            />
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold text-[var(--mt-text)]">
+                Correo institucional
+              </label>
+              <input
+                type="email"
+                required
+                value={nuevoMedico.correo}
+                onChange={(e) => setNuevoMedico((p) => ({ ...p, correo: e.target.value }))}
+                placeholder="laura.gomez@mediturno.com"
+                className="input-field"
+              />
+            </div>
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold text-[var(--mt-text)]">
+                Tarjeta profesional
+              </label>
+              <input
+                type="text"
+                required
+                value={nuevoMedico.tarjeta_profesional}
+                onChange={(e) =>
+                  setNuevoMedico((p) => ({ ...p, tarjeta_profesional: e.target.value }))
+                }
+                placeholder="TP-90482"
+                className="input-field"
+              />
+            </div>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold text-[var(--mt-text)]">
+                Especialidad
+              </label>
+              <select
+                required
+                value={nuevoMedico.especialidad_id}
+                onChange={(e) =>
+                  setNuevoMedico((p) => ({ ...p, especialidad_id: e.target.value }))
+                }
+                className="input-field"
+              >
+                <option value="">Selecciona una...</option>
+                {especialidades.map((e) => (
+                  <option key={e.id} value={e.id}>
+                    {e.nombre}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold text-[var(--mt-text)]">
+                Consultorio
+              </label>
+              <input
+                type="text"
+                required
+                value={nuevoMedico.consultorio}
+                onChange={(e) => setNuevoMedico((p) => ({ ...p, consultorio: e.target.value }))}
+                placeholder="Consultorio 204"
+                className="input-field"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="mb-1.5 block text-xs font-semibold text-[var(--mt-text)]">
+              Duración estándar de cita (minutos)
+            </label>
+            <input
+              type="number"
+              min={15}
+              max={90}
+              step={5}
+              value={nuevoMedico.duracion_cita_defecto_min}
+              onChange={(e) =>
+                setNuevoMedico((p) => ({ ...p, duracion_cita_defecto_min: e.target.value }))
+              }
+              className="input-field"
+            />
+          </div>
+
+          <div className="flex justify-end gap-2 border-t border-[var(--mt-border)] pt-4">
+            <button
+              type="button"
+              onClick={() => setModalMedicoOpen(false)}
+              className="btn-secondary"
+            >
+              Cancelar
+            </button>
+            <button type="submit" disabled={savingMedico} className="btn-primary">
+              {savingMedico ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <CheckCircle2 className="h-4 w-4" />
+              )}
+              Guardar Profesional
+            </button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Modales existentes */}
+      {medicoHorarios && (
+        <ModalHorariosMedico
+          medico={medicoHorarios}
+          isOpen={Boolean(medicoHorarios)}
+          onClose={() => setMedicoHorarios(null)}
+        />
       )}
 
-      {/* Modales adicionales de Administración */}
-      <ModalHorariosMedico
-        medico={medicoHorarios}
-        isOpen={Boolean(medicoHorarios)}
-        onClose={() => setMedicoHorarios(null)}
-      />
+      {modalEspOpen && (
+        <ModalEspecialidadAdmin
+          especialidad={espEditando}
+          onClose={() => {
+            setModalEspOpen(false);
+            setEspEditando(null);
+          }}
+          onSave={async (payload) => {
+            if (espEditando) {
+              await actualizarEspecialidad(espEditando.id, payload);
+            } else {
+              await crearEspecialidad(payload);
+            }
+            setModalEspOpen(false);
+            setEspEditando(null);
+          }}
+        />
+      )}
 
-      <ModalEspecialidadAdmin
-        especialidad={modalEspState.item}
-        isOpen={modalEspState.open}
-        onClose={() => setModalEspState({ open: false, item: null })}
-        onSave={async (payload, id) => {
-          if (id) {
-            await actualizarEspecialidad(id, payload);
-            showToast({
-              type: 'success',
-              title: 'Especialidad actualizada',
-              message: `${payload.nombre} fue actualizada en MySQL.`,
-            });
-          } else {
-            await crearEspecialidad(payload);
-            showToast({
-              type: 'success',
-              title: 'Especialidad creada',
-              message: `${payload.nombre} quedó disponible en el catálogo.`,
-            });
-          }
-        }}
-      />
-
-      <ModalPacienteAdmin
-        isOpen={modalPacienteOpen}
-        onClose={() => setModalPacienteOpen(false)}
-        onSave={async (payload) => {
-          const creado = await crearPacienteAdmin(payload);
-          showToast({
-            type: 'success',
-            title: 'Paciente registrado',
-            message: `${creado.nombre} fue registrado en MySQL.`,
-          });
-        }}
-      />
+      {modalPacienteOpen && (
+        <ModalPacienteAdmin
+          onClose={() => setModalPacienteOpen(false)}
+          onSave={async (payload) => {
+            await crearPacienteAdmin(payload);
+            setModalPacienteOpen(false);
+          }}
+        />
+      )}
     </DashboardLayout>
   );
 }

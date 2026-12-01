@@ -1,143 +1,90 @@
-import { useState } from 'react';
-import { AlertTriangle, Loader2, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { AlertTriangle, Loader2 } from 'lucide-react';
+import { Modal } from '../ui/Modal';
 
 export function ModalCancelar({ cita, isOpen, onClose, onConfirm }) {
   const [motivo, setMotivo] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [errorMsg, setErrorMsg] = useState('');
+  const [error, setError] = useState('');
 
-  if (!isOpen || !cita) return null;
+  useEffect(() => {
+    if (isOpen) {
+      setMotivo('');
+      setError('');
+    }
+  }, [isOpen]);
 
-  const fechaObj = new Date(cita.fecha_hora_inicio);
-  const fechaStr = fechaObj.toLocaleDateString('es-CO', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-  });
-  const horaStr = fechaObj.toLocaleTimeString('es-CO', {
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: true,
-  });
+  if (!cita) return null;
 
-  const handleConfirm = async (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setErrorMsg('');
     setSubmitting(true);
+    setError('');
     try {
       await onConfirm(cita.id, motivo.trim() || 'Cancelada por el paciente');
-      setMotivo('');
       onClose();
     } catch (err) {
-      setErrorMsg(err.message || 'No se pudo cancelar la cita.');
+      setError(err.message || 'No fue posible cancelar la cita.');
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="modal-cancelar-titulo"
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      title="Cancelar Cita Médica"
+      subtitle={`Comprobante ${cita.codigo_cita || `#${cita.id}`}`}
+      maxWidth="max-w-md"
     >
-      <div className="w-full max-w-md rounded-2xl border border-[#E2E8F0] dark:border-[#334155] bg-[#F8FAFC] dark:bg-[#1E293B] text-[#0F172A] dark:text-[#F1F5F9] p-6 shadow-2xl animate-fade-in-up">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 shrink-0">
-              <AlertTriangle className="h-5 w-5" />
-            </div>
-            <div>
-              <h3
-                id="modal-cancelar-titulo"
-                className="text-base font-medium text-[#0F172A] dark:text-[#F1F5F9]"
-              >
-                Cancelar Cita Médica
-              </h3>
-              <p className="text-xs font-mono text-[#475569] dark:text-[#94A3B8]">
-                Código {cita.codigo_reserva}
-              </p>
-            </div>
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 text-xs text-amber-800 dark:border-amber-900/40 dark:bg-amber-950/20 dark:text-amber-300">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+          <div>
+            <p className="font-semibold">¿Confirmas la cancelación de esta consulta?</p>
+            <p className="mt-0.5 opacity-90">
+              {cita.medico_nombre} · {cita.fecha} ({cita.hora_inicio?.slice(0, 5)})
+            </p>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={submitting}
-            className="rounded-full p-1 text-[#475569] hover:bg-[#FFFFFF] dark:hover:bg-[#1E293B] dark:text-[#94A3B8] transition-colors"
-            aria-label="Cerrar modal"
+        </div>
+
+        {error && (
+          <div className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300">
+            {error}
+          </div>
+        )}
+
+        <div>
+          <label
+            htmlFor="motivo-cancelacion"
+            className="mb-1.5 block text-xs font-semibold text-[var(--mt-text)]"
           >
-            <X className="h-5 w-5" />
+            Motivo de cancelación (opcional)
+          </label>
+          <textarea
+            id="motivo-cancelacion"
+            rows={3}
+            maxLength={240}
+            value={motivo}
+            onChange={(e) => setMotivo(e.target.value)}
+            placeholder="Ej. Cambio de disponibilidad, reagendamiento..."
+            className="input-field resize-none text-sm"
+          />
+        </div>
+
+        <div className="flex justify-end gap-2 border-t border-[var(--mt-border)] pt-4">
+          <button type="button" onClick={onClose} className="btn-secondary">
+            Mantener cita
+          </button>
+          <button type="submit" disabled={submitting} className="btn-danger">
+            {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
+            Confirmar cancelación
           </button>
         </div>
-
-        <div className="mt-4 rounded-xl border border-[#E2E8F0] dark:border-[#334155] bg-[#FFFFFF] dark:bg-[#1E293B] p-3.5 text-sm space-y-1">
-          <p className="font-medium text-[#0F172A] dark:text-[#F1F5F9]">{cita.medico_nombre}</p>
-          <p className="text-xs text-sky-700 font-medium">{cita.especialidad}</p>
-          <p className="text-xs text-slate-600 capitalize">
-            {fechaStr} — {horaStr}
-          </p>
-        </div>
-
-        <p className="mt-3 text-xs text-slate-500 leading-relaxed">
-          Al confirmar la cancelación, el horario quedará liberado de inmediato para
-          otros pacientes. Esta acción quedará registrada en el historial de auditoría.
-        </p>
-
-        <form onSubmit={handleConfirm} className="mt-4 space-y-4">
-          <div>
-            <label
-              htmlFor="motivo-cancelacion"
-              className="block text-xs font-semibold text-slate-700 mb-1.5"
-            >
-              Motivo de cancelación (opcional)
-            </label>
-            <textarea
-              id="motivo-cancelacion"
-              rows={2}
-              value={motivo}
-              onChange={(e) => {
-                setMotivo(e.target.value);
-                if (errorMsg) setErrorMsg('');
-              }}
-              placeholder="Ej: Cambio de disponibilidad laboral..."
-              className="input-field resize-none"
-            />
-          </div>
-
-          {errorMsg && (
-            <p className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-700">
-              {errorMsg}
-            </p>
-          )}
-
-          <div className="flex items-center justify-end gap-2.5 pt-1">
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={submitting}
-              className="btn-secondary"
-            >
-              Mantener Cita
-            </button>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 disabled:opacity-75 disabled:cursor-not-allowed"
-            >
-              {submitting ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Procesando...
-                </>
-              ) : (
-                'Confirmar Cancelación'
-              )}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+      </form>
+    </Modal>
   );
 }
 
+export default ModalCancelar;
