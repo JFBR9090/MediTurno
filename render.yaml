@@ -1,0 +1,54 @@
+databases:
+  - name: mediturno-db
+    databaseName: mediturno
+    user: mediturno_user
+    plan: free
+
+services:
+  - type: web
+    name: mediturno
+    runtime: docker
+    plan: free
+    branch: DEV
+    healthCheckPath: /api/health
+    envVars:
+      - key: APP_NAME
+        value: MediTurno
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY
+        sync: false
+      - key: APP_TIMEZONE
+        value: America/Bogota
+      - key: APP_LOCALE
+        value: es
+      - key: SESSION_DRIVER
+        value: database
+      - key: SESSION_SECURE_COOKIE
+        value: "true"
+      - key: FILESYSTEM_DISK
+        value: public
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_HOST
+        fromDatabase:
+          name: mediturno-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: mediturno-db
+          property: port
+      - key: DB_DATABASE
+        fromDatabase:
+          name: mediturno-db
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: mediturno-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: mediturno-db
+          property: password
