@@ -48,10 +48,13 @@ export async function apiRequest(endpoint, options = {}) {
   if (!response.ok) {
     const retryAfterHeader = response.headers.get('Retry-After');
     const retryAfter = retryAfterHeader ? parseInt(retryAfterHeader, 10) : null;
+    const firstValidationError = payload?.errors
+      ? Object.values(payload.errors).flat()[0]
+      : null;
     throw new ApiError(
-      payload?.error || `Error HTTP ${response.status}`,
+      payload?.error || firstValidationError || payload?.message || `Error HTTP ${response.status}`,
       response.status,
-      payload?.detalles || null,
+      payload?.detalles || payload?.errors || null,
       Number.isFinite(retryAfter) ? retryAfter : null
     );
   }

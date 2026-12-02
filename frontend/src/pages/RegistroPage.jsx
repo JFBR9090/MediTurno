@@ -24,6 +24,7 @@ export function RegistroPage() {
     apellido: '',
     tipo_documento: 'CC',
     numero_documento: '',
+    fecha_nacimiento: '',
     telefono: '',
     correo: '',
     password: '',
@@ -37,12 +38,18 @@ export function RegistroPage() {
     setForm((prev) => ({ ...prev, [field]: e.target.value }));
   };
 
+  const todayISO = new Date().toISOString().split('T')[0];
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
 
-    if (form.password.length < 6) {
-      setError('La contraseña debe tener al menos 6 caracteres.');
+    if (!form.fecha_nacimiento) {
+      setError('Ingresa tu fecha de nacimiento.');
+      return;
+    }
+    if (form.password.length < 8) {
+      setError('La contraseña debe tener al menos 8 caracteres.');
       return;
     }
     if (form.password !== form.password_confirmation) {
@@ -58,7 +65,7 @@ export function RegistroPage() {
         title: 'Cuenta creada',
         message: 'Bienvenido a MediTurno. Ya puedes agendar tu cita.',
       });
-      navigate('/mis-citas', { replace: true });
+      navigate('/paciente/citas', { replace: true });
     } catch (err) {
       setError(err.message || 'No fue posible completar el registro.');
     } finally {
@@ -113,6 +120,7 @@ export function RegistroPage() {
                 <input
                   type="text"
                   required
+                  minLength={2}
                   value={form.nombre}
                   onChange={handleChange('nombre')}
                   placeholder="Ej. Carlos"
@@ -126,6 +134,7 @@ export function RegistroPage() {
                 <input
                   type="text"
                   required
+                  minLength={2}
                   value={form.apellido}
                   onChange={handleChange('apellido')}
                   placeholder="Ej. Mendoza"
@@ -157,6 +166,8 @@ export function RegistroPage() {
                 <input
                   type="text"
                   required
+                  pattern="\d{5,15}"
+                  title="Solo números, entre 5 y 15 dígitos"
                   value={form.numero_documento}
                   onChange={handleChange('numero_documento')}
                   placeholder="1020304050"
@@ -168,30 +179,46 @@ export function RegistroPage() {
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
                 <label className="mb-1.5 block text-xs font-semibold text-[var(--mt-text)]">
+                  Fecha de nacimiento
+                </label>
+                <input
+                  type="date"
+                  required
+                  max={todayISO}
+                  value={form.fecha_nacimiento}
+                  onChange={handleChange('fecha_nacimiento')}
+                  className="input-field"
+                />
+              </div>
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold text-[var(--mt-text)]">
                   Teléfono celular
                 </label>
                 <input
                   type="tel"
                   required
+                  pattern="\d{7,15}"
+                  title="Solo números, entre 7 y 15 dígitos"
                   value={form.telefono}
                   onChange={handleChange('telefono')}
                   placeholder="3001234567"
                   className="input-field"
                 />
               </div>
-              <div>
-                <label className="mb-1.5 block text-xs font-semibold text-[var(--mt-text)]">
-                  Correo electrónico
-                </label>
-                <input
-                  type="email"
-                  required
-                  value={form.correo}
-                  onChange={handleChange('correo')}
-                  placeholder="carlos@correo.com"
-                  className="input-field"
-                />
-              </div>
+            </div>
+
+            <div>
+              <label className="mb-1.5 block text-xs font-semibold text-[var(--mt-text)]">
+                Correo electrónico
+              </label>
+              <input
+                type="email"
+                required
+                value={form.correo}
+                onChange={handleChange('correo')}
+                placeholder="carlos@correo.com"
+                className="input-field"
+              />
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
@@ -203,10 +230,10 @@ export function RegistroPage() {
                   <input
                     type={showPass ? 'text' : 'password'}
                     required
-                    minLength={6}
+                    minLength={8}
                     value={form.password}
                     onChange={handleChange('password')}
-                    placeholder="Mínimo 6 caracteres"
+                    placeholder="Mínimo 8 caracteres"
                     className="input-field pr-10"
                   />
                   <button
@@ -226,7 +253,7 @@ export function RegistroPage() {
                 <input
                   type={showPass ? 'text' : 'password'}
                   required
-                  minLength={6}
+                  minLength={8}
                   value={form.password_confirmation}
                   onChange={handleChange('password_confirmation')}
                   placeholder="Repite la contraseña"
@@ -260,3 +287,5 @@ export function RegistroPage() {
     </div>
   );
 }
+
+export default RegistroPage;
