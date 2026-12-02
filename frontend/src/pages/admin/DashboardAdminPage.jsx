@@ -206,7 +206,7 @@ export function DashboardAdminPage() {
           !q ||
           m.nombre.toLowerCase().includes(q) ||
           (m.correo || '').toLowerCase().includes(q) ||
-          (m.especialidad_nombre || '').toLowerCase().includes(q) ||
+          (m.especialidad || m.especialidad_nombre || '').toLowerCase().includes(q) ||
           (m.consultorio || '').toLowerCase().includes(q)
       );
       list = [...list].sort((a, b) =>
@@ -735,7 +735,7 @@ export function DashboardAdminPage() {
                         </div>
                       </td>
                       <td className="px-5 py-3.5 text-[var(--mt-text)]">
-                        {medico.especialidad_nombre || 'General'}
+                        {medico.especialidad || medico.especialidad_nombre || 'General'}
                       </td>
                       <td className="px-5 py-3.5 text-[var(--mt-text-muted)]">
                         {medico.consultorio || 'Por asignar'}
@@ -811,7 +811,7 @@ export function DashboardAdminPage() {
                 </thead>
                 <tbody className="divide-y divide-[var(--mt-border)]">
                   {paginatedRows.map((esp) => {
-                    const activa = esp.activo !== false;
+                    const activa = esp.activa !== undefined ? esp.activa : esp.activo !== false;
                     return (
                       <tr
                         key={esp.id}

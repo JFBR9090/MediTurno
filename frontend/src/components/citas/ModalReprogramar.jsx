@@ -31,9 +31,8 @@ export function ModalReprogramar({ cita, isOpen, onClose, onConfirm }) {
     setError('');
     try {
       await onConfirm(cita.id, {
-        fecha,
-        hora_inicio: slot.hora_inicio,
-        hora_fin: slot.hora_fin,
+        fechaISO: fecha,
+        slot,
       });
       onClose();
     } catch (err) {

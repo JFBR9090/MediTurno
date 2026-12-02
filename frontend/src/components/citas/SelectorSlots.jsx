@@ -28,7 +28,14 @@ export default function SelectorSlots({
           `/horarios/${medicoId}/disponibilidad?fecha=${encodeURIComponent(fecha)}`
         );
         if (!cancelled) {
-          setSlots(Array.isArray(res?.slots) ? res.slots : res?.data?.slots || []);
+          const list = Array.isArray(res?.data)
+            ? res.data
+            : Array.isArray(res?.slots)
+            ? res.slots
+            : Array.isArray(res?.data?.slots)
+            ? res.data.slots
+            : [];
+          setSlots(list);
         }
       } catch (err) {
         if (!cancelled) {
@@ -86,19 +93,22 @@ export default function SelectorSlots({
   }
 
   const normalized = slots.map((s) => {
-    const horaInicio = s.hora_inicio || s.hora || '';
-    const horaFin = s.hora_fin || '';
-    const disponible = s.disponible !== false && s.estado !== 'ocupado';
+    const inicio = (s.inicio || s.hora_inicio || s.hora || '').slice(0, 5);
+    const fin = (s.fin || s.hora_fin || '').slice(0, 5);
+    const disponible =
+      typeof s.libre === 'boolean'
+        ? s.libre
+        : s.disponible !== false && s.estado !== 'ocupado';
     return {
       ...s,
-      hora_inicio: horaInicio.slice(0, 5),
-      hora_fin: horaFin ? horaFin.slice(0, 5) : '',
+      inicio,
+      fin,
       disponible,
     };
   });
 
-  const morningSlots = normalized.filter((s) => Number(s.hora_inicio.split(':')[0]) < 12);
-  const afternoonSlots = normalized.filter((s) => Number(s.hora_inicio.split(':')[0]) >= 12);
+  const morningSlots = normalized.filter((s) => Number(s.inicio.split(':')[0]) < 12);
+  const afternoonSlots = normalized.filter((s) => Number(s.inicio.split(':')[0]) >= 12);
   const availableCount = normalized.filter((s) => s.disponible).length;
 
   const renderGroup = (title, Icon, list) => {
@@ -111,13 +121,14 @@ export default function SelectorSlots({
         </div>
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
           {list.map((slot) => {
-            const isSelected = selectedSlot?.hora_inicio === slot.hora_inicio;
+            const isSelected = selectedSlot?.inicio === slot.inicio;
             return (
               <button
-                key={slot.hora_inicio}
+                key={slot.inicio}
                 type="button"
                 disabled={!slot.disponible}
                 onClick={() => onSelectSlot(slot)}
+                title={slot.motivo || (slot.disponible ? 'Disponible' : 'No disponible')}
                 className={`flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-sm font-semibold transition-all ${
                   isSelected
                     ? 'border-[#123B50] bg-[#123B50] text-white shadow-sm dark:border-[#1687A8] dark:bg-[#1687A8]'
@@ -127,7 +138,7 @@ export default function SelectorSlots({
                 }`}
               >
                 <Clock className="h-3.5 w-3.5 shrink-0" />
-                <span>{slot.hora_inicio}</span>
+                <span>{slot.label || slot.inicio}</span>
               </button>
             );
           })}

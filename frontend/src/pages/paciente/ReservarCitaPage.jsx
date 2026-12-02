@@ -56,7 +56,7 @@ export function ReservarCitaPage() {
       const matchQuery =
         !q ||
         m.nombre.toLowerCase().includes(q) ||
-        (m.especialidad_nombre || '').toLowerCase().includes(q) ||
+        (m.especialidad || m.especialidad_nombre || '').toLowerCase().includes(q) ||
         (m.consultorio || '').toLowerCase().includes(q);
       return matchEsp && matchQuery;
     });
@@ -337,7 +337,7 @@ export function ReservarCitaPage() {
                             {medico.nombre}
                           </p>
                           <p className="text-xs font-medium text-[#1687A8]">
-                            {medico.especialidad_nombre || 'Medicina'}
+                            {medico.especialidad || medico.especialidad_nombre || 'Medicina'}
                           </p>
                           <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--mt-text-muted)]">
                             <span className="inline-flex items-center gap-1">
@@ -527,6 +527,7 @@ export function ReservarCitaPage() {
                   <p className="text-xs text-[var(--mt-text-muted)]">Especialidad</p>
                   <p className="text-sm font-semibold text-[var(--mt-text)]">
                     {selectedEspecialidad?.nombre ||
+                      selectedMedico?.especialidad ||
                       selectedMedico?.especialidad_nombre ||
                       'Pendiente por elegir'}
                   </p>
@@ -570,8 +571,8 @@ export function ReservarCitaPage() {
                   <p className="text-xs text-[var(--mt-text-muted)]">Horario</p>
                   <p className="text-sm font-semibold text-[var(--mt-text)]">
                     {selectedSlot
-                      ? `${selectedSlot.hora_inicio}${
-                          selectedSlot.hora_fin ? ` – ${selectedSlot.hora_fin}` : ''
+                      ? `${selectedSlot.label || selectedSlot.inicio}${
+                          selectedSlot.fin ? ` – ${selectedSlot.fin}` : ''
                         }`
                       : 'Pendiente por elegir'}
                   </p>

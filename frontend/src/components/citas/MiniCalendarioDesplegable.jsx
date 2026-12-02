@@ -34,6 +34,7 @@ export default function MiniCalendarioDesplegable({
 }) {
   const [open, setOpen] = useState(inline);
   const [diasMap, setDiasMap] = useState({});
+  const [maxLoadedISO, setMaxLoadedISO] = useState('');
   const [loading, setLoading] = useState(false);
 
   const initialCursor = useMemo(() => {
@@ -53,6 +54,7 @@ export default function MiniCalendarioDesplegable({
   useEffect(() => {
     if (!medicoId) {
       setDiasMap({});
+      setMaxLoadedISO('');
       return;
     }
 
@@ -61,15 +63,24 @@ export default function MiniCalendarioDesplegable({
       setLoading(true);
       try {
         const res = await apiRequest(`/horarios/${medicoId}/calendario?dias=21`);
-        if (!cancelled && res?.data) {
+        if (!cancelled && Array.isArray(res?.data)) {
           const map = {};
+          let maxIso = '';
           res.data.forEach((item) => {
-            map[item.fecha] = item;
+            const key = item.iso || item.fecha;
+            if (key) {
+              map[key] = item;
+              if (!maxIso || key > maxIso) maxIso = key;
+            }
           });
           setDiasMap(map);
+          setMaxLoadedISO(maxIso);
         }
       } catch {
-        if (!cancelled) setDiasMap({});
+        if (!cancelled) {
+          setDiasMap({});
+          setMaxLoadedISO('');
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -87,8 +98,9 @@ export default function MiniCalendarioDesplegable({
     const year = cursorMonth.getFullYear();
     const month = cursorMonth.getMonth();
     const firstDay = new Date(year, month, 1);
-    const startOffset = (firstDay.getDay() + 6) % 7; // Monday = 0
+    const startOffset = (firstDay.getDay() + 6) % 7; // Lunes = 0
     const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const hasCalendarData = Object.keys(diasMap).length > 0;
 
     const cells = [];
     for (let i = 0; i < startOffset; i += 1) {
@@ -99,15 +111,17 @@ export default function MiniCalendarioDesplegable({
       const iso = formatDateLocalISO(dateObj);
       const info = diasMap[iso];
       const isPast = iso < todayISO;
-      const isWeekend = dateObj.getDay() === 0 || dateObj.getDay() === 6;
+      const isSunday = dateObj.getDay() === 0;
+      const libres = info ? (info.slots_libres ?? info.disponibles ?? 0) : null;
 
       let status = 'unknown';
-      if (isPast) status = 'past';
-      else if (info) {
-        if (!info.trabaja) status = 'off';
-        else if (info.disponibles > 0) status = 'available';
-        else status = 'full';
-      } else if (isWeekend) {
+      if (isPast) {
+        status = 'past';
+      } else if (info) {
+        status = libres > 0 ? 'available' : 'full';
+      } else if (hasCalendarData && maxLoadedISO && iso <= maxLoadedISO) {
+        status = 'off';
+      } else if (isSunday) {
         status = 'off';
       }
 
@@ -115,11 +129,11 @@ export default function MiniCalendarioDesplegable({
         day,
         iso,
         status,
-        disponibles: info?.disponibles ?? null,
+        disponibles: libres,
       });
     }
     return cells;
-  }, [cursorMonth, diasMap, todayISO]);
+  }, [cursorMonth, diasMap, maxLoadedISO, todayISO]);
 
   const calendarBody = (
     <div className="rounded-xl border border-[var(--mt-border)] bg-[var(--mt-surface)] p-4 shadow-[0_8px_24px_rgba(18,59,80,0.08)]">
