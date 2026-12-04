@@ -20,6 +20,8 @@ services:
         value: "false"
       - key: APP_KEY
         sync: false
+      - key: APP_URL
+        value: https://mediturno-lkt7.onrender.com
       - key: APP_TIMEZONE
         value: America/Bogota
       - key: APP_LOCALE
