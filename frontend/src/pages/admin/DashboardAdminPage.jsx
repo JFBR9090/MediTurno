@@ -5,11 +5,16 @@ import {
   BarChart3,
   CalendarDays,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   Download,
   FileSpreadsheet,
+  FileText,
   Filter,
   Loader2,
+  MapPin,
+  Pencil,
   Plus,
   Power,
   Search,
@@ -24,6 +29,7 @@ import { formatDateLocalISO } from '../../utils/dateUtils';
 import { DashboardLayout } from '../../components/layout/DashboardLayout';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { Modal } from '../../components/ui/Modal';
+import { Drawer } from '../../components/ui/Drawer';
 import { Pagination } from '../../components/ui/Pagination';
 import { UserAvatar } from '../../components/common/UserAvatar';
 import { EmptyState } from '../../components/common/EmptyState';
@@ -32,6 +38,16 @@ import ModalEspecialidadAdmin from '../../components/admin/ModalEspecialidadAdmi
 import ModalPacienteAdmin from '../../components/admin/ModalPacienteAdmin';
 
 const PAGE_SIZE = 8;
+const DIAS_CAL = ['Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sa', 'Do'];
+const MESES = [
+  'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
+  'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre',
+];
+
+function parseISO(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
 
 export function DashboardAdminPage() {
   const {
@@ -42,8 +58,10 @@ export function DashboardAdminPage() {
     citas,
     metricasAdmin,
     agregarMedico,
+    editarMedico,
     toggleEstadoMedico,
     crearPacienteAdmin,
+    editarPacienteAdmin,
     crearEspecialidad,
     actualizarEspecialidad,
     toggleEspecialidad,
@@ -55,10 +73,12 @@ export function DashboardAdminPage() {
   const [sortAsc, setSortAsc] = useState(true);
   const [page, setPage] = useState(1);
 
-  // Modales
+  // Modal Profesional (Crear / Editar)
   const [modalMedicoOpen, setModalMedicoOpen] = useState(false);
+  const [medicoEditando, setMedicoEditando] = useState(null);
   const [savingMedico, setSavingMedico] = useState(false);
-  const [nuevoMedico, setNuevoMedico] = useState({
+  const [medicoFormError, setMedicoFormError] = useState('');
+  const [formMedico, setFormMedico] = useState({
     nombre: '',
     correo: '',
     tarjeta_profesional: '',
@@ -67,10 +87,22 @@ export function DashboardAdminPage() {
     duracion_cita_defecto_min: 30,
   });
 
+  // Otros Modales
   const [medicoHorarios, setMedicoHorarios] = useState(null);
   const [modalEspOpen, setModalEspOpen] = useState(false);
   const [espEditando, setEspEditando] = useState(null);
   const [modalPacienteOpen, setModalPacienteOpen] = useState(false);
+  const [pacienteEditando, setPacienteEditando] = useState(null);
+
+  // Calendario Global de Citas
+  const todayISO = useMemo(() => formatDateLocalISO(new Date()), []);
+  const [calSelectedDate, setCalSelectedDate] = useState(todayISO);
+  const [calMonth, setCalMonth] = useState(() => {
+    const d = parseISO(todayISO);
+    return new Date(d.getFullYear(), d.getMonth(), 1);
+  });
+  const [calMedicoFilter, setCalMedicoFilter] = useState('todos');
+  const [citaDrawer, setCitaDrawer] = useState(null);
 
   // Reportes
   const [filtroReporte, setFiltroReporte] = useState({
@@ -86,6 +118,34 @@ export function DashboardAdminPage() {
     setPage(1);
     setBusqueda('');
   }, [activeTab]);
+
+  const abrirNuevoMedico = () => {
+    setMedicoEditando(null);
+    setMedicoFormError('');
+    setFormMedico({
+      nombre: '',
+      correo: '',
+      tarjeta_profesional: '',
+      especialidad_id: '',
+      consultorio: '',
+      duracion_cita_defecto_min: 30,
+    });
+    setModalMedicoOpen(true);
+  };
+
+  const abrirEditarMedico = (medico) => {
+    setMedicoEditando(medico);
+    setMedicoFormError('');
+    setFormMedico({
+      nombre: medico.nombre || '',
+      correo: medico.correo || '',
+      tarjeta_profesional: medico.tarjeta_profesional || '',
+      especialidad_id: String(medico.especialidad_id || ''),
+      consultorio: medico.consultorio || '',
+      duracion_cita_defecto_min: medico.duracion_cita_defecto_min || 30,
+    });
+    setModalMedicoOpen(true);
+  };
 
   const cargarReportes = useCallback(async () => {
     setLoadingReporte(true);
@@ -114,8 +174,6 @@ export function DashboardAdminPage() {
       cargarReportes();
     }
   }, [activeTab, reporteData, cargarReportes]);
-
-  const todayISO = useMemo(() => formatDateLocalISO(new Date()), []);
 
   // KPIs reales
   const kpis = useMemo(() => {
@@ -158,7 +216,7 @@ export function DashboardAdminPage() {
         if (found) found.count += 1;
       }
 
-      const espName = c.especialidad_nombre || 'General';
+      const espName = c.especialidad || c.especialidad_nombre || 'General';
       espCounts[espName] = (espCounts[espName] || 0) + 1;
 
       if (c.hora_inicio) {
@@ -195,7 +253,84 @@ export function DashboardAdminPage() {
     };
   }, [citas]);
 
-  // Datos filtrados por tab
+  // Celdas y citas para la pestaña Calendario
+  const citasCalendarioFiltradas = useMemo(() => {
+    const q = busqueda.trim().toLowerCase();
+    return citas.filter((c) => {
+      const matchMedico =
+        calMedicoFilter === 'todos' || Number(c.medico_id) === Number(calMedicoFilter);
+      const matchQ =
+        !q ||
+        (c.paciente_nombre || '').toLowerCase().includes(q) ||
+        (c.medico_nombre || '').toLowerCase().includes(q) ||
+        (c.especialidad || c.especialidad_nombre || '').toLowerCase().includes(q) ||
+        (c.codigo_cita || '').toLowerCase().includes(q);
+      return matchMedico && matchQ;
+    });
+  }, [citas, calMedicoFilter, busqueda]);
+
+  const calMonthCells = useMemo(() => {
+    const year = calMonth.getFullYear();
+    const month = calMonth.getMonth();
+    const first = new Date(year, month, 1);
+    const offset = (first.getDay() + 6) % 7;
+    const total = new Date(year, month + 1, 0).getDate();
+
+    const countsByDate = {};
+    citasCalendarioFiltradas.forEach((c) => {
+      if (c.fecha) countsByDate[c.fecha] = (countsByDate[c.fecha] || 0) + 1;
+    });
+
+    const cells = [];
+    for (let i = 0; i < offset; i += 1) cells.push(null);
+    for (let d = 1; d <= total; d += 1) {
+      const iso = formatDateLocalISO(new Date(year, month, d));
+      cells.push({
+        day: d,
+        iso,
+        count: countsByDate[iso] || 0,
+      });
+    }
+    return cells;
+  }, [calMonth, citasCalendarioFiltradas]);
+
+  // Doctores con citas en la fecha seleccionada del calendario
+  const doctoresDelDia = useMemo(() => {
+    const citasDia = citasCalendarioFiltradas
+      .filter((c) => c.fecha === calSelectedDate)
+      .sort((a, b) => (a.hora_inicio || '').localeCompare(b.hora_inicio || ''));
+
+    const gruposMap = new Map();
+    citasDia.forEach((cita) => {
+      const key = cita.medico_id || cita.medico_nombre || 'sin-medico';
+      if (!gruposMap.has(key)) {
+        const medicoObj = medicos.find((m) => Number(m.id) === Number(cita.medico_id));
+        gruposMap.set(key, {
+          medicoId: cita.medico_id,
+          medicoNombre: cita.medico_nombre || medicoObj?.nombre || 'Profesional',
+          especialidad:
+            cita.especialidad ||
+            cita.especialidad_nombre ||
+            medicoObj?.especialidad ||
+            'Medicina',
+          consultorio: cita.consultorio || medicoObj?.consultorio || 'Consultorio asignado',
+          citas: [],
+        });
+      }
+      gruposMap.get(key).citas.push(cita);
+    });
+
+    return Array.from(gruposMap.values()).sort((a, b) =>
+      a.medicoNombre.localeCompare(b.medicoNombre)
+    );
+  }, [citasCalendarioFiltradas, calSelectedDate, medicos]);
+
+  const totalCitasCalDia = useMemo(
+    () => doctoresDelDia.reduce((acc, g) => acc + g.citas.length, 0),
+    [doctoresDelDia]
+  );
+
+  // Datos filtrados por tab de tabla
   const filteredRows = useMemo(() => {
     const q = busqueda.trim().toLowerCase();
     let list = [];
@@ -244,7 +379,7 @@ export function DashboardAdminPage() {
           (c.codigo_cita || '').toLowerCase().includes(q) ||
           (c.paciente_nombre || '').toLowerCase().includes(q) ||
           (c.medico_nombre || '').toLowerCase().includes(q) ||
-          (c.especialidad_nombre || '').toLowerCase().includes(q)
+          (c.especialidad || c.especialidad_nombre || '').toLowerCase().includes(q)
       );
     }
 
@@ -256,26 +391,35 @@ export function DashboardAdminPage() {
     return filteredRows.slice(start, start + PAGE_SIZE);
   }, [filteredRows, page]);
 
-  const handleCrearMedico = async (e) => {
+  const handleGuardarMedico = async (e) => {
     e.preventDefault();
     setSavingMedico(true);
+    setMedicoFormError('');
     try {
-      await agregarMedico({
-        ...nuevoMedico,
-        especialidad_id: Number(nuevoMedico.especialidad_id),
-        duracion_cita_defecto_min: Number(nuevoMedico.duracion_cita_defecto_min) || 30,
-      });
+      const payload = {
+        ...formMedico,
+        especialidad_id: Number(formMedico.especialidad_id),
+        duracion_cita_defecto_min: Number(formMedico.duracion_cita_defecto_min) || 30,
+      };
+      if (medicoEditando) {
+        await editarMedico(medicoEditando.id, payload);
+        showToast({
+          type: 'success',
+          title: 'Profesional actualizado',
+          message: `Se guardaron los cambios de ${formMedico.nombre}.`,
+        });
+      } else {
+        await agregarMedico(payload);
+        showToast({
+          type: 'success',
+          title: 'Profesional creado',
+          message: `${formMedico.nombre} quedó habilitado con horario estándar.`,
+        });
+      }
       setModalMedicoOpen(false);
-      setNuevoMedico({
-        nombre: '',
-        correo: '',
-        tarjeta_profesional: '',
-        especialidad_id: '',
-        consultorio: '',
-        duracion_cita_defecto_min: 30,
-      });
-    } catch {
-      // handled in context toast
+      setMedicoEditando(null);
+    } catch (err) {
+      setMedicoFormError(err.message || 'No fue posible guardar la información del profesional.');
     } finally {
       setSavingMedico(false);
     }
@@ -309,7 +453,7 @@ export function DashboardAdminPage() {
           r.hora_fin || '',
           `"${(r.paciente_nombre || '').replace(/"/g, '""')}"`,
           `"${(r.medico_nombre || '').replace(/"/g, '""')}"`,
-          `"${(r.especialidad_nombre || '').replace(/"/g, '""')}"`,
+          `"${(r.especialidad || r.especialidad_nombre || '').replace(/"/g, '""')}"`,
           r.estado || '',
           `"${(r.consultorio || '').replace(/"/g, '""')}"`,
         ].join(',')
@@ -333,12 +477,15 @@ export function DashboardAdminPage() {
   return (
     <DashboardLayout
       title="Panel Administrativo"
-      subtitle="Supervisión operativa, analítica de demanda y gestión de talento médico."
+      subtitle="Supervisión operativa, calendario global de citas, analítica y gestión de usuarios."
       actions={
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={() => setModalPacienteOpen(true)}
+            onClick={() => {
+              setPacienteEditando(null);
+              setModalPacienteOpen(true);
+            }}
             className="btn-secondary text-xs"
           >
             <UserPlus className="h-4 w-4" />
@@ -346,7 +493,7 @@ export function DashboardAdminPage() {
           </button>
           <button
             type="button"
-            onClick={() => setModalMedicoOpen(true)}
+            onClick={abrirNuevoMedico}
             className="btn-primary text-xs"
           >
             <Plus className="h-4 w-4" />
@@ -413,7 +560,6 @@ export function DashboardAdminPage() {
 
       {/* SECCIÓN 2: Analítica real */}
       <section className="mb-6 grid gap-4 lg:grid-cols-3">
-        {/* Citas por día de la semana */}
         <div className="card-surface p-5">
           <div className="mb-4 flex items-center justify-between">
             <div>
@@ -449,7 +595,6 @@ export function DashboardAdminPage() {
           </div>
         </div>
 
-        {/* Distribución por especialidad */}
         <div className="card-surface p-5">
           <div className="mb-4 flex items-center justify-between">
             <div>
@@ -488,7 +633,6 @@ export function DashboardAdminPage() {
           )}
         </div>
 
-        {/* Horas pico */}
         <div className="card-surface p-5">
           <div className="mb-4 flex items-center justify-between">
             <div>
@@ -529,9 +673,8 @@ export function DashboardAdminPage() {
         </div>
       </section>
 
-      {/* SECCIÓN 3: Gestión y Tablas */}
+      {/* SECCIÓN 3: Gestión, Calendario y Tablas */}
       <section className="card-surface overflow-hidden">
-        {/* Tabs + Buscador */}
         <div className="flex flex-col gap-3 border-b border-[var(--mt-border)] px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap gap-1.5">
             {[
@@ -541,21 +684,26 @@ export function DashboardAdminPage() {
                 label: `Especialidades (${(especialidadesAdmin.length > 0 ? especialidadesAdmin : especialidades).length})`,
               },
               { id: 'pacientes', label: `Pacientes (${pacientes.length})` },
+              { id: 'calendario', label: 'Calendario de Citas', icon: CalendarDays },
               { id: 'reportes', label: 'Reportes y Citas' },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id)}
-                className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
-                  activeTab === tab.id
-                    ? 'bg-[#123B50] text-white dark:bg-[#1687A8]'
-                    : 'bg-[var(--mt-surface-alt)] text-[var(--mt-text-muted)] hover:text-[var(--mt-text)]'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+            ].map((tab) => {
+              const Icon = tab.icon;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
+                    activeTab === tab.id
+                      ? 'bg-[#123B50] text-white dark:bg-[#1687A8]'
+                      : 'bg-[var(--mt-surface-alt)] text-[var(--mt-text-muted)] hover:text-[var(--mt-text)]'
+                  }`}
+                >
+                  {Icon && <Icon className="h-3.5 w-3.5" />}
+                  {tab.label}
+                </button>
+              );
+            })}
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -568,12 +716,16 @@ export function DashboardAdminPage() {
                   setBusqueda(e.target.value);
                   setPage(1);
                 }}
-                placeholder="Buscar en la tabla..."
+                placeholder={
+                  activeTab === 'calendario'
+                    ? 'Buscar médico o paciente...'
+                    : 'Buscar en la tabla...'
+                }
                 className="input-field pl-9 text-xs"
               />
             </div>
 
-            {activeTab !== 'reportes' && (
+            {activeTab !== 'reportes' && activeTab !== 'calendario' && (
               <button
                 type="button"
                 onClick={() => setSortAsc((s) => !s)}
@@ -600,6 +752,218 @@ export function DashboardAdminPage() {
             )}
           </div>
         </div>
+
+        {/* VISTA CALENDARIO GLOBAL DE CITAS POR MÉDICO */}
+        {activeTab === 'calendario' && (
+          <div className="grid gap-6 p-5 lg:grid-cols-12">
+            {/* Minicalendario mensual + filtro por médico */}
+            <aside className="space-y-4 lg:col-span-4 xl:col-span-4">
+              <div className="rounded-xl border border-[var(--mt-border)] bg-[var(--mt-surface-alt)]/60 p-4">
+                <div className="mb-3 flex items-center justify-between">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setCalMonth(new Date(calMonth.getFullYear(), calMonth.getMonth() - 1, 1))
+                    }
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--mt-border)] bg-[var(--mt-surface)] text-[var(--mt-text-muted)] hover:text-[var(--mt-text)]"
+                    aria-label="Mes anterior"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                  <span className="font-heading text-sm font-bold capitalize text-[var(--mt-text)]">
+                    {MESES[calMonth.getMonth()]} {calMonth.getFullYear()}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setCalMonth(new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 1))
+                    }
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--mt-border)] bg-[var(--mt-surface)] text-[var(--mt-text-muted)] hover:text-[var(--mt-text)]"
+                    aria-label="Mes siguiente"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </div>
+
+                <div className="mb-1.5 grid grid-cols-7 gap-1 text-center">
+                  {DIAS_CAL.map((d) => (
+                    <span
+                      key={d}
+                      className="text-[11px] font-semibold text-[var(--mt-text-muted)]"
+                    >
+                      {d}
+                    </span>
+                  ))}
+                </div>
+
+                <div className="grid grid-cols-7 gap-1">
+                  {calMonthCells.map((cell, idx) => {
+                    if (!cell) return <div key={`cal-empty-${idx}`} className="h-10" />;
+                    const isSelected = cell.iso === calSelectedDate;
+                    const isToday = cell.iso === todayISO;
+                    return (
+                      <button
+                        key={cell.iso}
+                        type="button"
+                        onClick={() => setCalSelectedDate(cell.iso)}
+                        className={`relative flex h-10 flex-col items-center justify-center rounded-lg text-xs font-semibold transition-colors ${
+                          isSelected
+                            ? 'bg-[#123B50] text-white dark:bg-[#1687A8]'
+                            : 'bg-[var(--mt-surface)] text-[var(--mt-text)] hover:bg-[#E8F3F5] dark:hover:bg-[#1687A8]/15'
+                        } ${isToday && !isSelected ? 'ring-1 ring-[#1687A8]' : ''}`}
+                      >
+                        <span>{cell.day}</span>
+                        {cell.count > 0 && (
+                          <span
+                            className={`mt-0.5 rounded-full px-1 text-[9px] font-bold leading-tight ${
+                              isSelected
+                                ? 'bg-white/25 text-white'
+                                : 'bg-[#E8F3F5] text-[#123B50] dark:bg-[#1687A8]/25 dark:text-[#2296B8]'
+                            }`}
+                          >
+                            {cell.count}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="mt-3 flex items-center justify-between border-t border-[var(--mt-border)] pt-3">
+                  <span className="text-[11px] text-[var(--mt-text-muted)]">
+                    El número indica citas del día
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCalSelectedDate(todayISO);
+                      const d = parseISO(todayISO);
+                      setCalMonth(new Date(d.getFullYear(), d.getMonth(), 1));
+                    }}
+                    className="text-xs font-semibold text-[#1687A8] hover:underline"
+                  >
+                    Ir a hoy
+                  </button>
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-[var(--mt-border)] bg-[var(--mt-surface-alt)]/60 p-4">
+                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[var(--mt-text-muted)]">
+                  Filtrar por profesional
+                </label>
+                <select
+                  value={calMedicoFilter}
+                  onChange={(e) => setCalMedicoFilter(e.target.value)}
+                  className="input-field text-xs"
+                >
+                  <option value="todos">Todos los profesionales</option>
+                  {medicos.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.nombre} — {m.especialidad || m.especialidad_nombre || 'General'}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </aside>
+
+            {/* Listado de doctores con citas en el día seleccionado */}
+            <div className="space-y-4 lg:col-span-8 xl:col-span-8">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--mt-border)] bg-[var(--mt-surface-alt)] px-4 py-3">
+                <div>
+                  <h3 className="font-heading text-base font-bold capitalize text-[var(--mt-text)]">
+                    {parseISO(calSelectedDate).toLocaleDateString('es-ES', {
+                      weekday: 'long',
+                      day: 'numeric',
+                      month: 'long',
+                      year: 'numeric',
+                    })}
+                  </h3>
+                  <p className="text-xs text-[var(--mt-text-muted)]">
+                    {doctoresDelDia.length}{' '}
+                    {doctoresDelDia.length === 1 ? 'profesional con citas' : 'profesionales con citas'} ·{' '}
+                    <strong className="text-[var(--mt-text)]">{totalCitasCalDia}</strong>{' '}
+                    {totalCitasCalDia === 1 ? 'cita en total' : 'citas en total'}
+                  </p>
+                </div>
+              </div>
+
+              {doctoresDelDia.length === 0 ? (
+                <EmptyState
+                  icon={CalendarDays}
+                  title="Sin citas médicas para esta fecha"
+                  description="No hay doctores con citas programadas en este día con los filtros seleccionados."
+                />
+              ) : (
+                <div className="space-y-4">
+                  {doctoresDelDia.map((grupo) => (
+                    <div
+                      key={grupo.medicoId || grupo.medicoNombre}
+                      className="overflow-hidden rounded-xl border border-[var(--mt-border)] bg-[var(--mt-surface)]"
+                    >
+                      {/* Cabecera del Doctor */}
+                      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--mt-border)] bg-[var(--mt-surface-alt)]/70 px-4 py-3">
+                        <div className="flex items-center gap-3">
+                          <UserAvatar nombre={grupo.medicoNombre} size="md" />
+                          <div>
+                            <p className="font-heading text-sm font-bold text-[var(--mt-text)]">
+                              {grupo.medicoNombre}
+                            </p>
+                            <p className="text-xs text-[var(--mt-text-muted)]">
+                              <span className="font-medium text-[#1687A8]">
+                                {grupo.especialidad}
+                              </span>{' '}
+                              · {grupo.consultorio}
+                            </p>
+                          </div>
+                        </div>
+
+                        <span className="rounded-full bg-[#E8F3F5] px-2.5 py-1 text-xs font-semibold text-[#123B50] dark:bg-[#1687A8]/20 dark:text-[#2296B8]">
+                          {grupo.citas.length} {grupo.citas.length === 1 ? 'cita' : 'citas'}
+                        </span>
+                      </div>
+
+                      {/* Citas de este doctor ese día */}
+                      <div className="divide-y divide-[var(--mt-border)]">
+                        {grupo.citas.map((cita) => (
+                          <button
+                            key={cita.id}
+                            type="button"
+                            onClick={() => setCitaDrawer(cita)}
+                            className="flex w-full flex-col gap-2 px-4 py-3 text-left transition-colors hover:bg-[var(--mt-surface-alt)]/60 sm:flex-row sm:items-center sm:justify-between"
+                          >
+                            <div className="flex items-center gap-3">
+                              <div className="flex w-24 shrink-0 items-center justify-center gap-1 rounded-lg border border-[var(--mt-border)] bg-[var(--mt-surface-alt)] px-2 py-1.5 text-xs font-bold text-[#123B50] dark:text-[#2296B8]">
+                                <Clock className="h-3.5 w-3.5 shrink-0" />
+                                <span>{cita.hora_inicio?.slice(0, 5)}</span>
+                                <span className="font-normal text-[var(--mt-text-muted)]">
+                                  – {cita.hora_fin?.slice(0, 5)}
+                                </span>
+                              </div>
+
+                              <div className="min-w-0">
+                                <p className="truncate text-sm font-semibold text-[var(--mt-text)]">
+                                  {cita.paciente_nombre || 'Paciente'}
+                                </p>
+                                <p className="truncate text-xs text-[var(--mt-text-muted)]">
+                                  {cita.codigo_cita || `#${cita.id}`}
+                                  {cita.paciente_documento ? ` · ${cita.paciente_documento}` : ''}
+                                </p>
+                              </div>
+                            </div>
+
+                            <div className="flex items-center gap-2">
+                              <StatusBadge estado={cita.estado} />
+                            </div>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
 
         {/* Filtros de reportes */}
         {activeTab === 'reportes' && (
@@ -763,6 +1127,14 @@ export function DashboardAdminPage() {
                         <div className="inline-flex items-center gap-2">
                           <button
                             type="button"
+                            onClick={() => abrirEditarMedico(medico)}
+                            className="btn-secondary px-2.5 py-1.5 text-xs"
+                          >
+                            <Pencil className="h-3.5 w-3.5" />
+                            Editar
+                          </button>
+                          <button
+                            type="button"
                             onClick={() => setMedicoHorarios(medico)}
                             className="btn-secondary px-2.5 py-1.5 text-xs"
                           >
@@ -844,6 +1216,7 @@ export function DashboardAdminPage() {
                               }}
                               className="btn-secondary px-2.5 py-1.5 text-xs"
                             >
+                              <Pencil className="h-3.5 w-3.5" />
                               Editar
                             </button>
                             <button
@@ -883,6 +1256,7 @@ export function DashboardAdminPage() {
                     <th className="px-5 py-3">Documento</th>
                     <th className="px-5 py-3">Teléfono</th>
                     <th className="px-5 py-3">Correo</th>
+                    <th className="px-5 py-3 text-right">Acciones</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--mt-border)]">
@@ -894,9 +1268,16 @@ export function DashboardAdminPage() {
                       <td className="px-5 py-3.5">
                         <div className="flex items-center gap-3">
                           <UserAvatar nombre={p.nombre} apellido={p.apellido} size="sm" />
-                          <span className="font-semibold text-[var(--mt-text)]">
-                            {p.nombre} {p.apellido}
-                          </span>
+                          <div>
+                            <span className="font-semibold text-[var(--mt-text)]">
+                              {p.nombre} {p.apellido}
+                            </span>
+                            {typeof p.citas_count === 'number' && (
+                              <p className="text-xs text-[var(--mt-text-muted)]">
+                                {p.citas_count} {p.citas_count === 1 ? 'cita' : 'citas'}
+                              </p>
+                            )}
+                          </div>
                         </div>
                       </td>
                       <td className="px-5 py-3.5 font-mono text-xs text-[var(--mt-text-muted)]">
@@ -907,6 +1288,19 @@ export function DashboardAdminPage() {
                       </td>
                       <td className="px-5 py-3.5 text-[var(--mt-text-muted)]">
                         {p.correo || '—'}
+                      </td>
+                      <td className="px-5 py-3.5 text-right">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setPacienteEditando(p);
+                            setModalPacienteOpen(true);
+                          }}
+                          className="btn-secondary px-2.5 py-1.5 text-xs"
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                          Editar
+                        </button>
                       </td>
                     </tr>
                   ))}
@@ -955,7 +1349,7 @@ export function DashboardAdminPage() {
                       <td className="px-5 py-3.5">
                         <p className="text-[var(--mt-text)]">{c.medico_nombre}</p>
                         <p className="text-xs text-[var(--mt-text-muted)]">
-                          {c.especialidad_nombre}
+                          {c.especialidad || c.especialidad_nombre || 'General'}
                         </p>
                       </td>
                       <td className="px-5 py-3.5">
@@ -969,22 +1363,116 @@ export function DashboardAdminPage() {
           </div>
         )}
 
-        <Pagination
-          currentPage={page}
-          totalItems={filteredRows.length}
-          pageSize={PAGE_SIZE}
-          onPageChange={setPage}
-        />
+        {activeTab !== 'calendario' && (
+          <Pagination
+            currentPage={page}
+            totalItems={filteredRows.length}
+            pageSize={PAGE_SIZE}
+            onPageChange={setPage}
+          />
+        )}
       </section>
 
-      {/* Modal Agregar Profesional */}
+      {/* Drawer de detalle de cita desde el Calendario Admin */}
+      <Drawer
+        isOpen={Boolean(citaDrawer)}
+        onClose={() => setCitaDrawer(null)}
+        title="Detalle de Cita Médica"
+        subtitle={citaDrawer ? `Comprobante ${citaDrawer.codigo_cita || `#${citaDrawer.id}`}` : ''}
+      >
+        {citaDrawer && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between rounded-xl border border-[var(--mt-border)] bg-[var(--mt-surface-alt)] p-4">
+              <div>
+                <p className="text-xs text-[var(--mt-text-muted)]">Paciente</p>
+                <p className="font-heading text-base font-bold text-[var(--mt-text)]">
+                  {citaDrawer.paciente_nombre || 'Paciente'}
+                </p>
+                {citaDrawer.paciente_documento && (
+                  <p className="text-xs text-[var(--mt-text-muted)]">
+                    {citaDrawer.paciente_documento}
+                  </p>
+                )}
+              </div>
+              <StatusBadge estado={citaDrawer.estado} />
+            </div>
+
+            <div className="space-y-3 text-sm">
+              <div className="flex items-center gap-3">
+                <Stethoscope className="h-4 w-4 shrink-0 text-[#1687A8]" />
+                <div>
+                  <p className="font-semibold text-[var(--mt-text)]">
+                    {citaDrawer.medico_nombre}
+                  </p>
+                  <p className="text-xs text-[var(--mt-text-muted)]">
+                    {citaDrawer.especialidad || citaDrawer.especialidad_nombre || 'Medicina'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <CalendarDays className="h-4 w-4 shrink-0 text-[#1687A8]" />
+                <span className="capitalize text-[var(--mt-text)]">
+                  {citaDrawer.fecha
+                    ? parseISO(citaDrawer.fecha).toLocaleDateString('es-ES', {
+                        weekday: 'long',
+                        day: 'numeric',
+                        month: 'long',
+                        year: 'numeric',
+                      })
+                    : ''}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <Clock className="h-4 w-4 shrink-0 text-[#1687A8]" />
+                <span className="text-[var(--mt-text)]">
+                  {citaDrawer.hora_inicio?.slice(0, 5)} – {citaDrawer.hora_fin?.slice(0, 5)}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-3">
+                <MapPin className="h-4 w-4 shrink-0 text-[#1687A8]" />
+                <span className="text-[var(--mt-text)]">
+                  {citaDrawer.consultorio || 'Consultorio asignado'}
+                </span>
+              </div>
+
+              <div className="rounded-xl border border-[var(--mt-border)] p-4">
+                <div className="mb-1.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--mt-text-muted)]">
+                  <FileText className="h-3.5 w-3.5 text-[#1687A8]" />
+                  Motivo de consulta
+                </div>
+                <p className="text-sm text-[var(--mt-text)]">
+                  {citaDrawer.motivo_consulta || 'Sin motivo registrado.'}
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+      </Drawer>
+
+      {/* Modal Agregar / Editar Profesional */}
       <Modal
         isOpen={modalMedicoOpen}
-        onClose={() => setModalMedicoOpen(false)}
-        title="Agregar Profesional de Salud"
-        subtitle="Registra un nuevo médico y asigna su especialidad y consultorio."
+        onClose={() => {
+          setModalMedicoOpen(false);
+          setMedicoEditando(null);
+        }}
+        title={medicoEditando ? 'Editar Profesional de Salud' : 'Agregar Profesional de Salud'}
+        subtitle={
+          medicoEditando
+            ? 'Actualiza la especialidad, consultorio y datos de contacto del médico.'
+            : 'Registra un nuevo médico y asigna su especialidad y consultorio.'
+        }
       >
-        <form onSubmit={handleCrearMedico} className="space-y-4">
+        <form onSubmit={handleGuardarMedico} className="space-y-4">
+          {medicoFormError && (
+            <div className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300">
+              {medicoFormError}
+            </div>
+          )}
+
           <div>
             <label className="mb-1.5 block text-xs font-semibold text-[var(--mt-text)]">
               Nombre completo
@@ -992,8 +1480,9 @@ export function DashboardAdminPage() {
             <input
               type="text"
               required
-              value={nuevoMedico.nombre}
-              onChange={(e) => setNuevoMedico((p) => ({ ...p, nombre: e.target.value }))}
+              minLength={4}
+              value={formMedico.nombre}
+              onChange={(e) => setFormMedico((p) => ({ ...p, nombre: e.target.value }))}
               placeholder="Ej. Dra. Laura Gómez"
               className="input-field"
             />
@@ -1007,8 +1496,8 @@ export function DashboardAdminPage() {
               <input
                 type="email"
                 required
-                value={nuevoMedico.correo}
-                onChange={(e) => setNuevoMedico((p) => ({ ...p, correo: e.target.value }))}
+                value={formMedico.correo}
+                onChange={(e) => setFormMedico((p) => ({ ...p, correo: e.target.value }))}
                 placeholder="laura.gomez@mediturno.com"
                 className="input-field"
               />
@@ -1020,9 +1509,10 @@ export function DashboardAdminPage() {
               <input
                 type="text"
                 required
-                value={nuevoMedico.tarjeta_profesional}
+                minLength={4}
+                value={formMedico.tarjeta_profesional}
                 onChange={(e) =>
-                  setNuevoMedico((p) => ({ ...p, tarjeta_profesional: e.target.value }))
+                  setFormMedico((p) => ({ ...p, tarjeta_profesional: e.target.value }))
                 }
                 placeholder="TP-90482"
                 className="input-field"
@@ -1037,9 +1527,9 @@ export function DashboardAdminPage() {
               </label>
               <select
                 required
-                value={nuevoMedico.especialidad_id}
+                value={formMedico.especialidad_id}
                 onChange={(e) =>
-                  setNuevoMedico((p) => ({ ...p, especialidad_id: e.target.value }))
+                  setFormMedico((p) => ({ ...p, especialidad_id: e.target.value }))
                 }
                 className="input-field"
               >
@@ -1058,8 +1548,9 @@ export function DashboardAdminPage() {
               <input
                 type="text"
                 required
-                value={nuevoMedico.consultorio}
-                onChange={(e) => setNuevoMedico((p) => ({ ...p, consultorio: e.target.value }))}
+                minLength={3}
+                value={formMedico.consultorio}
+                onChange={(e) => setFormMedico((p) => ({ ...p, consultorio: e.target.value }))}
                 placeholder="Consultorio 204"
                 className="input-field"
               />
@@ -1070,23 +1561,28 @@ export function DashboardAdminPage() {
             <label className="mb-1.5 block text-xs font-semibold text-[var(--mt-text)]">
               Duración estándar de cita (minutos)
             </label>
-            <input
-              type="number"
-              min={15}
-              max={90}
-              step={5}
-              value={nuevoMedico.duracion_cita_defecto_min}
+            <select
+              value={formMedico.duracion_cita_defecto_min}
               onChange={(e) =>
-                setNuevoMedico((p) => ({ ...p, duracion_cita_defecto_min: e.target.value }))
+                setFormMedico((p) => ({ ...p, duracion_cita_defecto_min: Number(e.target.value) }))
               }
               className="input-field"
-            />
+            >
+              {[15, 20, 30, 45, 60].map((min) => (
+                <option key={min} value={min}>
+                  {min} minutos
+                </option>
+              ))}
+            </select>
           </div>
 
           <div className="flex justify-end gap-2 border-t border-[var(--mt-border)] pt-4">
             <button
               type="button"
-              onClick={() => setModalMedicoOpen(false)}
+              onClick={() => {
+                setModalMedicoOpen(false);
+                setMedicoEditando(null);
+              }}
               className="btn-secondary"
             >
               Cancelar
@@ -1097,7 +1593,7 @@ export function DashboardAdminPage() {
               ) : (
                 <CheckCircle2 className="h-4 w-4" />
               )}
-              Guardar Profesional
+              {medicoEditando ? 'Guardar Cambios' : 'Guardar Profesional'}
             </button>
           </div>
         </form>
@@ -1133,10 +1629,29 @@ export function DashboardAdminPage() {
 
       {modalPacienteOpen && (
         <ModalPacienteAdmin
-          onClose={() => setModalPacienteOpen(false)}
-          onSave={async (payload) => {
-            await crearPacienteAdmin(payload);
+          paciente={pacienteEditando}
+          onClose={() => {
             setModalPacienteOpen(false);
+            setPacienteEditando(null);
+          }}
+          onSave={async (payload) => {
+            if (pacienteEditando) {
+              await editarPacienteAdmin(pacienteEditando.id, payload);
+              showToast({
+                type: 'success',
+                title: 'Paciente actualizado',
+                message: 'Los datos del paciente se actualizaron correctamente.',
+              });
+            } else {
+              await crearPacienteAdmin(payload);
+              showToast({
+                type: 'success',
+                title: 'Paciente registrado',
+                message: 'El paciente fue creado correctamente.',
+              });
+            }
+            setModalPacienteOpen(false);
+            setPacienteEditando(null);
           }}
         />
       )}

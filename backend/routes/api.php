@@ -53,9 +53,11 @@ Route::middleware('auth')->group(function () {
 
     // Profesionales y Pacientes (Admin)
     Route::post('/medicos', [CatalogoController::class, 'storeMedico'])->middleware('role:administrador');
+    Route::put('/medicos/{medico}', [CatalogoController::class, 'updateMedico'])->middleware('role:administrador');
     Route::patch('/medicos/{medico}/toggle', [CatalogoController::class, 'toggleMedico'])->middleware('role:administrador');
     Route::get('/pacientes', [CatalogoController::class, 'pacientes'])->middleware('role:administrador');
     Route::post('/pacientes', [CatalogoController::class, 'storePaciente'])->middleware('role:administrador');
+    Route::put('/pacientes/{paciente}', [CatalogoController::class, 'updatePaciente'])->middleware('role:administrador');
 
     // Horarios y Bloqueos (Médico / Admin)
     Route::post('/horarios/{medico}', [AgendaController::class, 'guardarHorario'])->middleware('role:administrador,medico,profesional');

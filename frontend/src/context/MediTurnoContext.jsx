@@ -198,6 +198,30 @@ export function MediTurnoProvider({ children }) {
     return res.data;
   }, []);
 
+  const editarMedico = useCallback(
+    async (medicoId, medicoData) => {
+      const res = await apiRequest(`/medicos/${medicoId}`, {
+        method: 'PUT',
+        body: {
+          nombre: medicoData.nombre.trim(),
+          correo: medicoData.correo.trim().toLowerCase(),
+          tarjeta_profesional: medicoData.tarjeta_profesional.trim().toUpperCase(),
+          especialidad_id: Number(medicoData.especialidad_id),
+          consultorio: medicoData.consultorio.trim(),
+          duracion_cita_defecto_min: Number(medicoData.duracion_cita_defecto_min) || 30,
+        },
+      });
+      if (res?.data) {
+        setMedicos((prev) =>
+          prev.map((m) => (m.id === medicoId ? res.data : m))
+        );
+        await cargarDatosPrivados();
+      }
+      return res.data;
+    },
+    [cargarDatosPrivados]
+  );
+
   const toggleEstadoMedico = useCallback(async (medicoId) => {
     const res = await apiRequest(`/medicos/${medicoId}/toggle`, {
       method: 'PATCH',
@@ -217,6 +241,23 @@ export function MediTurnoProvider({ children }) {
       });
       if (res?.data) {
         setPacientes((prev) => [res.data, ...prev]);
+        await cargarDatosPrivados();
+      }
+      return res.data;
+    },
+    [cargarDatosPrivados]
+  );
+
+  const editarPacienteAdmin = useCallback(
+    async (pacienteId, payload) => {
+      const res = await apiRequest(`/pacientes/${pacienteId}`, {
+        method: 'PUT',
+        body: payload,
+      });
+      if (res?.data) {
+        setPacientes((prev) =>
+          prev.map((p) => (p.id === pacienteId ? res.data : p))
+        );
         await cargarDatosPrivados();
       }
       return res.data;
@@ -282,8 +323,10 @@ export function MediTurnoProvider({ children }) {
     reprogramarCita,
     actualizarEstadoCitaMedico,
     agregarMedico,
+    editarMedico,
     toggleEstadoMedico,
     crearPacienteAdmin,
+    editarPacienteAdmin,
     crearEspecialidad,
     actualizarEspecialidad,
     toggleEspecialidad,

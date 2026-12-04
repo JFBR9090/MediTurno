@@ -1,19 +1,54 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CheckCircle2, Loader2 } from 'lucide-react';
 import { Modal } from '../ui/Modal';
 
-export default function ModalPacienteAdmin({ onClose, onSave }) {
+export default function ModalPacienteAdmin({ paciente = null, onClose, onSave }) {
+  const isEditing = Boolean(paciente);
   const [form, setForm] = useState({
     nombre: '',
     apellido: '',
     tipo_documento: 'CC',
     numero_documento: '',
+    fecha_nacimiento: '',
     telefono: '',
     correo: '',
     password: '',
   });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (paciente) {
+      const partes = (paciente.nombre || '').trim().split(/\s+/);
+      const nombres = paciente.nombres || partes[0] || '';
+      const apellidos =
+        paciente.apellidos || (partes.length > 1 ? partes.slice(1).join(' ') : '');
+      setForm({
+        nombre: nombres,
+        apellido: apellidos,
+        tipo_documento: paciente.tipo_documento || 'CC',
+        numero_documento: paciente.numero_documento || '',
+        fecha_nacimiento: paciente.fecha_nacimiento || '',
+        telefono: paciente.telefono || '',
+        correo: paciente.correo || '',
+        password: '',
+      });
+    } else {
+      setForm({
+        nombre: '',
+        apellido: '',
+        tipo_documento: 'CC',
+        numero_documento: '',
+        fecha_nacimiento: '',
+        telefono: '',
+        correo: '',
+        password: '',
+      });
+    }
+    setError('');
+  }, [paciente]);
+
+  const todayISO = new Date().toISOString().split('T')[0];
 
   const handleChange = (field) => (e) => {
     setForm((prev) => ({ ...prev, [field]: e.target.value }));
@@ -24,9 +59,13 @@ export default function ModalPacienteAdmin({ onClose, onSave }) {
     setSubmitting(true);
     setError('');
     try {
-      await onSave(form);
+      const payload = { ...form };
+      if (isEditing && !payload.password) {
+        delete payload.password;
+      }
+      await onSave(payload);
     } catch (err) {
-      setError(err.message || 'No fue posible registrar al paciente.');
+      setError(err.message || 'No fue posible guardar la información del paciente.');
     } finally {
       setSubmitting(false);
     }
@@ -36,8 +75,12 @@ export default function ModalPacienteAdmin({ onClose, onSave }) {
     <Modal
       isOpen={true}
       onClose={onClose}
-      title="Registrar Nuevo Paciente"
-      subtitle="Crea una cuenta de paciente desde el panel administrativo."
+      title={isEditing ? 'Editar Paciente' : 'Registrar Nuevo Paciente'}
+      subtitle={
+        isEditing
+          ? 'Actualiza los datos personales y de contacto del paciente.'
+          : 'Crea una cuenta de paciente desde el panel administrativo.'
+      }
       maxWidth="max-w-lg"
     >
       <form onSubmit={handleSubmit} className="space-y-4">
@@ -55,6 +98,7 @@ export default function ModalPacienteAdmin({ onClose, onSave }) {
             <input
               type="text"
               required
+              minLength={2}
               value={form.nombre}
               onChange={handleChange('nombre')}
               placeholder="Ej. María"
@@ -68,6 +112,7 @@ export default function ModalPacienteAdmin({ onClose, onSave }) {
             <input
               type="text"
               required
+              minLength={2}
               value={form.apellido}
               onChange={handleChange('apellido')}
               placeholder="Ej. Rodríguez"
@@ -99,6 +144,8 @@ export default function ModalPacienteAdmin({ onClose, onSave }) {
             <input
               type="text"
               required
+              pattern="\d{5,15}"
+              title="Solo números, entre 5 y 15 dígitos"
               value={form.numero_documento}
               onChange={handleChange('numero_documento')}
               placeholder="1020304050"
@@ -110,17 +157,35 @@ export default function ModalPacienteAdmin({ onClose, onSave }) {
         <div className="grid gap-3 sm:grid-cols-2">
           <div>
             <label className="mb-1.5 block text-xs font-semibold text-[var(--mt-text)]">
+              Fecha de nacimiento
+            </label>
+            <input
+              type="date"
+              required
+              max={todayISO}
+              value={form.fecha_nacimiento}
+              onChange={handleChange('fecha_nacimiento')}
+              className="input-field"
+            />
+          </div>
+          <div>
+            <label className="mb-1.5 block text-xs font-semibold text-[var(--mt-text)]">
               Teléfono
             </label>
             <input
               type="tel"
               required
+              pattern="\d{7,15}"
+              title="Solo números, entre 7 y 15 dígitos"
               value={form.telefono}
               onChange={handleChange('telefono')}
               placeholder="3001234567"
               className="input-field"
             />
           </div>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2">
           <div>
             <label className="mb-1.5 block text-xs font-semibold text-[var(--mt-text)]">
               Correo electrónico
@@ -134,21 +199,20 @@ export default function ModalPacienteAdmin({ onClose, onSave }) {
               className="input-field"
             />
           </div>
-        </div>
-
-        <div>
-          <label className="mb-1.5 block text-xs font-semibold text-[var(--mt-text)]">
-            Contraseña temporal
-          </label>
-          <input
-            type="password"
-            required
-            minLength={6}
-            value={form.password}
-            onChange={handleChange('password')}
-            placeholder="Mínimo 6 caracteres"
-            className="input-field"
-          />
+          <div>
+            <label className="mb-1.5 block text-xs font-semibold text-[var(--mt-text)]">
+              {isEditing ? 'Nueva contraseña (opcional)' : 'Contraseña temporal'}
+            </label>
+            <input
+              type="password"
+              required={!isEditing}
+              minLength={8}
+              value={form.password}
+              onChange={handleChange('password')}
+              placeholder={isEditing ? 'Dejar vacío para no cambiar' : 'Mínimo 8 caracteres'}
+              className="input-field"
+            />
+          </div>
         </div>
 
         <div className="flex justify-end gap-2 border-t border-[var(--mt-border)] pt-4">
@@ -161,7 +225,7 @@ export default function ModalPacienteAdmin({ onClose, onSave }) {
             ) : (
               <CheckCircle2 className="h-4 w-4" />
             )}
-            Registrar Paciente
+            {isEditing ? 'Guardar Cambios' : 'Registrar Paciente'}
           </button>
         </div>
       </form>

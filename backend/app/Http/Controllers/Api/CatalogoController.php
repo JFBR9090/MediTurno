@@ -223,6 +223,54 @@ class CatalogoController extends Controller
         ], 201);
     }
 
+    public function updateMedico(Request $request, Medico $medico): JsonResponse
+    {
+        $userAuth = $request->user();
+        if (! $userAuth || ! $userAuth->isAdmin()) {
+            return response()->json(['success' => false, 'error' => 'Permisos insuficientes.'], 403);
+        }
+
+        $data = $request->validate([
+            'nombre' => ['required', 'string', 'min:4', 'max:150'],
+            'correo' => ['required', 'email', 'max:150', "unique:users,email,{$medico->user_id}"],
+            'tarjeta_profesional' => ['required', 'string', 'min:4', 'max:50', "unique:medicos,tarjeta_profesional,{$medico->id}"],
+            'especialidad_id' => ['required', 'integer', 'exists:especialidades,id'],
+            'consultorio' => ['required', 'string', 'min:3', 'max:150'],
+            'duracion_cita_defecto_min' => ['nullable', 'integer', 'in:15,20,30,45,60'],
+            'biografia' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        DB::transaction(function () use ($data, $medico) {
+            $nombreLimpio = trim($data['nombre']);
+            $sinTitulo = trim(preg_replace('/^(Dr\.|Dra\.)\s*/i', '', $nombreLimpio));
+            $partes = preg_split('/\s+/', $sinTitulo);
+            $iniciales = count($partes) >= 2
+                ? mb_strtoupper(mb_substr($partes[0], 0, 1) . mb_substr($partes[1], 0, 1))
+                : mb_strtoupper(mb_substr($sinTitulo, 0, 2));
+
+            $medico->user?->update([
+                'nombre' => $nombreLimpio,
+                'apellido' => '',
+                'name' => $nombreLimpio,
+                'email' => mb_strtolower(trim($data['correo'])),
+            ]);
+
+            $medico->update([
+                'especialidad_id' => (int) $data['especialidad_id'],
+                'tarjeta_profesional' => mb_strtoupper(trim($data['tarjeta_profesional'])),
+                'consultorio' => trim($data['consultorio']),
+                'biografia' => $data['biografia'] ?? $medico->biografia,
+                'duracion_cita_defecto_min' => (int) ($data['duracion_cita_defecto_min'] ?? $medico->duracion_cita_defecto_min ?? 30),
+                'iniciales' => $iniciales ?: $medico->iniciales,
+            ]);
+        });
+
+        return response()->json([
+            'success' => true,
+            'data' => $medico->fresh()->toFrontendArray(),
+        ]);
+    }
+
     public function toggleMedico(Request $request, Medico $medico): JsonResponse
     {
         $userAuth = $request->user();
@@ -254,6 +302,8 @@ class CatalogoController extends Controller
             ->map(fn (Paciente $p) => [
                 'id' => $p->id,
                 'nombre' => trim(($p->user?->nombre ?? '') . ' ' . ($p->user?->apellido ?? '')),
+                'nombres' => $p->user?->nombre ?? '',
+                'apellidos' => $p->user?->apellido ?? '',
                 'correo' => $p->user?->email,
                 'tipo_documento' => $p->tipo_documento,
                 'numero_documento' => $p->numero_documento,
@@ -332,5 +382,77 @@ class CatalogoController extends Controller
                 'citas_count' => 0,
             ],
         ], 201);
+    }
+
+    public function updatePaciente(Request $request, Paciente $paciente): JsonResponse
+    {
+        $userAuth = $request->user();
+        if (! $userAuth || ! $userAuth->isAdmin()) {
+            return response()->json(['success' => false, 'error' => 'Permisos insuficientes.'], 403);
+        }
+
+        $data = $request->validate([
+            'nombre' => ['required', 'string', 'min:2', 'max:100'],
+            'apellido' => ['required', 'string', 'min:2', 'max:100'],
+            'tipo_documento' => ['required', 'string', 'in:CC,TI,CE,PA'],
+            'numero_documento' => ['required', 'string', 'regex:/^\d{5,15}$/', "unique:pacientes,numero_documento,{$paciente->id}"],
+            'telefono' => ['required', 'string', 'regex:/^\d{7,15}$/'],
+            'fecha_nacimiento' => ['required', 'date', 'before:today'],
+            'correo' => ['required', 'email', 'max:150', "unique:users,email,{$paciente->user_id}"],
+            'password' => ['nullable', 'string', 'min:8'],
+        ]);
+
+        $edad = \Carbon\Carbon::parse($data['fecha_nacimiento'])->age;
+        if ($edad < 18 && $data['tipo_documento'] === 'CC') {
+            return response()->json([
+                'success' => false,
+                'error' => "Los menores de 18 años ({$edad} años) no pueden registrarse con Cédula de Ciudadanía (CC). Deben tener Tarjeta de Identidad (TI).",
+                'errors' => [
+                    'tipo_documento' => ['Los menores de 18 años deben registrarse con Tarjeta de Identidad (TI).'],
+                ],
+                'detalles' => [
+                    'tipo_documento' => ['Los menores de 18 años deben registrarse con Tarjeta de Identidad (TI).'],
+                ],
+            ], 422);
+        }
+
+        DB::transaction(function () use ($data, $paciente) {
+            $userUpdate = [
+                'nombre' => trim($data['nombre']),
+                'apellido' => trim($data['apellido']),
+                'name' => trim($data['nombre']) . ' ' . trim($data['apellido']),
+                'email' => mb_strtolower(trim($data['correo'])),
+            ];
+            if (! empty($data['password'])) {
+                $userUpdate['password'] = $data['password'];
+            }
+
+            $paciente->user?->update($userUpdate);
+
+            $paciente->update([
+                'tipo_documento' => $data['tipo_documento'],
+                'numero_documento' => trim($data['numero_documento']),
+                'telefono' => trim($data['telefono']),
+                'fecha_nacimiento' => $data['fecha_nacimiento'],
+            ]);
+        });
+
+        $paciente->load('user')->loadCount('citas');
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'id' => $paciente->id,
+                'nombre' => trim(($paciente->user?->nombre ?? '') . ' ' . ($paciente->user?->apellido ?? '')),
+                'nombres' => $paciente->user?->nombre ?? '',
+                'apellidos' => $paciente->user?->apellido ?? '',
+                'correo' => $paciente->user?->email,
+                'tipo_documento' => $paciente->tipo_documento,
+                'numero_documento' => $paciente->numero_documento,
+                'telefono' => $paciente->telefono,
+                'fecha_nacimiento' => $paciente->fecha_nacimiento?->format('Y-m-d'),
+                'citas_count' => $paciente->citas_count,
+            ],
+        ]);
     }
 }
