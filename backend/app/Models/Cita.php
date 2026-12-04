@@ -64,11 +64,16 @@ class Cita extends Model
             ($this->medico?->user?->nombre ?? '') . ' ' . ($this->medico?->user?->apellido ?? '')
         );
 
+        $inicioLocal = $this->fecha_hora_inicio?->copy()->timezone('America/Bogota');
+        $finLocal = $this->fecha_hora_fin?->copy()->timezone('America/Bogota');
+
         return [
             'id' => $this->id,
             'codigo_reserva' => $this->codigo_reserva,
+            'codigo_cita' => $this->codigo_reserva,
             'paciente_id' => $this->paciente_id,
             'paciente_nombre' => $pacienteNombre,
+            'paciente_avatar' => $this->paciente?->user?->avatar_url,
             'paciente_documento' => trim(
                 ($this->paciente?->tipo_documento ?? 'CC') . ' ' . ($this->paciente?->numero_documento ?? '')
             ),
@@ -78,6 +83,9 @@ class Cita extends Model
             'especialidad_id' => $this->especialidad_id,
             'especialidad' => $this->especialidad?->nombre,
             'consultorio' => $this->medico?->consultorio,
+            'fecha' => $inicioLocal?->format('Y-m-d'),
+            'hora_inicio' => $inicioLocal?->format('H:i:s'),
+            'hora_fin' => $finLocal?->format('H:i:s'),
             'fecha_hora_inicio' => $this->fecha_hora_inicio?->toIso8601String(),
             'fecha_hora_fin' => $this->fecha_hora_fin?->toIso8601String(),
             'estado' => $this->estado,

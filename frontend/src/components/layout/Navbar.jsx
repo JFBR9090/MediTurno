@@ -10,9 +10,6 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
-  Shield,
-  Stethoscope,
-  User,
   X,
 } from 'lucide-react';
 import { Logo } from '../common/Logo';
@@ -54,7 +51,7 @@ const ROLE_NAV_LINKS = {
 };
 
 export function Navbar() {
-  const { user, isAuthenticated, loginDemo, logout } = useAuth();
+  const { user, isAuthenticated, logout } = useAuth();
   const { notificaciones, unreadCount, marcarNotificacionesLeidas, showToast } = useMediTurno();
   const { isDark } = useTheme();
   const navigate = useNavigate();
@@ -79,27 +76,6 @@ export function Navbar() {
     document.addEventListener('mousedown', handleOutside);
     return () => document.removeEventListener('mousedown', handleOutside);
   }, []);
-
-  const handleDemoSelect = async (roleKey) => {
-    try {
-      const demoUser = await loginDemo(roleKey);
-      if (!demoUser) return;
-      setMobileOpen(false);
-      setUserMenuOpen(false);
-      showToast({
-        type: 'info',
-        title: `Sesión: ${ROLE_LABELS[demoUser.rol] || demoUser.rol}`,
-        message: `Ingresaste como ${demoUser.nombre} ${demoUser.apellido}.`,
-      });
-      navigate(ROLE_DEFAULT_ROUTES[demoUser.rol] || '/');
-    } catch (err) {
-      showToast({
-        type: 'error',
-        title: 'No se pudo cambiar de perfil',
-        message: err.message,
-      });
-    }
-  };
 
   const handleLogout = async () => {
     await logout();
@@ -269,37 +245,7 @@ export function Navbar() {
                       Cambiar foto de perfil
                     </button>
 
-                    <div className="my-1.5 border-t border-[var(--mt-border)] pt-1.5">
-                      <p className="px-3 py-1 text-[10px] font-medium uppercase tracking-wider text-[var(--mt-text-muted)]">
-                        Cambiar perfil demo
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => handleDemoSelect('paciente')}
-                        className="flex w-full items-center gap-2 rounded-lg px-3 py-1.5 text-xs text-[var(--mt-text)] hover:bg-[var(--mt-surface-alt)]"
-                      >
-                        <User className="h-3.5 w-3.5 text-[#1687A8]" />
-                        Paciente
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDemoSelect('profesional')}
-                        className="flex w-full items-center gap-2 rounded-lg px-3 py-1.5 text-xs text-[var(--mt-text)] hover:bg-[var(--mt-surface-alt)]"
-                      >
-                        <Stethoscope className="h-3.5 w-3.5 text-[#1687A8]" />
-                        Profesional de salud
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDemoSelect('admin')}
-                        className="flex w-full items-center gap-2 rounded-lg px-3 py-1.5 text-xs text-[var(--mt-text)] hover:bg-[var(--mt-surface-alt)]"
-                      >
-                        <Shield className="h-3.5 w-3.5 text-[#1687A8]" />
-                        Administrador
-                      </button>
-                    </div>
-
-                    <div className="border-t border-[var(--mt-border)] pt-1">
+                    <div className="my-1.5 border-t border-[var(--mt-border)] pt-1">
                       <button
                         type="button"
                         onClick={handleLogout}

@@ -11,7 +11,6 @@ import {
   Loader2,
   MapPin,
   Search,
-  ShieldAlert,
   Stethoscope,
   UserCheck,
 } from 'lucide-react';
@@ -41,7 +40,6 @@ export function ReservarCitaPage() {
   const [selectedDate, setSelectedDate] = useState(() => getNextBusinessDateISO(1));
   const [selectedSlot, setSelectedSlot] = useState(null);
   const [motivoConsulta, setMotivoConsulta] = useState('');
-  const [simularConflicto409, setSimularConflicto409] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [slotRefreshKey, setSlotRefreshKey] = useState(0);
@@ -106,10 +104,8 @@ export function ReservarCitaPage() {
         fechaISO: selectedDate,
         slot: selectedSlot,
         motivoConsulta: motivoConsulta.trim() || 'Consulta médica general',
-        simularConflicto: simularConflicto409,
       });
       setCitaConfirmada(nuevaCita);
-      setSimularConflicto409(false);
     } catch (err) {
       const status = err.status || err.response?.status;
       if (status === 409) {
@@ -136,7 +132,6 @@ export function ReservarCitaPage() {
     setSelectedSlot(null);
     setMotivoConsulta('');
     setErrorMsg('');
-    setSimularConflicto409(false);
   };
 
   if (citaConfirmada) {
@@ -470,25 +465,6 @@ export function ReservarCitaPage() {
                     {motivoConsulta.length}/280 caracteres
                   </p>
                 </div>
-
-                {/* Simulación de concurrencia 409 (herramienta de auditoría existente) */}
-                <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 dark:border-amber-900/40 dark:bg-amber-950/20">
-                  <input
-                    type="checkbox"
-                    checked={simularConflicto409}
-                    onChange={(e) => setSimularConflicto409(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 rounded border-[var(--mt-border-strong)] text-[#1687A8] focus:ring-[#1687A8]"
-                  />
-                  <div className="text-xs">
-                    <span className="inline-flex items-center gap-1.5 font-semibold text-amber-800 dark:text-amber-300">
-                      <ShieldAlert className="h-3.5 w-3.5" />
-                      Simular colisión de horario (HTTP 409)
-                    </span>
-                    <p className="mt-0.5 text-amber-700/90 dark:text-amber-400/80">
-                      Prueba la protección contra reservas simultáneas de un mismo cupo.
-                    </p>
-                  </div>
-                </label>
               </div>
 
               <div className="mt-6 flex flex-col-reverse gap-3 border-t border-[var(--mt-border)] pt-4 sm:flex-row sm:justify-end">
