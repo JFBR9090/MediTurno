@@ -19,7 +19,7 @@ export function ResetPasswordPage() {
   const navigate = useNavigate();
 
   const token = searchParams.get('token') || '';
-  const correo = searchParams.get('correo') || '';
+  const correo = searchParams.get('correo') || searchParams.get('email') || '';
 
   const [password, setPassword] = useState('');
   const [passwordConfirmation, setPasswordConfirmation] = useState('');
@@ -36,8 +36,8 @@ export function ResetPasswordPage() {
       setError('El enlace de recuperación es inválido o está incompleto.');
       return;
     }
-    if (password.length < 6) {
-      setError('La nueva contraseña debe tener al menos 6 caracteres.');
+    if (password.length < 8) {
+      setError('La nueva contraseña debe tener al menos 8 caracteres.');
       return;
     }
     if (password !== passwordConfirmation) {
@@ -49,12 +49,12 @@ export function ResetPasswordPage() {
     try {
       await apiRequest('/auth/reset-password', {
         method: 'POST',
-        body: JSON.stringify({
+        body: {
           token,
           correo,
           password,
           password_confirmation: passwordConfirmation,
-        }),
+        },
       });
       setDone(true);
       setTimeout(() => navigate('/login'), 2500);

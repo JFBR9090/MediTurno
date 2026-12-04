@@ -25,7 +25,7 @@ export function ForgotPasswordPage() {
     try {
       const res = await apiRequest('/auth/forgot-password', {
         method: 'POST',
-        body: JSON.stringify({ correo: correo.trim() }),
+        body: { correo: correo.trim() },
       });
       setSubmitted(true);
       if (res?.reset_url) {
@@ -90,14 +90,23 @@ export function ForgotPasswordPage() {
               {devResetUrl && (
                 <div className="rounded-xl border border-[var(--mt-border)] bg-[var(--mt-surface-alt)] p-4 text-xs">
                   <p className="font-semibold text-[var(--mt-text)]">
-                    Enlace de prueba (entorno local):
+                    Enlace de recuperación generado:
                   </p>
-                  <a
-                    href={devResetUrl}
-                    className="mt-1.5 block break-all font-mono text-[#1687A8] underline"
-                  >
-                    {devResetUrl}
-                  </a>
+                  {devResetUrl.startsWith('/') ? (
+                    <Link
+                      to={devResetUrl}
+                      className="mt-1.5 block break-all font-mono text-[#1687A8] underline"
+                    >
+                      Restablecer contraseña ahora
+                    </Link>
+                  ) : (
+                    <a
+                      href={devResetUrl}
+                      className="mt-1.5 block break-all font-mono text-[#1687A8] underline"
+                    >
+                      {devResetUrl}
+                    </a>
+                  )}
                 </div>
               )}
 

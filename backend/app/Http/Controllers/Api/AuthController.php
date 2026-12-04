@@ -267,15 +267,26 @@ class AuthController extends Controller
 
         RateLimiter::hit($throttleKey, 60);
 
+        $resetUrl = null;
         $user = User::where('email', $correo)->first();
         if ($user && $user->activo) {
             Password::broker()->sendResetLink(['email' => $correo]);
+
+            if (config('mail.default') === 'log' && ! app()->environment('testing')) {
+                $token = Password::broker()->createToken($user);
+                $resetUrl = '/restablecer-password?token=' . urlencode($token) . '&email=' . urlencode($user->email);
+            }
         }
 
-        return response()->json([
+        $payload = [
             'success' => true,
             'message' => 'Si el correo está registrado y activo en MediTurno, recibirás un enlace de recuperación válido por 60 minutos.',
-        ]);
+        ];
+        if ($resetUrl) {
+            $payload['reset_url'] = $resetUrl;
+        }
+
+        return response()->json($payload);
     }
 
     public function resetPassword(Request $request): JsonResponse
