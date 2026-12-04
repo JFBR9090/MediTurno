@@ -270,9 +270,15 @@ class AuthController extends Controller
         $resetUrl = null;
         $user = User::where('email', $correo)->first();
         if ($user && $user->activo) {
-            Password::broker()->sendResetLink(['email' => $correo]);
+            $smtpFailed = false;
+            try {
+                Password::broker()->sendResetLink(['email' => $correo]);
+            } catch (\Throwable $e) {
+                $smtpFailed = true;
+                \Illuminate\Support\Facades\Log::warning('Error enviando correo de recuperación: ' . $e->getMessage());
+            }
 
-            if (config('mail.default') === 'log' && ! app()->environment('testing')) {
+            if (($smtpFailed || config('mail.default') === 'log') && ! app()->environment('testing')) {
                 $token = Password::broker()->createToken($user);
                 $resetUrl = '/restablecer-password?token=' . urlencode($token) . '&email=' . urlencode($user->email);
             }
