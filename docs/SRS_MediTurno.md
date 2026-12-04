@@ -21,7 +21,7 @@
 | **v1.2.0** | 13/11/2026 | Juan Fernando Bahamón Ramírez | Simplificación y consolidación de la arquitectura de perfiles a la tríada estándar del MVP: **Administrador**, **Profesionales Médicos** y **Pacientes**. Eliminación de los roles auxiliares de 'agendas' y 'citas' en favor del panel administrativo integral (`/admin/dashboard`). Actualización de la pantalla Gatekeeper con selector de 3 perfiles institucionales y actualización de la suite de pruebas automatizadas. | `DEV` |
 | **v1.3.0** | 18/11/2026 | Juan Fernando Bahamón Ramírez | Incorporación de **Modo Oscuro Universal persistente (Seed Dark)** para los tres roles institucionales (Paciente, Profesional Médico, Administrador) con retención en `localStorage`, garantizando accesibilidad y ergonomía visual en entornos clínicos; e implementación del **Mini Calendario Desplegable interactivo** en el flujo de reserva de citas (Paso 3 de selección de fecha hábil), con navegación intermensual, bloqueo de fechas pasadas y enlace dinámico a la disponibilidad de franjas en MySQL. | `DEV` |
 | **v1.4.0** | 01/12/2026 | Juan Fernando Bahamón Ramírez | Migración a paleta **Azul Clínico Dual** (Light/Dark) y tipografía **Plus Jakarta Sans / Inter**; incorporación de **Pantalla de Bienvenida Cinematográfica** (`WelcomeOverlay.jsx`) sobre la interfaz real de acceso desenfocada con transición fluida y control por `sessionStorage`; implementación de **Recuperación de Contraseña** (`forgot-password` / `reset-password` con token de un solo uso de 60 min) y **Foto de Perfil** (`avatar_path`, `ProfileController`, `UserAvatar`, `ModalPerfilAvatar`) para todos los perfiles (Paciente, Profesional y Administrador). | `DEV` |
-| **v2.0.0** | 02/12/2026 | Juan Fernando Bahamón Ramírez | **Rediseño Integral UX/UI SaaS (MediTurno 2.0):** Sistema de diseño institucional (`#123B50`, `#1687A8`, `#E8F3F5`, `#F7F9FA` y modo oscuro `#0B1620`) con tipografía **Manrope / Inter** y componentes UI reutilizables (`StatusBadge`, `Modal`, `Drawer`, `Pagination`); evolución de `WelcomeOverlay.jsx` a **Portada de Presentación Interactiva** con fondo sólido limpio, carrusel de destacados, selector de vista previa por rol y botón de ingreso inferior; reserva guiada en 4 pasos (`ReservarCitaPage.jsx`), agenda médica Día/Semana/Mes con panel lateral (`AgendaMedicoPage.jsx`) y panel administrativo con analítica real y tablas paginadas (`DashboardAdminPage.jsx`). | `DEV` |
+| **v2.0.0** | 03/12/2026 | Juan Fernando Bahamón Ramírez | **Versión Final de Producción (MediTurno 2.0 — Sprint 4):** Rediseño UX/UI SaaS con paleta **Azul Clínico Dual** (`#F8FAFC` / `#0B1120` / `#0284C7` / `#38BDF8`) y tipografía **Plus Jakarta Sans / Inter**; `WelcomeOverlay.jsx` interactivo; **Login limpio** directo por correo y contraseña con redirección automática por rol (eliminación de selector de perfiles y entorno demo en UI); manejo natural de colisiones `409 Conflict` sin controles de simulación en UI; recuperación de contraseña con fallback seguro sin SMTP; foto de perfil/avatar; sincronización completa de `AgendaMedicoPage.jsx` (`fecha`, `hora_inicio`, `hora_fin`, `codigo_cita`) y **despliegue en producción en Render** con Docker y PostgreSQL (`https://mediturno-lkt7.onrender.com`). | `DEV` |
 
 ---
 
@@ -141,7 +141,7 @@ Con el fin de garantizar claridad frente a las funcionalidades incluidas en el M
 
 #### Incluye (versión actual MVP v2.0.0)
 - **Portada de Bienvenida y Resumen Interactivo (`WelcomeOverlay.jsx`):** Pantalla inicial con fondo sólido limpio (`#F7F9FA` / `#0B1620`), barra superior fija, explicación clara de qué es **MediTurno**, carrusel interactivo de módulos destacados, selector *"Un vistazo por dentro"* para los tres perfiles y botón **"Ingresar al sistema"** (superior, hero e inferior) con transición fluida hacia el login real y persistencia por sesión en `sessionStorage`.
-- Pantalla inicial de acceso seguro (`/` y `/login`) con selector de los tres (3) perfiles (**Paciente**, **Profesional de salud**, **Administrador**), protección activa contra fuerza bruta (bloqueo temporal con HTTP `429 Too Many Requests` tras 5 intentos fallidos) y entorno de demostración académica diferenciado.
+- Pantalla inicial de acceso seguro (`/` y `/login`) directo por correo y contraseña con redirección automática al panel según rol (`paciente`, `medico`, `administrador`), protección activa contra fuerza bruta (bloqueo temporal con HTTP `429 Too Many Requests` tras 5 intentos fallidos) y cambio de cuenta mediante cierre de sesión obligatorio.
 - **Recuperación y restablecimiento de contraseña** (`/recuperar-password` y `/restablecer-password`) aplicable a todos los perfiles (Paciente, Profesional y Administrador), mediante token seguro de un solo uso con caducidad de 60 minutos (`password_reset_tokens`) y notificación por correo (`ResetPasswordMediTurno`).
 - **Foto de perfil personalizada** para todos los roles (Paciente, Profesional y Administrador) mediante `POST/DELETE /api/profile/avatar` (`ProfileController`), validando formato (`JPG`, `PNG`, `WEBP`) y tamaño máximo (`2 MB`), con persistencia en `users.avatar_path` / `storage/app/public/avatars` y avatar de respaldo con iniciales (`UserAvatar.jsx`, `ModalPerfilAvatar.jsx`).
 - Soporte de **Modo Oscuro Universal persistente (Azul Clínico Dual)** para todos los perfiles de usuario mediante conmutador en cabecera con retención en `localStorage` y preservación de contraste WCAG 2.1 AA en todas las vistas del sistema.
@@ -308,10 +308,10 @@ A partir de la versión **v1.2.0**, el sistema consolida su arquitectura en torn
 
 Las interfaces del sistema mantienen coherencia visual mediante la regla cromática 60-30-10, tipografía legible (`Inter` / `Poppins`), retroalimentación inmediata en formularios (bordes rojos y mensajes descriptivos que se limpian al editar), estados de carga mediante `SkeletonLoader`, estados vacíos con llamado a la acción (`EmptyState`) y notificaciones flotantes (`Toast`) en la esquina superior derecha.
 
-#### 3.1.1. Interfaces de usuario (v1.3.0)
+#### 3.1.1. Interfaces de usuario (v2.0.0)
 
-- **Conmutador de Modo Oscuro Universal (Seed Dark):** Control visible tipo switch/botón (`ThemeToggle.jsx`) ubicado en la barra de navegación principal (escritorio y cajón móvil) y en la cabecera del Gatekeeper de acceso. Permite a cualquier usuario (Paciente, Médico o Administrador) alternar instantáneamente entre modo claro y modo oscuro. Su elección se persiste en `localStorage ('mediturno_theme')`, aplicando dinámicamente la clase `.dark` sobre el elemento raíz `<html>` y preservando el contraste según directrices WCAG 2.1 AA en formularios, botones, tablas y tarjetas.
-- **Gatekeeper Inicial Obligatorio:** Pantalla de acceso único (`/` y `/login`). No permite la visualización de ningún contenido clínico, catálogo ni panel administrativo sin previa autenticación exitosa. Incorpora el selector interactivo de tres perfiles de usuario (**Pacientes**, **Profesionales**, **Administrador**) con descripción operativa, retroalimentación de bloqueo por fuerza bruta, conmutador de tema visual y pruebas de un clic. Formulario de registro de pacientes disponible en `/registro`.
+- **Conmutador de Modo Oscuro Universal (Azul Clínico Dual):** Control visible tipo switch/botón (`ThemeToggle.jsx`) ubicado en la barra de navegación principal (escritorio y cajón móvil) y en la cabecera del Gatekeeper de acceso. Permite a cualquier usuario (Paciente, Médico o Administrador) alternar instantáneamente entre modo claro y modo oscuro. Su elección se persiste en `localStorage ('mediturno_theme')`, aplicando dinámicamente la clase `.dark` sobre el elemento raíz `<html>` y preservando el contraste según directrices WCAG 2.1 AA en formularios, botones, tablas y tarjetas.
+- **Gatekeeper Inicial Obligatorio:** Pantalla de acceso único (`/` y `/login`). No permite la visualización de ningún contenido clínico, catálogo ni panel administrativo sin previa autenticación exitosa. Autentica mediante correo y contraseña con redirección automática al panel autorizado del rol, retroalimentación de bloqueo por fuerza bruta, conmutador de tema visual, enlace de recuperación de contraseña (`/recuperar-password`) y acceso al registro de pacientes (`/registro`).
 - **Módulo Paciente y Reserva con Mini Calendario Desplegable:** Portal personal con reserva guiada de citas (`/paciente/reservar`), dotado de un **Mini Calendario Desplegable interactivo** (`MiniCalendarioDesplegable.jsx`) en el Paso 3 (*"Selecciona una fecha hábil"*), que permite navegar entre meses, deshabilita días pasados y actualiza la consulta de franjas horarias libres en tiempo real; voucher digital de confirmación y panel de gestión de citas (`/paciente/citas`) con modales de cancelación y reprogramación compatibles con modo oscuro.
 - **Módulo Profesional Médico:** Agenda clínica diaria (`/medico/agenda`) con visualización de pacientes citados y registro de atención (`completada` o `no_asistio`), totalmente optimizada para baja luminosidad en consultorio.
 - **Módulo Administrador:** Tablero integral de control (`/admin/dashboard`) con 5 tarjetas de KPIs y pestañas independientes para **Profesionales** (con modal de configuración de horarios y bloqueos), **Especialidades**, **Pacientes** y **Reportes y Citas** (con filtros y exportación CSV).
@@ -322,7 +322,7 @@ El sistema opera en computadores portátiles o de escritorio, tabletas y teléfo
 
 #### 3.1.3. Interfaces de software
 
-- **Motor de Base de Datos:** MySQL 8.0 (`mediturno` para operación y `mediturno_test` para pruebas automatizadas PHPUnit).
+- **Motor de Base de Datos:** MySQL 8.0 en desarrollo y pruebas (`mediturno` / `mediturno_test`), y PostgreSQL administrado en producción (Render).
 - **Framework Backend:** Laravel 11 sobre PHP 8.2.
 - **Cliente Web:** React 18 + Vite 5 + Tailwind CSS 3 + Lucide React + React Router DOM v6.
 - **Integración Externa Ligera:** Enlace dinámico hacia WhatsApp Web (`https://wa.me/...`) con texto URL-encoded del comprobante de reserva.
@@ -355,10 +355,10 @@ Cada historia de usuario (`HU`) corresponde de forma directa a un requerimiento 
 | **Descripción:** Como paciente o administrador autenticado quiero consultar el catálogo de especialidades y médicos activos en el flujo de reserva o gestión para identificar el profesional adecuado antes de agendar. | |
 | **Criterios de validación**<br>• Buscador interactivo filtra por especialidad médica, nombre del profesional o tarjeta profesional.<br>• Tarjetas de médicos muestran iniciales, especialidad, calificación, tarjeta profesional y consultorio.<br>• Selección directa del profesional para avanzar hacia la selección de fecha y franja horaria disponible. | **Métricas**<br>Valor: Alto<br>Prioridad: Alta<br>Estimación: 5 pts |
 
-| HU-05 │ RF5 – Usar selector rápido de sesión demo para auditoría | |
+| HU-05 │ RF5 – Recuperar y restablecer contraseña de acceso | |
 | :--- | :--- |
-| **Descripción:** Como evaluador o usuario de prueba quiero cambiar entre perfiles demo (Paciente, Médico, Administrador) desde la barra superior para auditar rápidamente todos los módulos. | |
-| **Criterios de validación**<br>• Selector visible con opciones `Paciente Demo`, `Médico Demo` y `Admin Demo`.<br>• Inicia sesión real contra MySQL mediante cookie `HttpOnly` (`POST /api/auth/demo`).<br>• Redirige automáticamente al panel del rol seleccionado y muestra notificación `Toast`. | **Métricas**<br>Valor: Medio<br>Prioridad: Media<br>Estimación: 3 pts |
+| **Descripción:** Como usuario registrado (Paciente, Profesional Médico o Administrador) quiero poder recuperar mi contraseña desde `/recuperar-password` cuando la olvide, recibiendo un enlace seguro de un solo uso para definir una nueva clave. | |
+| **Criterios de validación**<br>• Solicita el correo electrónico registrado en `POST /api/auth/forgot-password` con limitador de tasa (`RateLimiter`).<br>• Genera token seguro de un solo uso con vigencia de 60 minutos en `password_reset_tokens`.<br>• Si no hay servidor SMTP disponible (`MAIL_MAILER=log` o bloqueo de puerto), genera un enlace directo seguro sin producir errores `500`.<br>• Permite definir la nueva contraseña (mínimo 8 caracteres) en `/restablecer-password`. | **Métricas**<br>Valor: Alto<br>Prioridad: Alta<br>Estimación: 3 pts |
 
 | HU-06 │ RF6 – Registrar pacientes desde administración | |
 | :--- | :--- |
@@ -420,10 +420,10 @@ Cada historia de usuario (`HU`) corresponde de forma directa a un requerimiento 
 | **Descripción:** Como paciente quiero visualizar e imprimir un voucher tras reservar mi cita y poder enviarlo por WhatsApp Web para conservar un respaldo inmediato de mi turno. | |
 | **Criterios de validación**<br>• Muestra código único, médico, especialidad, fecha, hora y consultorio.<br>• Incluye enlace dinámico `https://wa.me/...` con el resumen completo pre-cargado.<br>• Ofrece acciones para imprimir resumen, agendar otra cita o ir a "Mis Citas". | **Métricas**<br>Valor: Alto<br>Prioridad: Alta<br>Estimación: 3 pts |
 
-| HU-18 │ RF18 – Simular conflicto de concurrencia (Error 409) en reservas | |
+| HU-18 │ RF18 – Manejo automático de conflicto de concurrencia (Error 409) en reservas | |
 | :--- | :--- |
-| **Descripción:** Como evaluador o usuario QA quiero activar un interruptor de simulación de concurrencia en la pantalla de reserva para comprobar el manejo visual del error `409 Conflict`. | |
-| **Criterios de validación**<br>• Al activar "Simular Concurrencia (Error 409)" y confirmar, el servidor retorna `409`.<br>• La UI muestra `Toast` de alerta y actualiza los horarios disponibles sin recargar la página. | **Métricas**<br>Valor: Medio<br>Prioridad: Media<br>Estimación: 2 pts |
+| **Descripción:** Como paciente quiero que el sistema me informe claramente si el horario que elegí acaba de ser tomado por otro usuario y actualice los cupos disponibles sin perder mi selección de médico. | |
+| **Criterios de validación**<br>• Cuando ocurre una colisión real de concurrencia (`409 Conflict`), la UI muestra un `Toast` de alerta explicativo.<br>• Limpia el slot seleccionado y recarga automáticamente los horarios disponibles sin recargar la página. | **Métricas**<br>Valor: Alto<br>Prioridad: Alta<br>Estimación: 2 pts |
 
 | HU-19 │ RF19 – Consultar mis citas programadas e historial (Paciente) | |
 | :--- | :--- |
@@ -507,11 +507,11 @@ flowchart LR
   CU04 --- S([Sistema])
 ```
 
-#### CU-05 — Usar selector rápido de sesión demo
+#### CU-05 — Recuperar y restablecer contraseña de acceso
 ```mermaid
 flowchart LR
-  E([Evaluador]) --- CU05((CU-05: Activar sesión demo))
-  CU05 -. "<<include>>" .-> CU02((CU-02: Iniciar sesión))
+  U([Usuario registrado]) --- CU05((CU-05: Recuperar contraseña))
+  CU05 -. "<<include>>" .-> TOK((Generar token 60 min))
   CU05 --- S([Sistema])
 ```
 
@@ -607,10 +607,10 @@ flowchart LR
   CU17 --- S([Sistema])
 ```
 
-#### CU-18 — Simular conflicto de concurrencia (Error 409)
+#### CU-18 — Manejo automático de conflicto de concurrencia (Error 409)
 ```mermaid
 flowchart LR
-  E([Evaluador / Paciente]) --- CU18((CU-18: Simular conflicto 409))
+  P([Paciente]) --- CU18((CU-18: Recibir alerta 409 y refrescar slots))
   CU18 -. "<<extend>>" .-> CU16((CU-16: Reservar cita))
   CU18 --- S([Sistema])
 ```
@@ -727,14 +727,14 @@ A continuación, se detallan los 27 requerimientos funcionales del sistema, nume
 | **Manejo de situaciones anormales:**<br>• Sin coincidencias: mostrar mensaje amigable y botón para restablecer filtros. | | |
 | **Criterios de aceptación:**<br>• Solo se muestran especialidades y profesionales activos.<br>• El buscador predictivo responde en tiempo real. | | |
 
-| **Identificador:** RF5 | **Nombre:** Activar sesión demo para auditoría | |
+| **Identificador:** RF5 | **Nombre:** Recuperar y restablecer contraseña de acceso | |
 | :--- | :--- | :--- |
-| **Tipo:** Necesario | **Requerimiento relacionado:** RF2 (Iniciar sesión) | **¿Crítico?** No |
-| **Prioridad de desarrollo:** Media | **Documentos de visualización asociados:** `Navbar.jsx` / `LoginPage.jsx` / `AuthController::demoLogin` | |
-| **Entrada:**<br>• Selección de rol demo (`paciente`, `medico` o `admin`). | **Salida:**<br>• Sesión real emitida contra el usuario demo en MySQL.<br>• Navegación inmediata al panel correspondiente. | |
-| **Descripción:** El sistema deberá ofrecer en la barra de navegación un selector rápido `[Paciente Demo | Médico Demo | Admin Demo]` para auditar cada perfil con datos reales de prueba. | | |
-| **Manejo de situaciones anormales:**<br>• Si los seeders no han sido ejecutados, responder HTTP `404` indicando ejecutar seeders. | | |
-| **Criterios de aceptación:**<br>• Cambia de sesión autenticada vía cookie `HttpOnly` sin exponer contraseñas en cliente. | | |
+| **Tipo:** Necesario | **Requerimiento relacionado:** RF2 (Iniciar sesión) | **¿Crítico?** Sí |
+| **Prioridad de desarrollo:** Alta | **Documentos de visualización asociados:** `ForgotPasswordPage.jsx` / `ResetPasswordPage.jsx` / `AuthController` | |
+| **Entrada:**<br>• Correo electrónico registrado.<br>• Token de un solo uso y nueva contraseña (mínimo 8 caracteres). | **Salida:**<br>• Token almacenado en `password_reset_tokens` con vigencia de 60 minutos.<br>• Contraseña actualizada con hash `bcrypt` y redirección a `/login`. | |
+| **Descripción:** El sistema deberá permitir a cualquier perfil recuperar su acceso mediante enlace de restablecimiento de un solo uso, con respaldo directo en pantalla si `MAIL_MAILER=log` o falla la conexión SMTP. | | |
+| **Manejo de situaciones anormales:**<br>• Exceso de solicitudes: retornar HTTP `429 Too Many Requests`.<br>• Token expirado o inválido: retornar error descriptivo e impedir el cambio. | | |
+| **Criterios de aceptación:**<br>• El usuario puede restablecer su contraseña e iniciar sesión inmediatamente con la nueva clave. | | |
 
 | **Identificador:** RF6 | **Nombre:** Registrar paciente desde administración | |
 | :--- | :--- | :--- |
@@ -844,13 +844,13 @@ A continuación, se detallan los 27 requerimientos funcionales del sistema, nume
 | **Manejo de situaciones anormales:**<br>• Datos opcionales vacíos (ej. motivo): mostrar texto estándar sin romper el formato del enlace. | | |
 | **Criterios de aceptación:**<br>• El código de reserva y los datos mostrados coinciden con los almacenados en MySQL. | | |
 
-| **Identificador:** RF18 | **Nombre:** Simular conflicto de concurrencia (Error 409) | |
+| **Identificador:** RF18 | **Nombre:** Manejo automático de conflicto de concurrencia (Error 409) | |
 | :--- | :--- | :--- |
-| **Tipo:** Opcional | **Requerimiento relacionado:** RF16 (Reservar cita) | **¿Crítico?** No |
-| **Prioridad de desarrollo:** Baja | **Documentos de visualización asociados:** `ReservarCitaPage.jsx` / `CitaController::store` | |
-| **Entrada:**<br>• Bandera `simular_conflicto = true` activada en el interruptor de prueba. | **Salida:**<br>• Respuesta HTTP `409` *"El turno seleccionado acaba de ser tomado por otro paciente"*.<br>• Toast de alerta y recarga reactiva de slots. | |
-| **Descripción:** Permite demostrar en vivo el comportamiento de recuperación de la interfaz ante una condición de carrera sin reiniciar la selección de médico. | | |
-| **Manejo de situaciones anormales:**<br>• Desactiva automáticamente el interruptor tras disparar el conflicto para permitir completar el siguiente intento. | | |
+| **Tipo:** Necesario | **Requerimiento relacionado:** RF16 (Reservar cita) | **¿Crítico?** Sí |
+| **Prioridad de desarrollo:** Alta | **Documentos de visualización asociados:** `ReservarCitaPage.jsx` / `CitaController::store` | |
+| **Entrada:**<br>• Respuesta HTTP `409 Conflict` ante colisión simultánea de reserva. | **Salida:**<br>• Toast de alerta *"El horario seleccionado ya fue tomado por otro paciente. Actualizamos la disponibilidad."* y recarga reactiva de slots. | |
+| **Descripción:** Ante una condición de carrera real entre dos pacientes, la interfaz informa el conflicto y refresca la disponibilidad del profesional sin reiniciar la selección de médico. | | |
+| **Manejo de situaciones anormales:**<br>• Limpia el turno seleccionado previamente para evitar reenvíos inválidos. | | |
 | **Criterios de aceptación:**<br>• La pantalla refresca la disponibilidad sin recargar el navegador. | | |
 
 | **Identificador:** RF19 | **Nombre:** Consultar mis citas (Paciente) | |
