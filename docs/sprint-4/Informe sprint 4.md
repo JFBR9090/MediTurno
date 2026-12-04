@@ -71,7 +71,7 @@ Para evaluar la facilidad de aprendizaje, eficiencia y satisfacción visual de *
 
 ### 3.1. Instrumento de Evaluación (Escala SUS — *System Usability Scale*)
 
-Para el registro formal con usuarios piloto durante la validación y sustentación, se aplica el cuestionario estándar de 10 ítems en escala Likert (1 = *Totalmente en desacuerdo* a 5 = *Totalmente de acuerdo*), considerando óptimo un puntaje compuesto $\ge 68$ puntos:
+Para el registro formal con usuarios piloto durante la validación, se aplica el cuestionario estándar de 10 ítems en escala Likert (1 = *Totalmente en desacuerdo* a 5 = *Totalmente de acuerdo*), considerando óptimo un puntaje compuesto $\ge 68$ puntos:
 
 1. Creo que me gustaría utilizar MediTurno con frecuencia.
 2. Encontré el sistema innecesariamente complejo. *(ítem inverso)*
