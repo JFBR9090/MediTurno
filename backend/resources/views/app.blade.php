@@ -22,8 +22,8 @@
         } catch (e) {}
       })();
     </script>
-    <script type="module" crossorigin src="/assets/index-pzb_DrmG.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-KdDYUnOW.css">
+    <script type="module" crossorigin src="/assets/index-ZtHDQXE_.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-D-HeFJ2b.css">
   </head>
   <body class="bg-[#F7F9FA] text-[#243746] dark:bg-[#0B1620] dark:text-[#F1F5F8] antialiased selection:bg-[#1687A8]/20 selection:text-[#123B50] dark:selection:bg-[#2296B8]/25 dark:selection:text-[#F1F5F8] transition-colors duration-200">
     <div id="root"></div>

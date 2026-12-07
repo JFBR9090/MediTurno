@@ -234,23 +234,33 @@ class CatalogoController extends Controller
             return response()->json(['success' => false, 'error' => 'Permisos insuficientes.'], 403);
         }
 
-        $data = $request->validate([
+        $rawCorreo = $request->input('correo');
+        $quiereCambiarCorreo = $rawCorreo !== null
+            && trim((string) $rawCorreo) !== ''
+            && ! DocumentMasker::isMasked((string) $rawCorreo);
+
+        $rules = [
             'nombre' => ['required', 'string', 'min:4', 'max:150'],
-            'correo' => ['required', 'email', 'max:150', "unique:users,email,{$medico->user_id}"],
             'tarjeta_profesional' => ['required', 'string', 'min:4', 'max:50', "unique:medicos,tarjeta_profesional,{$medico->id}"],
             'especialidad_id' => ['required', 'integer', 'exists:especialidades,id'],
             'consultorio' => ['required', 'string', 'min:3', 'max:150'],
             'duracion_cita_defecto_min' => ['nullable', 'integer', 'in:15,20,30,45,60'],
             'biografia' => ['nullable', 'string', 'max:1000'],
-        ]);
+        ];
+        if ($quiereCambiarCorreo) {
+            $rules['correo'] = ['required', 'email', 'max:150', "unique:users,email,{$medico->user_id}"];
+        }
+
+        $data = $request->validate($rules);
 
         $medico->load('user');
         $nombreActual = trim(($medico->user?->nombre ?? '') . ' ' . ($medico->user?->apellido ?? '')) ?: ($medico->user?->name ?? '');
         $correoActual = (string) ($medico->user?->email ?? '');
+        $correoPropuesto = $quiereCambiarCorreo ? mb_strtolower(trim((string) $data['correo'])) : $correoActual;
 
         $propuestos = [
             ['campo' => 'nombre', 'etiqueta' => 'Nombre completo', 'anterior' => $nombreActual, 'propuesto' => trim($data['nombre'])],
-            ['campo' => 'correo', 'etiqueta' => 'Correo electrónico', 'anterior' => $correoActual, 'propuesto' => mb_strtolower(trim($data['correo']))],
+            ['campo' => 'correo', 'etiqueta' => 'Correo electrónico', 'anterior' => $correoActual, 'propuesto' => $correoPropuesto],
             ['campo' => 'especialidad_id', 'etiqueta' => 'Especialidad', 'anterior' => (int) $medico->especialidad_id, 'propuesto' => (int) $data['especialidad_id']],
             ['campo' => 'tarjeta_profesional', 'etiqueta' => 'Tarjeta profesional', 'anterior' => (string) $medico->tarjeta_profesional, 'propuesto' => mb_strtoupper(trim($data['tarjeta_profesional']))],
             ['campo' => 'consultorio', 'etiqueta' => 'Consultorio', 'anterior' => (string) $medico->consultorio, 'propuesto' => trim($data['consultorio'])],
@@ -321,7 +331,7 @@ class CatalogoController extends Controller
                 'nombre' => trim(($p->user?->nombre ?? '') . ' ' . ($p->user?->apellido ?? '')),
                 'nombres' => $p->user?->nombre ?? '',
                 'apellidos' => $p->user?->apellido ?? '',
-                'correo' => $p->user?->email,
+                'correo' => DocumentMasker::maskEmail($p->user?->email),
                 'tipo_documento' => $p->tipo_documento,
                 'numero_documento' => DocumentMasker::mask($p->numero_documento),
                 'telefono' => $p->telefono,
@@ -391,7 +401,7 @@ class CatalogoController extends Controller
             'data' => [
                 'id' => $paciente->id,
                 'nombre' => trim($paciente->user->nombre . ' ' . $paciente->user->apellido),
-                'correo' => $paciente->user->email,
+                'correo' => DocumentMasker::maskEmail($paciente->user->email),
                 'tipo_documento' => $paciente->tipo_documento,
                 'numero_documento' => DocumentMasker::mask($paciente->numero_documento),
                 'telefono' => $paciente->telefono,
@@ -413,16 +423,23 @@ class CatalogoController extends Controller
             && trim((string) $rawDoc) !== ''
             && ! DocumentMasker::isMasked((string) $rawDoc);
 
+        $rawCorreo = $request->input('correo');
+        $quiereCambiarCorreo = $rawCorreo !== null
+            && trim((string) $rawCorreo) !== ''
+            && ! DocumentMasker::isMasked((string) $rawCorreo);
+
         $rules = [
             'nombre' => ['required', 'string', 'min:2', 'max:100'],
             'apellido' => ['required', 'string', 'min:2', 'max:100'],
             'tipo_documento' => ['required', 'string', 'in:CC,TI,CE,PA'],
             'telefono' => ['required', 'string', 'regex:/^\d{7,15}$/'],
             'fecha_nacimiento' => ['required', 'date', 'before:today'],
-            'correo' => ['required', 'email', 'max:150', "unique:users,email,{$paciente->user_id}"],
         ];
         if ($quiereCambiarDoc) {
             $rules['numero_documento'] = ['required', 'string', 'regex:/^\d{5,15}$/', "unique:pacientes,numero_documento,{$paciente->id}"];
+        }
+        if ($quiereCambiarCorreo) {
+            $rules['correo'] = ['required', 'email', 'max:150', "unique:users,email,{$paciente->user_id}"];
         }
 
         $data = $request->validate($rules);
@@ -445,11 +462,13 @@ class CatalogoController extends Controller
         $fechaActual = $paciente->fecha_nacimiento?->format('Y-m-d') ?? '';
         $fechaNueva = Carbon::parse($data['fecha_nacimiento'])->format('Y-m-d');
         $docPropuesto = $quiereCambiarDoc ? trim((string) $data['numero_documento']) : $paciente->numero_documento;
+        $correoActual = (string) ($paciente->user?->email ?? '');
+        $correoPropuesto = $quiereCambiarCorreo ? mb_strtolower(trim((string) $data['correo'])) : $correoActual;
 
         $propuestos = [
             ['campo' => 'nombre', 'etiqueta' => 'Nombre', 'anterior' => (string) ($paciente->user?->nombre ?? ''), 'propuesto' => trim($data['nombre'])],
             ['campo' => 'apellido', 'etiqueta' => 'Apellido', 'anterior' => (string) ($paciente->user?->apellido ?? ''), 'propuesto' => trim($data['apellido'])],
-            ['campo' => 'correo', 'etiqueta' => 'Correo electrónico', 'anterior' => (string) ($paciente->user?->email ?? ''), 'propuesto' => mb_strtolower(trim($data['correo']))],
+            ['campo' => 'correo', 'etiqueta' => 'Correo electrónico', 'anterior' => $correoActual, 'propuesto' => $correoPropuesto],
             ['campo' => 'tipo_documento', 'etiqueta' => 'Tipo de documento', 'anterior' => (string) $paciente->tipo_documento, 'propuesto' => $data['tipo_documento']],
             ['campo' => 'numero_documento', 'etiqueta' => 'Número de documento', 'anterior' => (string) $paciente->numero_documento, 'propuesto' => $docPropuesto],
             ['campo' => 'telefono', 'etiqueta' => 'Teléfono', 'anterior' => (string) $paciente->telefono, 'propuesto' => trim($data['telefono'])],
@@ -463,7 +482,7 @@ class CatalogoController extends Controller
             'nombre' => trim(($paciente->user?->nombre ?? '') . ' ' . ($paciente->user?->apellido ?? '')),
             'nombres' => $paciente->user?->nombre ?? '',
             'apellidos' => $paciente->user?->apellido ?? '',
-            'correo' => $paciente->user?->email,
+            'correo' => DocumentMasker::maskEmail($paciente->user?->email),
             'tipo_documento' => $paciente->tipo_documento,
             'numero_documento' => DocumentMasker::mask($paciente->numero_documento),
             'telefono' => $paciente->telefono,
@@ -531,8 +550,15 @@ class CatalogoController extends Controller
             ]);
 
             foreach ($cambios as $c) {
-                $anterior = $c['campo'] === 'numero_documento' ? DocumentMasker::mask((string) $c['anterior']) : (string) $c['anterior'];
-                $propuesto = $c['campo'] === 'numero_documento' ? DocumentMasker::mask((string) $c['propuesto']) : (string) $c['propuesto'];
+                $anterior = (string) $c['anterior'];
+                $propuesto = (string) $c['propuesto'];
+                if ($c['campo'] === 'numero_documento') {
+                    $anterior = DocumentMasker::mask($anterior);
+                    $propuesto = DocumentMasker::mask($propuesto);
+                } elseif ($c['campo'] === 'correo') {
+                    $anterior = DocumentMasker::maskEmail($anterior);
+                    $propuesto = DocumentMasker::maskEmail($propuesto);
+                }
 
                 AuditoriaDatoPersonal::create([
                     'user_afectado_id' => $userAfectadoId,

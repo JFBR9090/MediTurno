@@ -138,7 +138,7 @@ export function DashboardAdminPage() {
     setMedicoFormError('');
     setFormMedico({
       nombre: medico.nombre || '',
-      correo: medico.correo || '',
+      correo: '',
       tarjeta_profesional: medico.tarjeta_profesional || '',
       especialidad_id: String(medico.especialidad_id || ''),
       consultorio: medico.consultorio || '',
@@ -1495,10 +1495,10 @@ export function DashboardAdminPage() {
               </label>
               <input
                 type="email"
-                required
+                required={!medicoEditando}
                 value={formMedico.correo}
                 onChange={(e) => setFormMedico((p) => ({ ...p, correo: e.target.value }))}
-                placeholder="laura.gomez@mediturno.com"
+                placeholder={medicoEditando ? `Actual: ${medicoEditando.correo || ''} (opcional)` : 'laura.gomez@mediturno.com'}
                 className="input-field"
               />
             </div>

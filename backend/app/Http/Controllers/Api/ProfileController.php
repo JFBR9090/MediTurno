@@ -9,6 +9,7 @@ use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 
 class ProfileController extends Controller
@@ -89,9 +90,25 @@ class ProfileController extends Controller
 
         $paciente = $user->paciente;
         $rawDoc = $request->input('numero_documento');
-        $quiereCambiarDoc = $rawDoc !== null
+        if (
+            $rawDoc !== null
             && trim((string) $rawDoc) !== ''
-            && ! DocumentMasker::isMasked((string) $rawDoc);
+            && ! DocumentMasker::isMasked((string) $rawDoc)
+            && trim((string) $rawDoc) !== (string) $paciente->numero_documento
+        ) {
+            return response()->json([
+                'success' => false,
+                'error' => 'El número de documento es único e inmutable; no puede ser modificado.',
+                'errors' => [
+                    'numero_documento' => ['El número de documento no puede modificarse.'],
+                ],
+            ], 422);
+        }
+
+        $rawCorreo = $request->input('correo');
+        $quiereCambiarCorreo = $rawCorreo !== null
+            && trim((string) $rawCorreo) !== ''
+            && ! DocumentMasker::isMasked((string) $rawCorreo);
 
         $rules = [
             'nombre' => ['required', 'string', 'min:2', 'max:100'],
@@ -99,17 +116,14 @@ class ProfileController extends Controller
             'tipo_documento' => ['required', 'string', 'in:CC,TI,CE,PA'],
             'telefono' => ['required', 'string', 'regex:/^\d{7,15}$/'],
             'fecha_nacimiento' => ['required', 'date', 'before:today'],
-            'correo' => ['required', 'email', 'max:150', "unique:users,email,{$user->id}"],
         ];
 
-        if ($quiereCambiarDoc) {
-            $rules['numero_documento'] = ['required', 'string', 'regex:/^\d{5,15}$/', "unique:pacientes,numero_documento,{$paciente->id}"];
+        if ($quiereCambiarCorreo) {
+            $rules['correo'] = ['required', 'email', 'max:150', "unique:users,email,{$user->id}"];
         }
 
         $data = $request->validate($rules, [
             'telefono.regex' => 'El teléfono debe contener entre 7 y 15 dígitos numéricos.',
-            'numero_documento.regex' => 'El número de documento debe contener entre 5 y 15 dígitos numéricos.',
-            'numero_documento.unique' => 'Este número de documento ya está registrado en el sistema.',
             'correo.unique' => 'Este correo electrónico ya pertenece a otra cuenta.',
             'fecha_nacimiento.before' => 'La fecha de nacimiento debe ser anterior a hoy.',
         ]);
@@ -128,19 +142,24 @@ class ProfileController extends Controller
         $cambios = [];
         $track = function (string $campo, mixed $anterior, mixed $nuevo) use (&$cambios) {
             if ((string) $anterior !== (string) $nuevo) {
+                $valAnt = (string) $anterior;
+                $valNue = (string) $nuevo;
+                if ($campo === 'correo') {
+                    $valAnt = DocumentMasker::maskEmail($valAnt) ?? '';
+                    $valNue = DocumentMasker::maskEmail($valNue) ?? '';
+                }
                 $cambios[] = [
                     'campo' => $campo,
-                    'anterior' => $campo === 'numero_documento' ? DocumentMasker::mask((string) $anterior) : (string) $anterior,
-                    'nuevo' => $campo === 'numero_documento' ? DocumentMasker::mask((string) $nuevo) : (string) $nuevo,
+                    'anterior' => $valAnt,
+                    'nuevo' => $valNue,
                 ];
             }
         };
 
-        $nuevoCorreo = mb_strtolower(trim($data['correo']));
+        $nuevoCorreo = $quiereCambiarCorreo ? mb_strtolower(trim((string) $data['correo'])) : $user->email;
         $nuevoNombre = trim($data['nombre']);
         $nuevoApellido = trim($data['apellido']);
         $nuevoTipoDoc = $data['tipo_documento'];
-        $nuevoNumDoc = $quiereCambiarDoc ? trim((string) $data['numero_documento']) : $paciente->numero_documento;
         $nuevoTelefono = trim($data['telefono']);
         $nuevaFechaNac = Carbon::parse($data['fecha_nacimiento'])->format('Y-m-d');
 
@@ -148,7 +167,6 @@ class ProfileController extends Controller
         $track('apellido', $user->apellido, $nuevoApellido);
         $track('correo', $user->email, $nuevoCorreo);
         $track('tipo_documento', $paciente->tipo_documento, $nuevoTipoDoc);
-        $track('numero_documento', $paciente->numero_documento, $nuevoNumDoc);
         $track('telefono', $paciente->telefono, $nuevoTelefono);
         $track('fecha_nacimiento', $paciente->fecha_nacimiento?->format('Y-m-d'), $nuevaFechaNac);
 
@@ -167,7 +185,6 @@ class ProfileController extends Controller
             $nuevoApellido,
             $nuevoCorreo,
             $nuevoTipoDoc,
-            $nuevoNumDoc,
             $nuevoTelefono,
             $nuevaFechaNac,
             $cambios,
@@ -182,7 +199,6 @@ class ProfileController extends Controller
 
             $paciente->update([
                 'tipo_documento' => $nuevoTipoDoc,
-                'numero_documento' => $nuevoNumDoc,
                 'telefono' => $nuevoTelefono,
                 'fecha_nacimiento' => $nuevaFechaNac,
             ]);
@@ -205,6 +221,39 @@ class ProfileController extends Controller
             'success' => true,
             'message' => 'Tus datos personales fueron actualizados correctamente.',
             'user' => $user->fresh()->toFrontendArray(),
+        ]);
+    }
+
+    /**
+     * Revela el documento y correo completo únicamente tras verificar la contraseña de la cuenta.
+     */
+    public function revelarDocumento(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        if (! $user) {
+            return response()->json(['success' => false, 'error' => 'Autenticación requerida.'], 401);
+        }
+
+        $data = $request->validate([
+            'password' => ['required', 'string'],
+        ], [
+            'password.required' => 'Ingresa tu contraseña para visualizar los datos completos.',
+        ]);
+
+        if (! Hash::check($data['password'], $user->password)) {
+            return response()->json([
+                'success' => false,
+                'error' => 'La contraseña ingresada es incorrecta.',
+            ], 422);
+        }
+
+        $user->load('paciente');
+
+        return response()->json([
+            'success' => true,
+            'tipo_documento' => $user->paciente?->tipo_documento,
+            'numero_documento' => $user->paciente?->numero_documento,
+            'correo' => $user->email,
         ]);
     }
 

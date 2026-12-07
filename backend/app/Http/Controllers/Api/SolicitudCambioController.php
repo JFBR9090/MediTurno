@@ -249,6 +249,9 @@ class SolicitudCambioController extends Controller
             if ($campo === 'numero_documento') {
                 $anterior = DocumentMasker::mask($anterior !== null ? (string) $anterior : null);
                 $nuevo = DocumentMasker::mask($nuevo !== null ? (string) $nuevo : null);
+            } elseif ($campo === 'correo') {
+                $anterior = DocumentMasker::maskEmail($anterior !== null ? (string) $anterior : null);
+                $nuevo = DocumentMasker::maskEmail($nuevo !== null ? (string) $nuevo : null);
             }
 
             AuditoriaDatoPersonal::create([

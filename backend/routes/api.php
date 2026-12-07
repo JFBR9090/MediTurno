@@ -80,6 +80,7 @@ Route::middleware('auth')->group(function () {
     // Perfil de Usuario (Foto de perfil, Autoedición paciente, Auditoría y Consentimiento)
     Route::post('/profile/avatar', [ProfileController::class, 'uploadAvatar']);
     Route::delete('/profile/avatar', [ProfileController::class, 'deleteAvatar']);
+    Route::post('/profile/revelar-documento', [ProfileController::class, 'revelarDocumento']);
     Route::put('/profile/personal', [ProfileController::class, 'updatePersonalData']);
     Route::get('/profile/auditoria', [ProfileController::class, 'auditoria']);
     Route::get('/profile/solicitudes-cambio', [SolicitudCambioController::class, 'index']);

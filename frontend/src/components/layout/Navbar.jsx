@@ -5,20 +5,21 @@ import {
   CalendarCheck,
   CalendarPlus,
   Camera,
+  CheckCircle2,
   ChevronDown,
   ClipboardList,
   LayoutDashboard,
+  Loader2,
   LogOut,
   Menu,
-  ShieldCheck,
   UserCog,
   X,
+  XCircle,
 } from 'lucide-react';
 import { Logo } from '../common/Logo';
 import { ThemeToggle } from '../common/ThemeToggle';
 import { UserAvatar } from '../common/UserAvatar';
 import { ModalPerfilAvatar } from '../common/ModalPerfilAvatar';
-import { ModalSolicitudesCambio } from '../common/ModalSolicitudesCambio';
 import { useAuth } from '../../context/AuthContext';
 import { useMediTurno } from '../../context/MediTurnoContext';
 import { useTheme } from '../../context/ThemeContext';
@@ -41,7 +42,6 @@ const ROLE_NAV_LINKS = {
   paciente: [
     { to: '/paciente/citas', label: 'Panel y Mis Citas', icon: CalendarCheck },
     { to: '/paciente/reservar', label: 'Reservar Cita', icon: CalendarPlus },
-    { to: '/paciente/perfil', label: 'Mi Perfil', icon: UserCog },
   ],
   profesional: [
     { to: '/medico/agenda', label: 'Agenda Médica', icon: ClipboardList },
@@ -55,8 +55,16 @@ const ROLE_NAV_LINKS = {
 };
 
 export function Navbar() {
-  const { user, isAuthenticated, logout } = useAuth();
-  const { notificaciones, unreadCount, marcarNotificacionesLeidas, showToast } = useMediTurno();
+  const { user, isAuthenticated, logout, checkSession } = useAuth();
+  const {
+    notificaciones,
+    solicitudesCambio,
+    unreadCount,
+    marcarNotificacionesLeidas,
+    aprobarSolicitudCambio,
+    rechazarSolicitudCambio,
+    showToast,
+  } = useMediTurno();
   const { isDark } = useTheme();
   const navigate = useNavigate();
 
@@ -64,7 +72,7 @@ export function Navbar() {
   const [notifOpen, setNotifOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [avatarModalOpen, setAvatarModalOpen] = useState(false);
-  const [solicitudesModalOpen, setSolicitudesModalOpen] = useState(false);
+  const [processingSolId, setProcessingSolId] = useState(null);
 
   const notifRef = useRef(null);
   const userMenuRef = useRef(null);
@@ -107,6 +115,29 @@ export function Navbar() {
   const userRol = user?.rol || 'paciente';
   const roleLabel = ROLE_LABELS[userRol] || userRol;
   const navLinks = ROLE_NAV_LINKS[userRol] || [];
+  const pendientesCambio = (solicitudesCambio || []).filter((s) => s.estado === 'pendiente');
+
+  const handleResponderSolicitud = async (id, accion) => {
+    setProcessingSolId(id);
+    try {
+      const res =
+        accion === 'aprobar'
+          ? await aprobarSolicitudCambio(id)
+          : await rechazarSolicitudCambio(id);
+      if (accion === 'aprobar') {
+        await checkSession();
+      }
+      showToast({
+        type: accion === 'aprobar' ? 'success' : 'info',
+        title: accion === 'aprobar' ? 'Cambios autorizados' : 'Solicitud rechazada',
+        message: res?.message || '',
+      });
+    } catch (err) {
+      showToast({ type: 'error', title: 'Error', message: err.message });
+    } finally {
+      setProcessingSolId(null);
+    }
+  };
 
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--mt-border)] bg-[var(--mt-surface)]/95 backdrop-blur-md transition-colors">
@@ -168,17 +199,75 @@ export function Navbar() {
                 </button>
 
                 {notifOpen && (
-                  <div className="absolute right-0 mt-2 w-80 rounded-2xl border border-[var(--mt-border)] bg-[var(--mt-surface)] p-3 shadow-elevated z-50 animate-fade-in-up">
+                  <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl border border-[var(--mt-border)] bg-[var(--mt-surface)] p-3 shadow-elevated z-50 animate-fade-in-up">
                     <div className="flex items-center justify-between border-b border-[var(--mt-border)] pb-2.5 mb-2">
                       <span className="text-xs font-semibold text-[var(--mt-text)]">
                         Notificaciones
                       </span>
                       <span className="text-[11px] text-[var(--mt-text-muted)]">
-                        {notificaciones.length} recientes
+                        {pendientesCambio.length > 0
+                          ? `${pendientesCambio.length} pendiente(s)`
+                          : `${notificaciones.length} recientes`}
                       </span>
                     </div>
-                    <div className="max-h-72 overflow-y-auto space-y-2">
-                      {notificaciones.length === 0 ? (
+                    <div className="max-h-80 overflow-y-auto space-y-2.5">
+                      {pendientesCambio.map((sol) => {
+                        const busy = processingSolId === sol.id;
+                        return (
+                          <div
+                            key={`sol-${sol.id}`}
+                            className="rounded-xl border border-amber-300/70 dark:border-amber-700/60 bg-amber-50/70 dark:bg-amber-950/25 p-3 space-y-2 text-left"
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-[11px] font-bold text-amber-900 dark:text-amber-200">
+                                Autorización de cambio (#{sol.id})
+                              </span>
+                              <span className="text-[10px] text-amber-800/80 dark:text-amber-300/80">
+                                {sol.admin_nombre}
+                              </span>
+                            </div>
+                            <div className="space-y-1 rounded-lg bg-[var(--mt-surface)] p-2 border border-[var(--mt-border)]/70">
+                              {(sol.cambios || []).map((c, idx) => (
+                                <div key={idx} className="text-[11px] flex flex-col">
+                                  <span className="font-semibold text-[var(--mt-text)]">{c.etiqueta}:</span>
+                                  <span className="font-mono text-[10px] text-[var(--mt-text-muted)] truncate">
+                                    {c.anterior || '—'} →{' '}
+                                    <strong className="text-[#1687A8] dark:text-[#38BDF8]">
+                                      {c.propuesto || '—'}
+                                    </strong>
+                                  </span>
+                                </div>
+                              ))}
+                            </div>
+                            <div className="flex justify-end gap-1.5 pt-0.5">
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={() => handleResponderSolicitud(sol.id, 'rechazar')}
+                                className="inline-flex items-center gap-1 rounded-lg border border-red-300 dark:border-red-800 px-2.5 py-1 text-[11px] font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40"
+                              >
+                                <XCircle className="h-3 w-3" />
+                                Rechazar
+                              </button>
+                              <button
+                                type="button"
+                                disabled={busy}
+                                onClick={() => handleResponderSolicitud(sol.id, 'aprobar')}
+                                className="inline-flex items-center gap-1 rounded-lg bg-[#0284C7] dark:bg-[#38BDF8] px-2.5 py-1 text-[11px] font-semibold text-white dark:text-[#0B1120]"
+                              >
+                                {busy ? (
+                                  <Loader2 className="h-3 w-3 animate-spin" />
+                                ) : (
+                                  <CheckCircle2 className="h-3 w-3" />
+                                )}
+                                Aceptar
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+
+                      {notificaciones.length === 0 && pendientesCambio.length === 0 ? (
                         <p className="py-6 text-center text-xs text-[var(--mt-text-muted)]">
                           No tienes notificaciones recientes.
                         </p>
@@ -238,6 +327,20 @@ export function Navbar() {
                       <p className="text-[11px] text-[var(--mt-text-muted)] truncate">{user.correo}</p>
                     </div>
 
+                    {userRol === 'paciente' && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setUserMenuOpen(false);
+                          navigate('/paciente/perfil');
+                        }}
+                        className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-[var(--mt-text)] hover:bg-[var(--mt-surface-alt)] transition-colors"
+                      >
+                        <UserCog className="h-4 w-4 text-[#1687A8]" />
+                        Mi perfil y privacidad
+                      </button>
+                    )}
+
                     <button
                       type="button"
                       onClick={() => {
@@ -248,18 +351,6 @@ export function Navbar() {
                     >
                       <Camera className="h-4 w-4 text-[#1687A8]" />
                       Cambiar foto de perfil
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setUserMenuOpen(false);
-                        setSolicitudesModalOpen(true);
-                      }}
-                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-[var(--mt-text)] hover:bg-[var(--mt-surface-alt)] transition-colors"
-                    >
-                      <ShieldCheck className="h-4 w-4 text-[#1687A8]" />
-                      Solicitudes de cambio
                     </button>
 
                     <div className="my-1.5 border-t border-[var(--mt-border)] pt-1">
@@ -347,6 +438,22 @@ export function Navbar() {
                     </NavLink>
                   );
                 })}
+                {userRol === 'paciente' && (
+                  <NavLink
+                    to="/paciente/perfil"
+                    onClick={() => setMobileOpen(false)}
+                    className={({ isActive }) =>
+                      `flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium ${
+                        isActive
+                          ? 'bg-[#E8F3F5] text-[#123B50] dark:bg-[#163042] dark:text-[#7DD3E8]'
+                          : 'text-[var(--mt-text)] hover:bg-[var(--mt-surface-alt)]'
+                      }`
+                    }
+                  >
+                    <UserCog className="h-4 w-4" />
+                    Mi perfil y privacidad
+                  </NavLink>
+                )}
               </nav>
 
               <div className="pt-2 border-t border-[var(--mt-border)]">
@@ -375,10 +482,6 @@ export function Navbar() {
       <ModalPerfilAvatar
         isOpen={avatarModalOpen}
         onClose={() => setAvatarModalOpen(false)}
-      />
-      <ModalSolicitudesCambio
-        isOpen={solicitudesModalOpen}
-        onClose={() => setSolicitudesModalOpen(false)}
       />
     </header>
   );

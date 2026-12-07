@@ -51,7 +51,27 @@ class DocumentMasker
     }
 
     /**
-     * Indica si un valor recibido desde el cliente corresponde a un documento enmascarado.
+     * Enmascara un correo electrónico manteniendo los primeros 2 caracteres del usuario
+     * y censurando el centro con asteriscos (ej. ju******ez@gmail.com).
+     */
+    public static function maskEmail(?string $email): ?string
+    {
+        if ($email === null) {
+            return null;
+        }
+
+        $clean = trim($email);
+        if ($clean === '' || ! str_contains($clean, '@')) {
+            return $clean;
+        }
+
+        [$local, $domain] = explode('@', $clean, 2);
+
+        return self::mask($local) . '@' . $domain;
+    }
+
+    /**
+     * Indica si un valor recibido desde el cliente corresponde a un dato enmascarado.
      */
     public static function isMasked(?string $value): bool
     {

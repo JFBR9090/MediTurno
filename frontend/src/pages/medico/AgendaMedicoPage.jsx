@@ -63,18 +63,27 @@ export function AgendaMedicoPage() {
     return new Date(d.getFullYear(), d.getMonth(), 1);
   });
 
-  // Filtrado por búsqueda y estado (para vistas y contadores)
+  // Filtrado por búsqueda y estado (para vistas y resultados globales)
+  const filtroActivo = busqueda.trim() !== '' || filtroEstado !== 'todos';
+
   const citasFiltradasGlobal = useMemo(() => {
     const q = busqueda.trim().toLowerCase();
-    return citas.filter((c) => {
-      const matchEstado = filtroEstado === 'todos' || c.estado === filtroEstado;
-      const matchQuery =
-        !q ||
-        (c.paciente_nombre || '').toLowerCase().includes(q) ||
-        (c.codigo_cita || '').toLowerCase().includes(q) ||
-        (c.motivo_consulta || '').toLowerCase().includes(q);
-      return matchEstado && matchQuery;
-    });
+    return citas
+      .filter((c) => {
+        const matchEstado = filtroEstado === 'todos' || c.estado === filtroEstado;
+        const matchQuery =
+          !q ||
+          (c.paciente_nombre || '').toLowerCase().includes(q) ||
+          (c.paciente_documento || '').toLowerCase().includes(q) ||
+          (c.codigo_cita || c.codigo_reserva || '').toLowerCase().includes(q) ||
+          (c.motivo_consulta || '').toLowerCase().includes(q);
+        return matchEstado && matchQuery;
+      })
+      .sort((a, b) => {
+        const fechaCmp = (a.fecha || '').localeCompare(b.fecha || '');
+        if (fechaCmp !== 0) return fechaCmp;
+        return (a.hora_inicio || '').localeCompare(b.hora_inicio || '');
+      });
   }, [citas, busqueda, filtroEstado]);
 
   // Citas del día seleccionado
@@ -330,6 +339,19 @@ export function AgendaMedicoPage() {
                 <option value="cancelada">Cancelada</option>
               </select>
             </div>
+
+            {filtroActivo && (
+              <button
+                type="button"
+                onClick={() => {
+                  setBusqueda('');
+                  setFiltroEstado('todos');
+                }}
+                className="btn-secondary w-full py-1.5 text-xs"
+              >
+                Limpiar filtros ({citasFiltradasGlobal.length} resultado{citasFiltradasGlobal.length === 1 ? '' : 's'})
+              </button>
+            )}
           </div>
         </aside>
 
@@ -340,43 +362,154 @@ export function AgendaMedicoPage() {
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--mt-border)] px-5 py-4">
               <div>
                 <h2 className="font-heading text-base font-bold capitalize text-[var(--mt-text)]">
-                  {vista === 'mes'
-                    ? `${MESES[calendarMonth.getMonth()]} ${calendarMonth.getFullYear()}`
-                    : fechaLegible}
+                  {filtroActivo
+                    ? 'Resultados en toda tu agenda'
+                    : vista === 'mes'
+                      ? `${MESES[calendarMonth.getMonth()]} ${calendarMonth.getFullYear()}`
+                      : fechaLegible}
                 </h2>
                 <p className="text-xs text-[var(--mt-text-muted)]">
-                  {vista === 'dia' && `${citasDelDia.length} citas en agenda`}
-                  {vista === 'semana' && 'Vista semanal de lunes a domingo'}
-                  {vista === 'mes' && 'Haz clic en un día para ver su detalle'}
+                  {filtroActivo
+                    ? `${citasFiltradasGlobal.length} cita(s) coinciden con tu búsqueda o estado`
+                    : (
+                      <>
+                        {vista === 'dia' && `${citasDelDia.length} citas en agenda`}
+                        {vista === 'semana' && 'Vista semanal de lunes a domingo'}
+                        {vista === 'mes' && 'Haz clic en un día para ver su detalle'}
+                      </>
+                    )}
                 </p>
               </div>
 
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() =>
-                    handleSelectDate(addDaysISO(selectedDate, vista === 'semana' ? -7 : -1))
-                  }
-                  className="btn-secondary px-2.5 py-1.5 text-xs"
-                  aria-label="Periodo anterior"
-                >
-                  <ChevronLeft className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    handleSelectDate(addDaysISO(selectedDate, vista === 'semana' ? 7 : 1))
-                  }
-                  className="btn-secondary px-2.5 py-1.5 text-xs"
-                  aria-label="Periodo siguiente"
-                >
-                  <ChevronRight className="h-4 w-4" />
-                </button>
-              </div>
+              {!filtroActivo && (
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleSelectDate(addDaysISO(selectedDate, vista === 'semana' ? -7 : -1))
+                    }
+                    className="btn-secondary px-2.5 py-1.5 text-xs"
+                    aria-label="Periodo anterior"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleSelectDate(addDaysISO(selectedDate, vista === 'semana' ? 7 : 1))
+                    }
+                    className="btn-secondary px-2.5 py-1.5 text-xs"
+                    aria-label="Periodo siguiente"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </div>
+              )}
             </div>
 
+            {/* RESULTADOS GLOBALES DE BÚSQUEDA / ESTADO */}
+            {filtroActivo && (
+              <div className="divide-y divide-[var(--mt-border)]">
+                {loadingData ? (
+                  <div className="flex items-center justify-center gap-2 py-14 text-sm text-[var(--mt-text-muted)]">
+                    <Loader2 className="h-4 w-4 animate-spin text-[#1687A8]" />
+                    Buscando citas...
+                  </div>
+                ) : citasFiltradasGlobal.length === 0 ? (
+                  <div className="p-6">
+                    <EmptyState
+                      icon={Search}
+                      title="Sin coincidencias en tu agenda"
+                      description="No hay consultas que coincidan con el paciente o estado seleccionado."
+                      actionLabel="Limpiar filtros"
+                      onAction={() => {
+                        setBusqueda('');
+                        setFiltroEstado('todos');
+                      }}
+                    />
+                  </div>
+                ) : (
+                  citasFiltradasGlobal.map((cita) => (
+                    <div
+                      key={cita.id}
+                      onClick={() => setSelectedCita(cita)}
+                      className="flex cursor-pointer flex-col gap-3 px-5 py-4 transition-colors hover:bg-[var(--mt-surface-alt)] sm:flex-row sm:items-center sm:justify-between"
+                    >
+                      <div className="flex items-start gap-3.5">
+                        <div className="flex w-28 shrink-0 flex-col items-center justify-center rounded-xl border border-[var(--mt-border)] bg-[var(--mt-surface-alt)] px-2 py-2 text-center">
+                          <span className="text-[11px] font-semibold text-[var(--mt-text-muted)]">
+                            {cita.fecha}
+                          </span>
+                          <span className="text-sm font-bold text-[#123B50] dark:text-[#2296B8]">
+                            {cita.hora_inicio?.slice(0, 5)}
+                          </span>
+                        </div>
+
+                        <UserAvatar nombre={cita.paciente_nombre || 'Paciente'} size="md" />
+
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="font-semibold text-[var(--mt-text)]">
+                              {cita.paciente_nombre || 'Paciente'}
+                            </p>
+                            <StatusBadge estado={cita.estado} />
+                          </div>
+                          <p className="mt-1 line-clamp-1 text-xs text-[var(--mt-text-muted)]">
+                            {cita.motivo_consulta || 'Consulta médica general'}
+                          </p>
+                          <p className="mt-0.5 text-[11px] font-mono text-[var(--mt-text-muted)]">
+                            {cita.codigo_cita || cita.codigo_reserva || `#${cita.id}`} · {cita.paciente_documento || ''}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div
+                        className="flex flex-wrap items-center gap-2"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (cita.fecha) handleSelectDate(cita.fecha);
+                            setBusqueda('');
+                            setFiltroEstado('todos');
+                            setVista('dia');
+                          }}
+                          className="btn-secondary px-3 py-1.5 text-xs"
+                        >
+                          Ir al día
+                        </button>
+                        {canMarkAttendance(cita.estado) && (
+                          <>
+                            <button
+                              type="button"
+                              disabled={updatingId === cita.id}
+                              onClick={() => handleTransition(cita.id, 'completada')}
+                              className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 dark:border-emerald-900/40 dark:bg-emerald-950/30 dark:text-emerald-300"
+                            >
+                              <CheckCircle2 className="h-3.5 w-3.5" />
+                              Completada
+                            </button>
+                            <button
+                              type="button"
+                              disabled={updatingId === cita.id}
+                              onClick={() => handleTransition(cita.id, 'no_asistio')}
+                              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--mt-border)] bg-[var(--mt-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--mt-text-muted)] hover:bg-[var(--mt-surface-alt)] hover:text-[var(--mt-text)]"
+                            >
+                              <UserX className="h-3.5 w-3.5" />
+                              No asistió
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
+
             {/* VISTA DÍA */}
-            {vista === 'dia' && (
+            {!filtroActivo && vista === 'dia' && (
               <div className="divide-y divide-[var(--mt-border)]">
                 {loadingData ? (
                   <div className="flex items-center justify-center gap-2 py-14 text-sm text-[var(--mt-text-muted)]">
@@ -468,7 +601,7 @@ export function AgendaMedicoPage() {
             )}
 
             {/* VISTA SEMANA */}
-            {vista === 'semana' && (
+            {!filtroActivo && vista === 'semana' && (
               <div className="grid divide-y divide-[var(--mt-border)] sm:grid-cols-7 sm:divide-x sm:divide-y-0">
                 {weekDays.map((day) => {
                   const isSelected = day.iso === selectedDate;
@@ -531,7 +664,7 @@ export function AgendaMedicoPage() {
             )}
 
             {/* VISTA MES */}
-            {vista === 'mes' && (
+            {!filtroActivo && vista === 'mes' && (
               <div className="p-4">
                 <div className="mb-2 grid grid-cols-7 gap-2 text-center">
                   {DIAS_CORTO.map((d) => (

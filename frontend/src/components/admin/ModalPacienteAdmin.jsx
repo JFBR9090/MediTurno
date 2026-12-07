@@ -30,7 +30,7 @@ export default function ModalPacienteAdmin({ paciente = null, onClose, onSave })
         numero_documento: '',
         fecha_nacimiento: paciente.fecha_nacimiento || '',
         telefono: paciente.telefono || '',
-        correo: paciente.correo || '',
+        correo: '',
         password: '',
       });
     } else {
@@ -143,12 +143,12 @@ export default function ModalPacienteAdmin({ paciente = null, onClose, onSave })
             </label>
             <input
               type="text"
-              required={!isEdit}
+              required={!isEditing}
               pattern="\d{5,15}"
               title="Solo números, entre 5 y 15 dígitos"
               value={form.numero_documento}
               onChange={handleChange('numero_documento')}
-              placeholder={isEdit ? `Actual: ${paciente?.numero_documento || ''} (opcional)` : '1020304050'}
+              placeholder={isEditing ? `Actual: ${paciente?.numero_documento || ''} (opcional)` : '1020304050'}
               className="input-field"
             />
           </div>
@@ -192,10 +192,10 @@ export default function ModalPacienteAdmin({ paciente = null, onClose, onSave })
             </label>
             <input
               type="email"
-              required
+              required={!isEditing}
               value={form.correo}
               onChange={handleChange('correo')}
-              placeholder="maria@correo.com"
+              placeholder={isEditing ? `Actual: ${paciente?.correo || ''} (opcional)` : 'maria@correo.com'}
               className="input-field"
             />
           </div>

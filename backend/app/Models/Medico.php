@@ -73,7 +73,7 @@ class Medico extends Model
             'id' => $this->id,
             'usuario_id' => $this->user_id,
             'nombre' => $nombreCompleto,
-            'correo' => $this->user?->email,
+            'correo' => \App\Support\DocumentMasker::maskEmail($this->user?->email),
             'tarjeta_profesional' => $this->tarjeta_profesional,
             'especialidad_id' => $this->especialidad_id,
             'especialidad' => $this->especialidad?->nombre,

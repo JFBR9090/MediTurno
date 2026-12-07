@@ -53,6 +53,9 @@ class SolicitudCambioPerfil extends Model
             if ($campo === 'numero_documento') {
                 $anterior = DocumentMasker::mask($anterior !== null ? (string) $anterior : null);
                 $propuesto = DocumentMasker::mask($propuesto !== null ? (string) $propuesto : null);
+            } elseif ($campo === 'correo') {
+                $anterior = DocumentMasker::maskEmail($anterior !== null ? (string) $anterior : null);
+                $propuesto = DocumentMasker::maskEmail($propuesto !== null ? (string) $propuesto : null);
             }
 
             return [

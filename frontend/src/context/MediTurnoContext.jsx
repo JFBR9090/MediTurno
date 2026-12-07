@@ -21,6 +21,7 @@ export function MediTurnoProvider({ children }) {
   const [citas, setCitas] = useState([]);
   const [metricasAdmin, setMetricasAdmin] = useState(null);
   const [notificaciones, setNotificaciones] = useState([]);
+  const [solicitudesCambio, setSolicitudesCambio] = useState([]);
   const [toasts, setToasts] = useState([]);
 
   const dismissToast = useCallback((id) => {
@@ -67,20 +68,26 @@ export function MediTurnoProvider({ children }) {
       setEspecialidadesAdmin([]);
       setMetricasAdmin(null);
       setNotificaciones([]);
+      setSolicitudesCambio([]);
       return;
     }
 
     try {
-      const peticiones = [apiRequest('/citas'), apiRequest('/notificaciones')];
+      const peticiones = [
+        apiRequest('/citas'),
+        apiRequest('/notificaciones'),
+        apiRequest('/profile/solicitudes-cambio'),
+      ];
       if (user.rol === 'administrador') {
         peticiones.push(apiRequest('/pacientes'));
         peticiones.push(apiRequest('/especialidades?todas=1'));
       }
 
-      const [citasRes, notifRes, pacientesRes, espAdminRes] = await Promise.all(peticiones);
+      const [citasRes, notifRes, solRes, pacientesRes, espAdminRes] = await Promise.all(peticiones);
       if (citasRes?.data) setCitas(citasRes.data);
       if (citasRes?.metricas) setMetricasAdmin(citasRes.metricas);
       if (notifRes?.data) setNotificaciones(notifRes.data);
+      if (solRes?.data) setSolicitudesCambio(solRes.data);
       if (pacientesRes?.data) setPacientes(pacientesRes.data);
       if (espAdminRes?.data) setEspecialidadesAdmin(espAdminRes.data);
     } catch {
@@ -317,8 +324,33 @@ export function MediTurnoProvider({ children }) {
   );
 
   const unreadCount = useMemo(
-    () => notificaciones.filter((n) => !n.leida).length,
-    [notificaciones]
+    () =>
+      notificaciones.filter((n) => !n.leida).length +
+      solicitudesCambio.filter((s) => s.estado === 'pendiente').length,
+    [notificaciones, solicitudesCambio]
+  );
+
+  const aprobarSolicitudCambio = useCallback(
+    async (solicitudId) => {
+      const res = await apiRequest(`/profile/solicitudes-cambio/${solicitudId}/aprobar`, {
+        method: 'POST',
+      });
+      await cargarDatosPrivados();
+      return res;
+    },
+    [cargarDatosPrivados]
+  );
+
+  const rechazarSolicitudCambio = useCallback(
+    async (solicitudId, motivo) => {
+      const res = await apiRequest(`/profile/solicitudes-cambio/${solicitudId}/rechazar`, {
+        method: 'POST',
+        body: motivo ? { motivo_rechazo: motivo } : undefined,
+      });
+      await cargarDatosPrivados();
+      return res;
+    },
+    [cargarDatosPrivados]
   );
 
   const value = {
@@ -329,11 +361,14 @@ export function MediTurnoProvider({ children }) {
     citas,
     metricasAdmin,
     notificaciones,
+    solicitudesCambio,
     unreadCount,
     toasts,
     showToast,
     dismissToast,
     marcarNotificacionesLeidas,
+    aprobarSolicitudCambio,
+    rechazarSolicitudCambio,
     crearCita,
     cancelarCita,
     reprogramarCita,

@@ -29,29 +29,40 @@ class PrivacidadYConsentimientoTest extends TestCase
         $this->assertSame('10****456', DocumentMasker::mask('101234456'));
         $this->assertSame('CC 10****456', DocumentMasker::maskWithType('CC', '101234456'));
         $this->assertSame('79****05', DocumentMasker::mask('79842105'));
+        $this->assertSame('ca*******ndoza@email.com', DocumentMasker::maskEmail('carlos.mendoza@email.com'));
 
         $pacienteUser = User::where('email', 'carlos.mendoza@email.com')->firstOrFail();
         $docReal = $pacienteUser->paciente->numero_documento; // 1029384756
+        $correoReal = $pacienteUser->email;
         $docEsperado = DocumentMasker::mask($docReal);
+        $correoEsperado = DocumentMasker::maskEmail($correoReal);
 
-        // 1. Respuesta /api/auth/me nunca envía documento completo
+        // 1. Respuesta /api/auth/me nunca envía documento ni correo completos
         $meRes = $this->actingAs($pacienteUser)->getJson('/api/auth/me');
         $meRes->assertOk()
-            ->assertJsonPath('user.numero_documento', $docEsperado);
+            ->assertJsonPath('user.numero_documento', $docEsperado)
+            ->assertJsonPath('user.correo', $correoEsperado);
         $this->assertNotSame($docReal, $meRes->json('user.numero_documento'));
+        $this->assertNotSame($correoReal, $meRes->json('user.correo'));
 
-        // 2. Listado /api/pacientes (Admin) y /api/citas también enmascaran
+        // 2. Listado /api/pacientes (Admin), /api/medicos y /api/citas también enmascaran
         $admin = User::where('email', 'admin@mediturno.com')->firstOrFail();
         $pacListRes = $this->actingAs($admin)->getJson('/api/pacientes');
         $pacListRes->assertOk();
         $this->assertStringNotContainsString($docReal, $pacListRes->getContent());
+        $this->assertStringNotContainsString($correoReal, $pacListRes->getContent());
+
+        $medListRes = $this->actingAs($admin)->getJson('/api/medicos');
+        $medListRes->assertOk();
+        $this->assertStringNotContainsString('dr.ramirez@mediturno.com', $medListRes->getContent());
 
         $citasRes = $this->actingAs($admin)->getJson('/api/citas');
         $citasRes->assertOk();
         $this->assertStringNotContainsString($docReal, $citasRes->getContent());
 
-        // 3. El valor real en la BD permanece intacto
+        // 3. Los valores reales en la BD permanecen intactos
         $this->assertSame($docReal, $pacienteUser->paciente->fresh()->numero_documento);
+        $this->assertSame($correoReal, $pacienteUser->fresh()->email);
     }
 
     public function test_autoedicion_de_paciente_con_validacion_auditoria_y_restriccion_de_rol(): void
@@ -67,9 +78,21 @@ class PrivacidadYConsentimientoTest extends TestCase
                 'tipo_documento' => 'CC',
                 'telefono' => '3001112233',
                 'fecha_nacimiento' => '1985-05-10',
-                'correo' => 'dr.ramirez@mediturno.com',
             ])
             ->assertStatus(403);
+
+        // Inmutabilidad: paciente no puede modificar su número de documento
+        $this->actingAs($pacienteUser)
+            ->putJson('/api/profile/personal', [
+                'nombre' => 'Carlos',
+                'apellido' => 'Mendoza',
+                'tipo_documento' => 'CC',
+                'numero_documento' => '9999999999',
+                'telefono' => '3109876543',
+                'fecha_nacimiento' => '1992-07-15',
+            ])
+            ->assertStatus(422);
+        $this->assertSame('1029384756', $pacienteUser->paciente->fresh()->numero_documento);
 
         // Validación Decreto 1260: menor de 18 años no puede usar CC
         $this->actingAs($pacienteUser)
@@ -79,28 +102,26 @@ class PrivacidadYConsentimientoTest extends TestCase
                 'tipo_documento' => 'CC',
                 'telefono' => '3109876543',
                 'fecha_nacimiento' => Carbon::now()->subYears(15)->format('Y-m-d'),
-                'correo' => 'carlos.mendoza@email.com',
             ])
             ->assertStatus(422);
 
-        // Edición válida conservando documento real sin enviar uno nuevo (o enviando enmascarado)
+        // Edición válida conservando documento y correo reales
         $resOk = $this->actingAs($pacienteUser)
             ->putJson('/api/profile/personal', [
                 'nombre' => 'Carlos Andrés',
                 'apellido' => 'Mendoza',
                 'tipo_documento' => 'CC',
-                'numero_documento' => '10*****756',
                 'telefono' => '3150001122',
                 'fecha_nacimiento' => '1992-07-15',
-                'correo' => 'carlos.mendoza@email.com',
             ]);
 
         $resOk->assertOk()
             ->assertJsonPath('user.nombre', 'Carlos Andrés')
             ->assertJsonPath('user.telefono', '3150001122');
 
-        // Documento real intacto en BD
+        // Documento y correo reales intactos en BD
         $this->assertSame('1029384756', $pacienteUser->paciente->fresh()->numero_documento);
+        $this->assertSame('carlos.mendoza@email.com', $pacienteUser->fresh()->email);
 
         // Auditoría registrada
         $this->assertDatabaseHas('auditoria_datos_personales', [
@@ -110,6 +131,17 @@ class PrivacidadYConsentimientoTest extends TestCase
             'campo' => 'telefono',
             'valor_nuevo' => '3150001122',
         ]);
+
+        // Revelación de documento y correo exige la contraseña correcta de la cuenta
+        $this->actingAs($pacienteUser)
+            ->postJson('/api/profile/revelar-documento', ['password' => 'clave-erronea'])
+            ->assertStatus(422);
+
+        $this->actingAs($pacienteUser)
+            ->postJson('/api/profile/revelar-documento', ['password' => 'paciente123'])
+            ->assertOk()
+            ->assertJsonPath('numero_documento', '1029384756')
+            ->assertJsonPath('correo', 'carlos.mendoza@email.com');
     }
 
     public function test_flujo_completo_de_solicitud_aprobacion_rechazo_y_expiracion_por_admin(): void

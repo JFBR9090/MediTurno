@@ -148,7 +148,7 @@ class User extends Authenticatable
             'perfil' => $perfilNormalizado,
             'nombre' => $this->nombre,
             'apellido' => $this->apellido,
-            'correo' => $this->email,
+            'correo' => \App\Support\DocumentMasker::maskEmail($this->email),
             'avatar_url' => $this->avatar_url,
             'paciente_id' => $this->paciente?->id,
             'tipo_documento' => $this->paciente?->tipo_documento,
