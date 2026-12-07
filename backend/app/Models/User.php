@@ -152,8 +152,9 @@ class User extends Authenticatable
             'avatar_url' => $this->avatar_url,
             'paciente_id' => $this->paciente?->id,
             'tipo_documento' => $this->paciente?->tipo_documento,
-            'numero_documento' => $this->paciente?->numero_documento,
+            'numero_documento' => \App\Support\DocumentMasker::mask($this->paciente?->numero_documento),
             'telefono' => $this->paciente?->telefono,
+            'fecha_nacimiento' => $this->paciente?->fecha_nacimiento?->format('Y-m-d'),
             'medico_id' => $this->medico?->id,
             'tarjeta_profesional' => $this->medico?->tarjeta_profesional,
         ];

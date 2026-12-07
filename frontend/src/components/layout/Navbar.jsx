@@ -10,12 +10,15 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  ShieldCheck,
+  UserCog,
   X,
 } from 'lucide-react';
 import { Logo } from '../common/Logo';
 import { ThemeToggle } from '../common/ThemeToggle';
 import { UserAvatar } from '../common/UserAvatar';
 import { ModalPerfilAvatar } from '../common/ModalPerfilAvatar';
+import { ModalSolicitudesCambio } from '../common/ModalSolicitudesCambio';
 import { useAuth } from '../../context/AuthContext';
 import { useMediTurno } from '../../context/MediTurnoContext';
 import { useTheme } from '../../context/ThemeContext';
@@ -38,6 +41,7 @@ const ROLE_NAV_LINKS = {
   paciente: [
     { to: '/paciente/citas', label: 'Panel y Mis Citas', icon: CalendarCheck },
     { to: '/paciente/reservar', label: 'Reservar Cita', icon: CalendarPlus },
+    { to: '/paciente/perfil', label: 'Mi Perfil', icon: UserCog },
   ],
   profesional: [
     { to: '/medico/agenda', label: 'Agenda Médica', icon: ClipboardList },
@@ -60,6 +64,7 @@ export function Navbar() {
   const [notifOpen, setNotifOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [avatarModalOpen, setAvatarModalOpen] = useState(false);
+  const [solicitudesModalOpen, setSolicitudesModalOpen] = useState(false);
 
   const notifRef = useRef(null);
   const userMenuRef = useRef(null);
@@ -245,6 +250,18 @@ export function Navbar() {
                       Cambiar foto de perfil
                     </button>
 
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setUserMenuOpen(false);
+                        setSolicitudesModalOpen(true);
+                      }}
+                      className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-[var(--mt-text)] hover:bg-[var(--mt-surface-alt)] transition-colors"
+                    >
+                      <ShieldCheck className="h-4 w-4 text-[#1687A8]" />
+                      Solicitudes de cambio
+                    </button>
+
                     <div className="my-1.5 border-t border-[var(--mt-border)] pt-1">
                       <button
                         type="button"
@@ -358,6 +375,10 @@ export function Navbar() {
       <ModalPerfilAvatar
         isOpen={avatarModalOpen}
         onClose={() => setAvatarModalOpen(false)}
+      />
+      <ModalSolicitudesCambio
+        isOpen={solicitudesModalOpen}
+        onClose={() => setSolicitudesModalOpen(false)}
       />
     </header>
   );

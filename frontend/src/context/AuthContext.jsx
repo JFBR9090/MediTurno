@@ -99,6 +99,18 @@ export function AuthProvider({ children }) {
     return null;
   }, []);
 
+  const updatePersonalData = useCallback(async (payload) => {
+    const data = await apiRequest('/profile/personal', {
+      method: 'PUT',
+      body: payload,
+    });
+    if (data?.user) {
+      setUser(data.user);
+      return data;
+    }
+    throw new Error('No fue posible actualizar tus datos personales.');
+  }, []);
+
   const value = {
     user,
     loading,
@@ -109,6 +121,7 @@ export function AuthProvider({ children }) {
     logout,
     uploadAvatar,
     removeAvatar,
+    updatePersonalData,
     checkSession,
   };
 

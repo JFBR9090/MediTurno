@@ -3,12 +3,16 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\AuditoriaDatoPersonal;
 use App\Models\Especialidad;
 use App\Models\HorarioAtencion;
 use App\Models\Medico;
 use App\Models\Notificacion;
 use App\Models\Paciente;
+use App\Models\SolicitudCambioPerfil;
 use App\Models\User;
+use App\Support\DocumentMasker;
+use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -240,35 +244,48 @@ class CatalogoController extends Controller
             'biografia' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        DB::transaction(function () use ($data, $medico) {
-            $nombreLimpio = trim($data['nombre']);
-            $sinTitulo = trim(preg_replace('/^(Dr\.|Dra\.)\s*/i', '', $nombreLimpio));
-            $partes = preg_split('/\s+/', $sinTitulo);
-            $iniciales = count($partes) >= 2
-                ? mb_strtoupper(mb_substr($partes[0], 0, 1) . mb_substr($partes[1], 0, 1))
-                : mb_strtoupper(mb_substr($sinTitulo, 0, 2));
+        $medico->load('user');
+        $nombreActual = trim(($medico->user?->nombre ?? '') . ' ' . ($medico->user?->apellido ?? '')) ?: ($medico->user?->name ?? '');
+        $correoActual = (string) ($medico->user?->email ?? '');
 
-            $medico->user?->update([
-                'nombre' => $nombreLimpio,
-                'apellido' => '',
-                'name' => $nombreLimpio,
-                'email' => mb_strtolower(trim($data['correo'])),
-            ]);
+        $propuestos = [
+            ['campo' => 'nombre', 'etiqueta' => 'Nombre completo', 'anterior' => $nombreActual, 'propuesto' => trim($data['nombre'])],
+            ['campo' => 'correo', 'etiqueta' => 'Correo electrónico', 'anterior' => $correoActual, 'propuesto' => mb_strtolower(trim($data['correo']))],
+            ['campo' => 'especialidad_id', 'etiqueta' => 'Especialidad', 'anterior' => (int) $medico->especialidad_id, 'propuesto' => (int) $data['especialidad_id']],
+            ['campo' => 'tarjeta_profesional', 'etiqueta' => 'Tarjeta profesional', 'anterior' => (string) $medico->tarjeta_profesional, 'propuesto' => mb_strtoupper(trim($data['tarjeta_profesional']))],
+            ['campo' => 'consultorio', 'etiqueta' => 'Consultorio', 'anterior' => (string) $medico->consultorio, 'propuesto' => trim($data['consultorio'])],
+            ['campo' => 'duracion_cita_defecto_min', 'etiqueta' => 'Duración de cita (min)', 'anterior' => (int) ($medico->duracion_cita_defecto_min ?? 30), 'propuesto' => (int) ($data['duracion_cita_defecto_min'] ?? $medico->duracion_cita_defecto_min ?? 30)],
+            ['campo' => 'biografia', 'etiqueta' => 'Biografía', 'anterior' => (string) ($medico->biografia ?? ''), 'propuesto' => (string) ($data['biografia'] ?? $medico->biografia ?? '')],
+        ];
 
-            $medico->update([
-                'especialidad_id' => (int) $data['especialidad_id'],
-                'tarjeta_profesional' => mb_strtoupper(trim($data['tarjeta_profesional'])),
-                'consultorio' => trim($data['consultorio']),
-                'biografia' => $data['biografia'] ?? $medico->biografia,
-                'duracion_cita_defecto_min' => (int) ($data['duracion_cita_defecto_min'] ?? $medico->duracion_cita_defecto_min ?? 30),
-                'iniciales' => $iniciales ?: $medico->iniciales,
+        $cambios = array_values(array_filter($propuestos, fn (array $item) => (string) $item['anterior'] !== (string) $item['propuesto']));
+
+        if (empty($cambios)) {
+            return response()->json([
+                'success' => true,
+                'sin_cambios' => true,
+                'message' => 'No se detectaron modificaciones respecto a los datos actuales.',
+                'data' => $medico->fresh()->toFrontendArray(),
             ]);
-        });
+        }
+
+        $solicitud = $this->crearSolicitudCambio(
+            userAfectadoId: $medico->user_id,
+            adminId: $userAuth->id,
+            entidadTipo: 'medico',
+            entidadId: $medico->id,
+            cambios: $cambios,
+            adminNombre: $userAuth->name,
+            ip: $request->ip()
+        );
 
         return response()->json([
             'success' => true,
+            'requiere_consentimiento' => true,
+            'message' => 'Se envió la solicitud de cambio al profesional para su autorización explícita.',
+            'solicitud' => $solicitud->toFrontendArray(),
             'data' => $medico->fresh()->toFrontendArray(),
-        ]);
+        ], 202);
     }
 
     public function toggleMedico(Request $request, Medico $medico): JsonResponse
@@ -306,7 +323,7 @@ class CatalogoController extends Controller
                 'apellidos' => $p->user?->apellido ?? '',
                 'correo' => $p->user?->email,
                 'tipo_documento' => $p->tipo_documento,
-                'numero_documento' => $p->numero_documento,
+                'numero_documento' => DocumentMasker::mask($p->numero_documento),
                 'telefono' => $p->telefono,
                 'fecha_nacimiento' => $p->fecha_nacimiento?->format('Y-m-d'),
                 'citas_count' => $p->citas_count,
@@ -376,7 +393,7 @@ class CatalogoController extends Controller
                 'nombre' => trim($paciente->user->nombre . ' ' . $paciente->user->apellido),
                 'correo' => $paciente->user->email,
                 'tipo_documento' => $paciente->tipo_documento,
-                'numero_documento' => $paciente->numero_documento,
+                'numero_documento' => DocumentMasker::mask($paciente->numero_documento),
                 'telefono' => $paciente->telefono,
                 'fecha_nacimiento' => $paciente->fecha_nacimiento?->format('Y-m-d'),
                 'citas_count' => 0,
@@ -391,18 +408,26 @@ class CatalogoController extends Controller
             return response()->json(['success' => false, 'error' => 'Permisos insuficientes.'], 403);
         }
 
-        $data = $request->validate([
+        $rawDoc = $request->input('numero_documento');
+        $quiereCambiarDoc = $rawDoc !== null
+            && trim((string) $rawDoc) !== ''
+            && ! DocumentMasker::isMasked((string) $rawDoc);
+
+        $rules = [
             'nombre' => ['required', 'string', 'min:2', 'max:100'],
             'apellido' => ['required', 'string', 'min:2', 'max:100'],
             'tipo_documento' => ['required', 'string', 'in:CC,TI,CE,PA'],
-            'numero_documento' => ['required', 'string', 'regex:/^\d{5,15}$/', "unique:pacientes,numero_documento,{$paciente->id}"],
             'telefono' => ['required', 'string', 'regex:/^\d{7,15}$/'],
             'fecha_nacimiento' => ['required', 'date', 'before:today'],
             'correo' => ['required', 'email', 'max:150', "unique:users,email,{$paciente->user_id}"],
-            'password' => ['nullable', 'string', 'min:8'],
-        ]);
+        ];
+        if ($quiereCambiarDoc) {
+            $rules['numero_documento'] = ['required', 'string', 'regex:/^\d{5,15}$/', "unique:pacientes,numero_documento,{$paciente->id}"];
+        }
 
-        $edad = \Carbon\Carbon::parse($data['fecha_nacimiento'])->age;
+        $data = $request->validate($rules);
+
+        $edad = Carbon::parse($data['fecha_nacimiento'])->age;
         if ($edad < 18 && $data['tipo_documento'] === 'CC') {
             return response()->json([
                 'success' => false,
@@ -416,43 +441,113 @@ class CatalogoController extends Controller
             ], 422);
         }
 
-        DB::transaction(function () use ($data, $paciente) {
-            $userUpdate = [
-                'nombre' => trim($data['nombre']),
-                'apellido' => trim($data['apellido']),
-                'name' => trim($data['nombre']) . ' ' . trim($data['apellido']),
-                'email' => mb_strtolower(trim($data['correo'])),
-            ];
-            if (! empty($data['password'])) {
-                $userUpdate['password'] = $data['password'];
-            }
-
-            $paciente->user?->update($userUpdate);
-
-            $paciente->update([
-                'tipo_documento' => $data['tipo_documento'],
-                'numero_documento' => trim($data['numero_documento']),
-                'telefono' => trim($data['telefono']),
-                'fecha_nacimiento' => $data['fecha_nacimiento'],
-            ]);
-        });
-
         $paciente->load('user')->loadCount('citas');
+        $fechaActual = $paciente->fecha_nacimiento?->format('Y-m-d') ?? '';
+        $fechaNueva = Carbon::parse($data['fecha_nacimiento'])->format('Y-m-d');
+        $docPropuesto = $quiereCambiarDoc ? trim((string) $data['numero_documento']) : $paciente->numero_documento;
+
+        $propuestos = [
+            ['campo' => 'nombre', 'etiqueta' => 'Nombre', 'anterior' => (string) ($paciente->user?->nombre ?? ''), 'propuesto' => trim($data['nombre'])],
+            ['campo' => 'apellido', 'etiqueta' => 'Apellido', 'anterior' => (string) ($paciente->user?->apellido ?? ''), 'propuesto' => trim($data['apellido'])],
+            ['campo' => 'correo', 'etiqueta' => 'Correo electrónico', 'anterior' => (string) ($paciente->user?->email ?? ''), 'propuesto' => mb_strtolower(trim($data['correo']))],
+            ['campo' => 'tipo_documento', 'etiqueta' => 'Tipo de documento', 'anterior' => (string) $paciente->tipo_documento, 'propuesto' => $data['tipo_documento']],
+            ['campo' => 'numero_documento', 'etiqueta' => 'Número de documento', 'anterior' => (string) $paciente->numero_documento, 'propuesto' => $docPropuesto],
+            ['campo' => 'telefono', 'etiqueta' => 'Teléfono', 'anterior' => (string) $paciente->telefono, 'propuesto' => trim($data['telefono'])],
+            ['campo' => 'fecha_nacimiento', 'etiqueta' => 'Fecha de nacimiento', 'anterior' => $fechaActual, 'propuesto' => $fechaNueva],
+        ];
+
+        $cambios = array_values(array_filter($propuestos, fn (array $item) => (string) $item['anterior'] !== (string) $item['propuesto']));
+
+        $pacientePayload = [
+            'id' => $paciente->id,
+            'nombre' => trim(($paciente->user?->nombre ?? '') . ' ' . ($paciente->user?->apellido ?? '')),
+            'nombres' => $paciente->user?->nombre ?? '',
+            'apellidos' => $paciente->user?->apellido ?? '',
+            'correo' => $paciente->user?->email,
+            'tipo_documento' => $paciente->tipo_documento,
+            'numero_documento' => DocumentMasker::mask($paciente->numero_documento),
+            'telefono' => $paciente->telefono,
+            'fecha_nacimiento' => $fechaActual,
+            'citas_count' => $paciente->citas_count,
+        ];
+
+        if (empty($cambios)) {
+            return response()->json([
+                'success' => true,
+                'sin_cambios' => true,
+                'message' => 'No se detectaron modificaciones respecto a los datos actuales.',
+                'data' => $pacientePayload,
+            ]);
+        }
+
+        $solicitud = $this->crearSolicitudCambio(
+            userAfectadoId: $paciente->user_id,
+            adminId: $userAuth->id,
+            entidadTipo: 'paciente',
+            entidadId: $paciente->id,
+            cambios: $cambios,
+            adminNombre: $userAuth->name,
+            ip: $request->ip()
+        );
 
         return response()->json([
             'success' => true,
-            'data' => [
-                'id' => $paciente->id,
-                'nombre' => trim(($paciente->user?->nombre ?? '') . ' ' . ($paciente->user?->apellido ?? '')),
-                'nombres' => $paciente->user?->nombre ?? '',
-                'apellidos' => $paciente->user?->apellido ?? '',
-                'correo' => $paciente->user?->email,
-                'tipo_documento' => $paciente->tipo_documento,
-                'numero_documento' => $paciente->numero_documento,
-                'telefono' => $paciente->telefono,
-                'fecha_nacimiento' => $paciente->fecha_nacimiento?->format('Y-m-d'),
-                'citas_count' => $paciente->citas_count,
-            ],
-        ]);
+            'requiere_consentimiento' => true,
+            'message' => 'Se envió la solicitud de cambio al paciente para su autorización explícita.',
+            'solicitud' => $solicitud->toFrontendArray(),
+            'data' => $pacientePayload,
+        ], 202);
+    }
+
+    private function crearSolicitudCambio(
+        int $userAfectadoId,
+        int $adminId,
+        string $entidadTipo,
+        int $entidadId,
+        array $cambios,
+        string $adminNombre,
+        ?string $ip
+    ): SolicitudCambioPerfil {
+        $ahora = Carbon::now('America/Bogota');
+        $expiraEn = $ahora->copy()->addHours(48);
+
+        return DB::transaction(function () use ($userAfectadoId, $adminId, $entidadTipo, $entidadId, $cambios, $adminNombre, $ip, $ahora, $expiraEn) {
+            $solicitud = SolicitudCambioPerfil::create([
+                'user_afectado_id' => $userAfectadoId,
+                'admin_solicitante_id' => $adminId,
+                'entidad_tipo' => $entidadTipo,
+                'entidad_id' => $entidadId,
+                'cambios_propuestos' => $cambios,
+                'estado' => 'pendiente',
+                'expira_en' => $expiraEn,
+            ]);
+
+            $camposTexto = implode(', ', array_map(fn (array $c) => $c['etiqueta'], $cambios));
+
+            Notificacion::create([
+                'user_id' => $userAfectadoId,
+                'titulo' => 'Autorización de cambio de datos personales',
+                'mensaje' => "{$adminNombre} solicitó modificar ({$camposTexto}). Revisa la solicitud #{$solicitud->id} para aceptarla o rechazarla dentro de las próximas 48 horas.",
+            ]);
+
+            foreach ($cambios as $c) {
+                $anterior = $c['campo'] === 'numero_documento' ? DocumentMasker::mask((string) $c['anterior']) : (string) $c['anterior'];
+                $propuesto = $c['campo'] === 'numero_documento' ? DocumentMasker::mask((string) $c['propuesto']) : (string) $c['propuesto'];
+
+                AuditoriaDatoPersonal::create([
+                    'user_afectado_id' => $userAfectadoId,
+                    'actor_id' => $adminId,
+                    'accion' => 'solicitud_admin_creada',
+                    'campo' => $c['campo'],
+                    'valor_anterior' => $anterior,
+                    'valor_nuevo' => $propuesto,
+                    'solicitud_id' => $solicitud->id,
+                    'ip_address' => $ip,
+                    'created_at' => $ahora,
+                ]);
+            }
+
+            return $solicitud;
+        });
     }
 }

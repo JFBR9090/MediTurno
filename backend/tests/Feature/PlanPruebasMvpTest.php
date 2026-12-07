@@ -262,7 +262,8 @@ class PlanPruebasMvpTest extends TestCase
             'fecha_nacimiento' => '1991-02-20',
             'correo' => 'julian.mendoza@correo.co',
         ]);
-        $pacRes->assertCreated()->assertJsonPath('data.numero_documento', '1045678912');
+        $pacRes->assertCreated()->assertJsonPath('data.numero_documento', '10*****912');
+        $this->assertDatabaseHas('pacientes', ['numero_documento' => '1045678912']);
 
         // Intentar agregar horario superpuesto el lunes (08:00-12:00 ya existe) -> 409
         $horarioSolapado = $this->actingAs($adminUser)->postJson("/api/horarios/{$medico->id}", [

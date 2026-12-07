@@ -27,7 +27,7 @@ export default function ModalPacienteAdmin({ paciente = null, onClose, onSave })
         nombre: nombres,
         apellido: apellidos,
         tipo_documento: paciente.tipo_documento || 'CC',
-        numero_documento: paciente.numero_documento || '',
+        numero_documento: '',
         fecha_nacimiento: paciente.fecha_nacimiento || '',
         telefono: paciente.telefono || '',
         correo: paciente.correo || '',
@@ -143,12 +143,12 @@ export default function ModalPacienteAdmin({ paciente = null, onClose, onSave })
             </label>
             <input
               type="text"
-              required
+              required={!isEdit}
               pattern="\d{5,15}"
               title="Solo números, entre 5 y 15 dígitos"
               value={form.numero_documento}
               onChange={handleChange('numero_documento')}
-              placeholder="1020304050"
+              placeholder={isEdit ? `Actual: ${paciente?.numero_documento || ''} (opcional)` : '1020304050'}
               className="input-field"
             />
           </div>

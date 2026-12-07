@@ -211,15 +211,23 @@ export function MediTurnoProvider({ children }) {
           duracion_cita_defecto_min: Number(medicoData.duracion_cita_defecto_min) || 30,
         },
       });
+      if (res?.requiere_consentimiento) {
+        showToast({
+          type: 'info',
+          title: 'Solicitud enviada',
+          message: res?.message || 'Se envió la solicitud al profesional para su autorización.',
+        });
+        return res.data;
+      }
       if (res?.data) {
         setMedicos((prev) =>
           prev.map((m) => (m.id === medicoId ? res.data : m))
         );
         await cargarDatosPrivados();
       }
-      return res.data;
+      return res?.data;
     },
-    [cargarDatosPrivados]
+    [cargarDatosPrivados, showToast]
   );
 
   const toggleEstadoMedico = useCallback(async (medicoId) => {
@@ -254,6 +262,14 @@ export function MediTurnoProvider({ children }) {
         method: 'PUT',
         body: payload,
       });
+      if (res?.requiere_consentimiento) {
+        showToast({
+          type: 'info',
+          title: 'Solicitud enviada',
+          message: res?.message || 'Se envió la solicitud al paciente para su autorización.',
+        });
+        return res.data;
+      }
       if (res?.data) {
         setPacientes((prev) =>
           prev.map((p) => (p.id === pacienteId ? res.data : p))
@@ -262,7 +278,7 @@ export function MediTurnoProvider({ children }) {
       }
       return res.data;
     },
-    [cargarDatosPrivados]
+    [cargarDatosPrivados, showToast]
   );
 
   const crearEspecialidad = useCallback(

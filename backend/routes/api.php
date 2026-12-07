@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\CatalogoController;
 use App\Http\Controllers\Api\CitaController;
 use App\Http\Controllers\Api\NotificacionController;
 use App\Http\Controllers\Api\ProfileController;
+use App\Http\Controllers\Api\SolicitudCambioController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
@@ -76,7 +77,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/notificaciones', [NotificacionController::class, 'index']);
     Route::post('/notificaciones/leer', [NotificacionController::class, 'marcarLeidas']);
 
-    // Perfil de Usuario (Foto de perfil para todos los roles)
+    // Perfil de Usuario (Foto de perfil, Autoedición paciente, Auditoría y Consentimiento)
     Route::post('/profile/avatar', [ProfileController::class, 'uploadAvatar']);
     Route::delete('/profile/avatar', [ProfileController::class, 'deleteAvatar']);
+    Route::put('/profile/personal', [ProfileController::class, 'updatePersonalData']);
+    Route::get('/profile/auditoria', [ProfileController::class, 'auditoria']);
+    Route::get('/profile/solicitudes-cambio', [SolicitudCambioController::class, 'index']);
+    Route::post('/profile/solicitudes-cambio/{solicitud}/aprobar', [SolicitudCambioController::class, 'aprobar']);
+    Route::post('/profile/solicitudes-cambio/{solicitud}/rechazar', [SolicitudCambioController::class, 'rechazar']);
 });

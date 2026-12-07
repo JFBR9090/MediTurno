@@ -7,6 +7,7 @@ import { ForgotPasswordPage } from '../pages/ForgotPasswordPage';
 import { ResetPasswordPage } from '../pages/ResetPasswordPage';
 import { ReservarCitaPage } from '../pages/paciente/ReservarCitaPage';
 import { MisCitasPage } from '../pages/paciente/MisCitasPage';
+import { MiPerfilPage } from '../pages/paciente/MiPerfilPage';
 import { AgendaMedicoPage } from '../pages/medico/AgendaMedicoPage';
 import { DashboardAdminPage } from '../pages/admin/DashboardAdminPage';
 import { Navbar } from '../components/layout/Navbar';
@@ -168,6 +169,14 @@ export function AppRouter() {
         element={
           <ProtectedRoute allowedRoles={['paciente']}>
             <MisCitasPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/paciente/perfil"
+        element={
+          <ProtectedRoute allowedRoles={['paciente']}>
+            <MiPerfilPage />
           </ProtectedRoute>
         }
       />

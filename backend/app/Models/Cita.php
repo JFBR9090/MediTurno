@@ -74,8 +74,9 @@ class Cita extends Model
             'paciente_id' => $this->paciente_id,
             'paciente_nombre' => $pacienteNombre,
             'paciente_avatar' => $this->paciente?->user?->avatar_url,
-            'paciente_documento' => trim(
-                ($this->paciente?->tipo_documento ?? 'CC') . ' ' . ($this->paciente?->numero_documento ?? '')
+            'paciente_documento' => \App\Support\DocumentMasker::maskWithType(
+                $this->paciente?->tipo_documento,
+                $this->paciente?->numero_documento
             ),
             'paciente_telefono' => $this->paciente?->telefono,
             'medico_id' => $this->medico_id,
