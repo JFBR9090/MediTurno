@@ -220,7 +220,9 @@ export function Navbar() {
                           >
                             <div className="flex items-center justify-between gap-2">
                               <span className="text-[11px] font-bold text-amber-900 dark:text-amber-200">
-                                Autorización de cambio (#{sol.id})
+                                {sol.cambios?.[0]?.campo === 'permiso_edicion'
+                                  ? `Permiso de edición (#${sol.id})`
+                                  : `Autorización de cambio (#${sol.id})`}
                               </span>
                               <span className="text-[10px] text-amber-800/80 dark:text-amber-300/80">
                                 {sol.admin_nombre}
@@ -230,12 +232,18 @@ export function Navbar() {
                               {(sol.cambios || []).map((c, idx) => (
                                 <div key={idx} className="text-[11px] flex flex-col">
                                   <span className="font-semibold text-[var(--mt-text)]">{c.etiqueta}:</span>
-                                  <span className="font-mono text-[10px] text-[var(--mt-text-muted)] truncate">
-                                    {c.anterior || '—'} →{' '}
-                                    <strong className="text-[#1687A8] dark:text-[#38BDF8]">
-                                      {c.propuesto || '—'}
-                                    </strong>
-                                  </span>
+                                  {c.campo === 'permiso_edicion' ? (
+                                    <span className="text-[11px] text-[#1687A8] dark:text-[#38BDF8]">
+                                      {c.propuesto || 'Permitir edición de datos personales'}
+                                    </span>
+                                  ) : (
+                                    <span className="font-mono text-[10px] text-[var(--mt-text-muted)] truncate">
+                                      {c.anterior || '—'} →{' '}
+                                      <strong className="text-[#1687A8] dark:text-[#38BDF8]">
+                                        {c.propuesto || '—'}
+                                      </strong>
+                                    </span>
+                                  )}
                                 </div>
                               ))}
                             </div>

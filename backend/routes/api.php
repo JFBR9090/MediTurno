@@ -59,6 +59,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/pacientes', [CatalogoController::class, 'pacientes'])->middleware('role:administrador');
     Route::post('/pacientes', [CatalogoController::class, 'storePaciente'])->middleware('role:administrador');
     Route::put('/pacientes/{paciente}', [CatalogoController::class, 'updatePaciente'])->middleware('role:administrador');
+    Route::post('/admin/permisos-edicion', [SolicitudCambioController::class, 'solicitarPermiso'])->middleware('role:administrador');
 
     // Horarios y Bloqueos (Médico / Admin)
     Route::post('/horarios/{medico}', [AgendaController::class, 'guardarHorario'])->middleware('role:administrador,medico,profesional');

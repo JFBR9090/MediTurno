@@ -152,30 +152,42 @@ class PrivacidadYConsentimientoTest extends TestCase
         $medicoUser = User::where('email', 'dr.ramirez@mediturno.com')->firstOrFail();
         $medico = $medicoUser->medico;
 
-        // 1. Admin intenta modificar datos de un paciente -> NO se aplica de inmediato (202)
-        $resSol = $this->actingAs($admin)->putJson("/api/pacientes/{$paciente->id}", [
+        // 1. Admin intenta editar paciente sin permiso previo -> 403 y BD intacta
+        $this->actingAs($admin)->putJson("/api/pacientes/{$paciente->id}", [
             'nombre' => 'Carlos Modificado',
             'apellido' => 'Mendoza',
             'tipo_documento' => 'CC',
             'telefono' => '3229998877',
             'fecha_nacimiento' => '1992-07-15',
             'correo' => 'carlos.mendoza@email.com',
+        ])
+            ->assertStatus(403)
+            ->assertJsonPath('requiere_permiso', true)
+            ->assertJsonPath('permiso_edicion_estado', 'ninguno');
+
+        $this->assertSame('Carlos', $pacienteUser->fresh()->nombre);
+        $this->assertSame('3109876543', $paciente->fresh()->telefono);
+
+        // 2. Admin solicita permiso previo al paciente -> 201 pendiente + notificación + auditoría
+        $resSol = $this->actingAs($admin)->postJson('/api/admin/permisos-edicion', [
+            'entidad_tipo' => 'paciente',
+            'entidad_id' => $paciente->id,
+            'motivo' => 'Actualización de teléfono de contacto',
         ]);
 
-        $resSol->assertStatus(202)
-            ->assertJsonPath('requiere_consentimiento', true);
+        $resSol->assertStatus(201)
+            ->assertJsonPath('solicitud.estado', 'pendiente');
 
         $solicitudId = $resSol->json('solicitud.id');
         $this->assertNotNull($solicitudId);
 
-        // El dato en BD NO debe haber cambiado todavía
-        $this->assertSame('Carlos', $pacienteUser->fresh()->nombre);
-        $this->assertSame('3109876543', $paciente->fresh()->telefono);
-
-        // Notificación enviada al paciente
         $this->assertDatabaseHas('notificaciones', [
             'user_id' => $pacienteUser->id,
-            'titulo' => 'Autorización de cambio de datos personales',
+            'titulo' => 'Solicitud de permiso para editar tus datos',
+        ]);
+        $this->assertDatabaseHas('auditoria_datos_personales', [
+            'solicitud_id' => $solicitudId,
+            'accion' => 'permiso_edicion_solicitado',
         ]);
 
         // Un tercero (médico) no puede aprobar la solicitud del paciente
@@ -183,52 +195,95 @@ class PrivacidadYConsentimientoTest extends TestCase
             ->postJson("/api/profile/solicitudes-cambio/{$solicitudId}/aprobar")
             ->assertStatus(403);
 
-        // 2. Paciente aprueba -> los cambios se aplican y se auditan
+        // 3. Paciente acepta -> permiso queda en 'aprobada' y admin puede editar de una vez
         $this->actingAs($pacienteUser)
             ->postJson("/api/profile/solicitudes-cambio/{$solicitudId}/aprobar")
             ->assertOk()
             ->assertJsonPath('solicitud.estado', 'aprobada');
 
-        $this->assertSame('Carlos Modificado', $pacienteUser->fresh()->nombre);
-        $this->assertSame('3229998877', $paciente->fresh()->telefono);
         $this->assertDatabaseHas('auditoria_datos_personales', [
             'solicitud_id' => $solicitudId,
-            'accion' => 'solicitud_aprobada',
+            'accion' => 'permiso_edicion_aprobado',
         ]);
 
-        // 3. Admin solicita cambio para profesional médico y el médico lo rechaza -> NO se aplica
-        $resMed = $this->actingAs($admin)->putJson("/api/medicos/{$medico->id}", [
-            'nombre' => 'Dr. Roberto Alterado',
-            'correo' => 'dr.ramirez@mediturno.com',
-            'tarjeta_profesional' => $medico->tarjeta_profesional,
-            'especialidad_id' => $medico->especialidad_id,
-            'consultorio' => 'Consultorio 999',
+        $this->actingAs($admin)->putJson("/api/pacientes/{$paciente->id}", [
+            'nombre' => 'Carlos Modificado',
+            'apellido' => 'Mendoza',
+            'tipo_documento' => 'CC',
+            'telefono' => '3229998877',
+            'fecha_nacimiento' => '1992-07-15',
+            'correo' => 'carlos.mendoza@email.com',
+        ])->assertOk();
+
+        $this->assertSame('Carlos Modificado', $pacienteUser->fresh()->nombre);
+        $this->assertSame('3229998877', $paciente->fresh()->telefono);
+        $this->assertSame('utilizada', SolicitudCambioPerfil::findOrFail($solicitudId)->estado);
+        $this->assertDatabaseHas('auditoria_datos_personales', [
+            'solicitud_id' => $solicitudId,
+            'accion' => 'edicion_admin_autorizada',
         ]);
-        $resMed->assertStatus(202);
-        $solMedId = $resMed->json('solicitud.id');
+
+        // Una edición posterior vuelve a exigir una nueva autorización (403)
+        $this->actingAs($admin)->putJson("/api/pacientes/{$paciente->id}", [
+            'nombre' => 'Carlos Otro Intento',
+            'apellido' => 'Mendoza',
+            'tipo_documento' => 'CC',
+            'telefono' => '3112223344',
+            'fecha_nacimiento' => '1992-07-15',
+        ])
+            ->assertStatus(403)
+            ->assertJsonPath('requiere_permiso', true)
+            ->assertJsonPath('permiso_edicion_estado', 'utilizada');
+
+        // 4. Admin solicita permiso para médico y este rechaza -> sigue bloqueado (403) y debe volver a pedir permiso
+        $resSolMed = $this->actingAs($admin)->postJson('/api/admin/permisos-edicion', [
+            'entidad_tipo' => 'medico',
+            'entidad_id' => $medico->id,
+        ]);
+        $resSolMed->assertStatus(201);
+        $solMedId = $resSolMed->json('solicitud.id');
 
         $this->actingAs($medicoUser)
             ->postJson("/api/profile/solicitudes-cambio/{$solMedId}/rechazar", [
-                'motivo_rechazo' => 'Consultorio incorrecto',
+                'motivo_rechazo' => 'No autorizo cambios ahora',
             ])
             ->assertOk()
             ->assertJsonPath('solicitud.estado', 'rechazada');
 
-        $this->assertSame('Dr. Roberto', $medicoUser->fresh()->nombre);
-        $this->assertNotSame('Consultorio 999', $medico->fresh()->consultorio);
         $this->assertDatabaseHas('auditoria_datos_personales', [
             'solicitud_id' => $solMedId,
             'accion' => 'solicitud_rechazada',
         ]);
 
-        // 4. Expiración automática al vencer el plazo razonable (48h)
+        $this->actingAs($admin)->putJson("/api/medicos/{$medico->id}", [
+            'nombre' => 'Dr. Roberto Alterado',
+            'tarjeta_profesional' => $medico->tarjeta_profesional,
+            'especialidad_id' => $medico->especialidad_id,
+            'consultorio' => 'Consultorio 999',
+        ])
+            ->assertStatus(403)
+            ->assertJsonPath('requiere_permiso', true)
+            ->assertJsonPath('permiso_edicion_estado', 'rechazada');
+
+        $this->assertSame('Dr. Roberto', $medicoUser->fresh()->nombre);
+        $this->assertNotSame('Consultorio 999', $medico->fresh()->consultorio);
+
+        // Tras rechazo, el admin puede solicitar permiso nuevamente
+        $this->actingAs($admin)->postJson('/api/admin/permisos-edicion', [
+            'entidad_tipo' => 'medico',
+            'entidad_id' => $medico->id,
+        ])
+            ->assertStatus(201)
+            ->assertJsonPath('solicitud.estado', 'pendiente');
+
+        // 5. Expiración automática al vencer el plazo razonable (48h)
         $solExpirada = SolicitudCambioPerfil::create([
             'user_afectado_id' => $pacienteUser->id,
             'admin_solicitante_id' => $admin->id,
             'entidad_tipo' => 'paciente',
             'entidad_id' => $paciente->id,
             'cambios_propuestos' => [
-                ['campo' => 'telefono', 'etiqueta' => 'Teléfono', 'anterior' => '3229998877', 'propuesto' => '3000000000'],
+                ['campo' => 'permiso_edicion', 'etiqueta' => 'Permiso para editar perfil', 'anterior' => 'Sin autorización', 'propuesto' => 'Permitir edición'],
             ],
             'estado' => 'pendiente',
             'expira_en' => Carbon::now('America/Bogota')->subMinute(),

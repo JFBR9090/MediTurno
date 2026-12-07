@@ -207,34 +207,29 @@ export function MediTurnoProvider({ children }) {
 
   const editarMedico = useCallback(
     async (medicoId, medicoData) => {
+      const body = {
+        nombre: medicoData.nombre.trim(),
+        tarjeta_profesional: medicoData.tarjeta_profesional.trim().toUpperCase(),
+        especialidad_id: Number(medicoData.especialidad_id),
+        consultorio: medicoData.consultorio.trim(),
+        duracion_cita_defecto_min: Number(medicoData.duracion_cita_defecto_min) || 30,
+      };
+      if (medicoData.correo && medicoData.correo.trim()) {
+        body.correo = medicoData.correo.trim().toLowerCase();
+      }
       const res = await apiRequest(`/medicos/${medicoId}`, {
         method: 'PUT',
-        body: {
-          nombre: medicoData.nombre.trim(),
-          correo: medicoData.correo.trim().toLowerCase(),
-          tarjeta_profesional: medicoData.tarjeta_profesional.trim().toUpperCase(),
-          especialidad_id: Number(medicoData.especialidad_id),
-          consultorio: medicoData.consultorio.trim(),
-          duracion_cita_defecto_min: Number(medicoData.duracion_cita_defecto_min) || 30,
-        },
+        body,
       });
-      if (res?.requiere_consentimiento) {
-        showToast({
-          type: 'info',
-          title: 'Solicitud enviada',
-          message: res?.message || 'Se envió la solicitud al profesional para su autorización.',
-        });
-        return res.data;
-      }
       if (res?.data) {
         setMedicos((prev) =>
           prev.map((m) => (m.id === medicoId ? res.data : m))
         );
-        await cargarDatosPrivados();
       }
+      await Promise.all([cargarCatalogos(), cargarDatosPrivados()]);
       return res?.data;
     },
-    [cargarDatosPrivados, showToast]
+    [cargarCatalogos, cargarDatosPrivados]
   );
 
   const toggleEstadoMedico = useCallback(async (medicoId) => {
@@ -269,23 +264,49 @@ export function MediTurnoProvider({ children }) {
         method: 'PUT',
         body: payload,
       });
-      if (res?.requiere_consentimiento) {
-        showToast({
-          type: 'info',
-          title: 'Solicitud enviada',
-          message: res?.message || 'Se envió la solicitud al paciente para su autorización.',
-        });
-        return res.data;
-      }
       if (res?.data) {
         setPacientes((prev) =>
           prev.map((p) => (p.id === pacienteId ? res.data : p))
         );
-        await cargarDatosPrivados();
       }
-      return res.data;
+      await Promise.all([cargarCatalogos(), cargarDatosPrivados()]);
+      return res?.data;
     },
-    [cargarDatosPrivados, showToast]
+    [cargarCatalogos, cargarDatosPrivados]
+  );
+
+  const solicitarPermisoEdicion = useCallback(
+    async (entidadTipo, entidadId, motivo = '') => {
+      const res = await apiRequest('/admin/permisos-edicion', {
+        method: 'POST',
+        body: {
+          entidad_tipo: entidadTipo,
+          entidad_id: Number(entidadId),
+          ...(motivo?.trim() ? { motivo: motivo.trim() } : {}),
+        },
+      });
+      if (entidadTipo === 'medico') {
+        setMedicos((prev) =>
+          prev.map((m) =>
+            m.id === Number(entidadId) ? { ...m, permiso_edicion_estado: 'pendiente' } : m
+          )
+        );
+      } else {
+        setPacientes((prev) =>
+          prev.map((p) =>
+            p.id === Number(entidadId) ? { ...p, permiso_edicion_estado: 'pendiente' } : p
+          )
+        );
+      }
+      await Promise.all([cargarCatalogos(), cargarDatosPrivados()]);
+      showToast({
+        type: 'info',
+        title: 'Permiso solicitado',
+        message: res?.message || 'Se envió una notificación al usuario para autorizar la edición.',
+      });
+      return res?.data;
+    },
+    [cargarCatalogos, cargarDatosPrivados, showToast]
   );
 
   const crearEspecialidad = useCallback(
@@ -378,6 +399,7 @@ export function MediTurnoProvider({ children }) {
     toggleEstadoMedico,
     crearPacienteAdmin,
     editarPacienteAdmin,
+    solicitarPermisoEdicion,
     crearEspecialidad,
     actualizarEspecialidad,
     toggleEspecialidad,

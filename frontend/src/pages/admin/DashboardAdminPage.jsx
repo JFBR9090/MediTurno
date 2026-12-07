@@ -13,11 +13,14 @@ import {
   FileText,
   Filter,
   Loader2,
+  Lock,
   MapPin,
   Pencil,
   Plus,
   Power,
+  RefreshCw,
   Search,
+  ShieldCheck,
   Stethoscope,
   UserPlus,
   Users,
@@ -62,9 +65,11 @@ export function DashboardAdminPage() {
     toggleEstadoMedico,
     crearPacienteAdmin,
     editarPacienteAdmin,
+    solicitarPermisoEdicion,
     crearEspecialidad,
     actualizarEspecialidad,
     toggleEspecialidad,
+    recargarTodo,
     showToast,
   } = useMediTurno();
 
@@ -93,6 +98,10 @@ export function DashboardAdminPage() {
   const [espEditando, setEspEditando] = useState(null);
   const [modalPacienteOpen, setModalPacienteOpen] = useState(false);
   const [pacienteEditando, setPacienteEditando] = useState(null);
+  const [permisoTarget, setPermisoTarget] = useState(null);
+  const [permisoMotivo, setPermisoMotivo] = useState('');
+  const [solicitandoPermiso, setSolicitandoPermiso] = useState(false);
+  const [verificandoPermiso, setVerificandoPermiso] = useState(false);
 
   // Calendario Global de Citas
   const todayISO = useMemo(() => formatDateLocalISO(new Date()), []);
@@ -133,7 +142,7 @@ export function DashboardAdminPage() {
     setModalMedicoOpen(true);
   };
 
-  const abrirEditarMedico = (medico) => {
+  const abrirEditarMedico = useCallback((medico) => {
     setMedicoEditando(medico);
     setMedicoFormError('');
     setFormMedico({
@@ -145,6 +154,118 @@ export function DashboardAdminPage() {
       duracion_cita_defecto_min: medico.duracion_cita_defecto_min || 30,
     });
     setModalMedicoOpen(true);
+  }, []);
+
+  const permisoTargetItem = useMemo(() => {
+    if (!permisoTarget) return null;
+    const lista = permisoTarget.tipo === 'medico' ? medicos : pacientes;
+    return lista.find((entry) => entry.id === permisoTarget.id) || permisoTarget.fallback || null;
+  }, [permisoTarget, medicos, pacientes]);
+
+  const abrirFormularioEdicion = useCallback(
+    (tipo, item) => {
+      if (tipo === 'medico') {
+        abrirEditarMedico(item);
+      } else {
+        setPacienteEditando(item);
+        setModalPacienteOpen(true);
+      }
+    },
+    [abrirEditarMedico]
+  );
+
+  const intentarEditarUsuario = (tipo, item) => {
+    if (item?.permiso_edicion_estado === 'aprobada') {
+      abrirFormularioEdicion(tipo, item);
+      return;
+    }
+    setPermisoMotivo('');
+    setPermisoTarget({ tipo, id: item.id, fallback: item });
+  };
+
+  useEffect(() => {
+    if (permisoTarget && permisoTargetItem?.permiso_edicion_estado === 'aprobada') {
+      const { tipo } = permisoTarget;
+      setPermisoTarget(null);
+      showToast({
+        type: 'success',
+        title: 'Permiso concedido',
+        message: `${permisoTargetItem.nombre} autorizó la edición de su perfil.`,
+      });
+      abrirFormularioEdicion(tipo, permisoTargetItem);
+    }
+  }, [permisoTarget, permisoTargetItem, abrirFormularioEdicion, showToast]);
+
+  useEffect(() => {
+    if (!permisoTarget || permisoTargetItem?.permiso_edicion_estado !== 'pendiente') {
+      return undefined;
+    }
+    const timer = setInterval(() => {
+      recargarTodo();
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [permisoTarget, permisoTargetItem?.permiso_edicion_estado, recargarTodo]);
+
+  const handleSolicitarPermiso = async (e) => {
+    e.preventDefault();
+    if (!permisoTarget) return;
+    setSolicitandoPermiso(true);
+    try {
+      await solicitarPermisoEdicion(permisoTarget.tipo, permisoTarget.id, permisoMotivo);
+      setPermisoMotivo('');
+    } catch (err) {
+      showToast({
+        type: 'error',
+        title: 'No se pudo solicitar permiso',
+        message: err.message || 'Inténtalo de nuevo.',
+      });
+    } finally {
+      setSolicitandoPermiso(false);
+    }
+  };
+
+  const handleVerificarPermiso = async () => {
+    setVerificandoPermiso(true);
+    try {
+      await recargarTodo();
+    } finally {
+      setVerificandoPermiso(false);
+    }
+  };
+
+  const renderBotonEditarUsuario = (tipo, item) => {
+    const estado = item?.permiso_edicion_estado || 'ninguno';
+    const aprobada = estado === 'aprobada';
+    const pendiente = estado === 'pendiente';
+    return (
+      <button
+        type="button"
+        onClick={() => intentarEditarUsuario(tipo, item)}
+        className={`btn-secondary px-2.5 py-1.5 text-xs ${
+          aprobada
+            ? 'border-emerald-500/40 text-emerald-600 dark:text-emerald-400'
+            : pendiente
+              ? 'border-amber-500/40 text-amber-600 dark:text-amber-400'
+              : ''
+        }`}
+        title={
+          aprobada
+            ? 'Permiso concedido para editar este perfil'
+            : pendiente
+              ? 'Solicitud enviada, esperando respuesta del usuario'
+              : 'Solicitar permiso al usuario para editar'
+        }
+      >
+        {aprobada ? (
+          <ShieldCheck className="h-3.5 w-3.5" />
+        ) : pendiente ? (
+          <Clock className="h-3.5 w-3.5" />
+        ) : (
+          <Pencil className="h-3.5 w-3.5" />
+        )}
+        {aprobada ? 'Editar (Autorizado)' : pendiente ? 'Pendiente' : 'Editar'}
+      </button>
+    );
   };
 
   const cargarReportes = useCallback(async () => {
@@ -419,6 +540,19 @@ export function DashboardAdminPage() {
       setModalMedicoOpen(false);
       setMedicoEditando(null);
     } catch (err) {
+      if (err.status === 403 && medicoEditando) {
+        const target = medicoEditando;
+        setModalMedicoOpen(false);
+        setMedicoEditando(null);
+        await recargarTodo();
+        setPermisoTarget({ tipo: 'medico', id: target.id, fallback: target });
+        showToast({
+          type: 'warning',
+          title: 'Autorización requerida',
+          message: err.message || 'Debes solicitar permiso al usuario antes de guardar cambios.',
+        });
+        return;
+      }
       setMedicoFormError(err.message || 'No fue posible guardar la información del profesional.');
     } finally {
       setSavingMedico(false);
@@ -1125,14 +1259,7 @@ export function DashboardAdminPage() {
                       </td>
                       <td className="px-5 py-3.5 text-right">
                         <div className="inline-flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => abrirEditarMedico(medico)}
-                            className="btn-secondary px-2.5 py-1.5 text-xs"
-                          >
-                            <Pencil className="h-3.5 w-3.5" />
-                            Editar
-                          </button>
+                          {renderBotonEditarUsuario('medico', medico)}
                           <button
                             type="button"
                             onClick={() => setMedicoHorarios(medico)}
@@ -1290,17 +1417,7 @@ export function DashboardAdminPage() {
                         {p.correo || '—'}
                       </td>
                       <td className="px-5 py-3.5 text-right">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setPacienteEditando(p);
-                            setModalPacienteOpen(true);
-                          }}
-                          className="btn-secondary px-2.5 py-1.5 text-xs"
-                        >
-                          <Pencil className="h-3.5 w-3.5" />
-                          Editar
-                        </button>
+                        {renderBotonEditarUsuario('paciente', p)}
                       </td>
                     </tr>
                   ))}
@@ -1636,12 +1753,29 @@ export function DashboardAdminPage() {
           }}
           onSave={async (payload) => {
             if (pacienteEditando) {
-              await editarPacienteAdmin(pacienteEditando.id, payload);
-              showToast({
-                type: 'success',
-                title: 'Paciente actualizado',
-                message: 'Los datos del paciente se actualizaron correctamente.',
-              });
+              try {
+                await editarPacienteAdmin(pacienteEditando.id, payload);
+                showToast({
+                  type: 'success',
+                  title: 'Paciente actualizado',
+                  message: 'Los datos del paciente se actualizaron correctamente.',
+                });
+              } catch (err) {
+                if (err.status === 403) {
+                  const target = pacienteEditando;
+                  setModalPacienteOpen(false);
+                  setPacienteEditando(null);
+                  await recargarTodo();
+                  setPermisoTarget({ tipo: 'paciente', id: target.id, fallback: target });
+                  showToast({
+                    type: 'warning',
+                    title: 'Autorización requerida',
+                    message: err.message || 'Debes solicitar permiso al usuario antes de guardar cambios.',
+                  });
+                  return;
+                }
+                throw err;
+              }
             } else {
               await crearPacienteAdmin(payload);
               showToast({
@@ -1655,6 +1789,144 @@ export function DashboardAdminPage() {
           }}
         />
       )}
+
+      {/* Modal Solicitud Previa de Permiso para Editar */}
+      <Modal
+        isOpen={!!permisoTarget}
+        onClose={() => {
+          setPermisoTarget(null);
+          setPermisoMotivo('');
+        }}
+        title="Autorización previa para editar perfil"
+        subtitle={
+          permisoTargetItem
+            ? `${permisoTarget?.tipo === 'medico' ? 'Profesional' : 'Paciente'}: ${permisoTargetItem.nombre}`
+            : ''
+        }
+        size="md"
+      >
+        {permisoTargetItem && (
+          <div className="space-y-4">
+            {permisoTargetItem.permiso_edicion_estado === 'pendiente' ? (
+              <>
+                <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-4 text-xs text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-300">
+                  <div className="flex items-start gap-2.5">
+                    <Clock className="mt-0.5 h-4 w-4 shrink-0" />
+                    <div className="space-y-1">
+                      <p className="font-semibold">Solicitud pendiente de respuesta</p>
+                      <p>
+                        Ya enviaste una notificación a{' '}
+                        <span className="font-semibold">{permisoTargetItem.nombre}</span>. Apenas
+                        acepte desde la campanita de su cuenta, se habilitará automáticamente el
+                        formulario de edición.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+                <div className="flex justify-end gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setPermisoTarget(null)}
+                    className="btn-secondary"
+                  >
+                    Cerrar
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleVerificarPermiso}
+                    disabled={verificandoPermiso}
+                    className="btn-primary"
+                  >
+                    {verificandoPermiso ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <RefreshCw className="h-4 w-4" />
+                    )}
+                    Verificar respuesta
+                  </button>
+                </div>
+              </>
+            ) : (
+              <form onSubmit={handleSolicitarPermiso} className="space-y-4">
+                {permisoTargetItem.permiso_edicion_estado === 'rechazada' ? (
+                  <div className="rounded-xl border border-red-200 bg-red-50/80 p-4 text-xs text-red-700 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-300">
+                    <div className="flex items-start gap-2.5">
+                      <XCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                      <div className="space-y-1">
+                        <p className="font-semibold">Solicitud rechazada por el usuario</p>
+                        <p>
+                          El usuario rechazó la solicitud anterior. Por seguridad, debes solicitar
+                          permiso nuevamente para poder editar su información.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                ) : permisoTargetItem.permiso_edicion_estado === 'expirada' ? (
+                  <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-4 text-xs text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-300">
+                    <div className="flex items-start gap-2.5">
+                      <Clock className="mt-0.5 h-4 w-4 shrink-0" />
+                      <div className="space-y-1">
+                        <p className="font-semibold">La autorización anterior expiró</p>
+                        <p>Envía una nueva solicitud de permiso al usuario para continuar.</p>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="rounded-xl border border-sky-200 bg-sky-50/80 p-4 text-xs text-sky-800 dark:border-sky-900/50 dark:bg-sky-950/30 dark:text-sky-300">
+                    <div className="flex items-start gap-2.5">
+                      <Lock className="mt-0.5 h-4 w-4 shrink-0" />
+                      <div className="space-y-1">
+                        <p className="font-semibold">Protección de datos personales</p>
+                        <p>
+                          Para editar los datos de este usuario, primero debes solicitar su
+                          autorización. Le llegará una notificación para aceptar o rechazar.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold text-[var(--mt-text)]">
+                    Motivo de la modificación (opcional)
+                  </label>
+                  <input
+                    type="text"
+                    maxLength={255}
+                    value={permisoMotivo}
+                    onChange={(e) => setPermisoMotivo(e.target.value)}
+                    placeholder="Ej. Actualización de correo institucional o consultorio"
+                    className="input-field"
+                  />
+                </div>
+
+                <div className="flex justify-end gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPermisoTarget(null);
+                      setPermisoMotivo('');
+                    }}
+                    className="btn-secondary"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={solicitandoPermiso}
+                    className="btn-primary"
+                  >
+                    {solicitandoPermiso && <Loader2 className="h-4 w-4 animate-spin" />}
+                    {permisoTargetItem.permiso_edicion_estado === 'rechazada'
+                      ? 'Solicitar permiso nuevamente'
+                      : 'Solicitar permiso al usuario'}
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        )}
+      </Modal>
     </DashboardLayout>
   );
 }
